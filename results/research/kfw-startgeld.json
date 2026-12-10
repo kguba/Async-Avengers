@@ -1,0 +1,437 @@
+{
+  "programme_id": "kfw-startgeld",
+  "source_url": "https://www.kfw.de/PDF/Download-Center/F%C3%B6rderprogramme-%28Inlandsf%C3%B6rderung%29/PDF-Dokumente/6000002258_M_067_StartGeld.pdf",
+  "why_picked": "",
+  "name": "ERP-Gründerkredit – StartGeld (KfW 067)",
+  "kind": "loan",
+  "amount": "maximal 200.000 Euro pro Vorhaben (maximal 80.000 Euro für Betriebsmittelfinanzierungen), up to 100 % des Gesamtfremdfinanzierungsbedarfs",
+  "open_until": null,
+  "rules": [
+    {
+      "id": "kfw-startgeld-1",
+      "programme_id": "kfw-startgeld",
+      "requirement": "Individuals founding a freelance or commercial for-profit business in Germany, or doing consolidation measures starting within 5 years of starting business",
+      "quote": "Natürliche Personen, die eine freiberufliche Existenz oder ein gewerbliches Unternehmen einschließlich eines \ngewerblichen Sozialunternehmens mit Gewinnerzielungsabsicht in Deutschland gründen",
+      "place": "p. 1, Merkblatt 067 (18.06.2026)",
+      "question": 1,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "kfw-startgeld-2",
+      "programme_id": "kfw-startgeld",
+      "requirement": "Small commercial companies under the EU SME definition may apply",
+      "quote": "Antragsberechtigt sind auch kleine gewerbliche Unternehmen im Sinne der Definition für kleine und mittlere \nUnternehmen der Europäischen Union.",
+      "place": "p. 1, Merkblatt 067",
+      "question": 1,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "kfw-startgeld-3",
+      "programme_id": "kfw-startgeld",
+      "requirement": "Company on the market less than 5 years and at least one shareholder meets the conditions for individuals",
+      "quote": "Voraussetzung ist, dass die Unternehmen weniger als 5 Jahre am Markt sind \nund mindestens ein Gesellschafter die Antragsvoraussetzungen für natürliche Personen erfüllt.",
+      "place": "p. 1, Merkblatt 067",
+      "question": 2,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "kfw-startgeld-4",
+      "programme_id": "kfw-startgeld",
+      "requirement": "The 5 years count from the date of first sales",
+      "quote": "(Aufnahme der Geschäftstätigkeit, das heißt Datum der ersten Umsatzerzielung)",
+      "place": "p. 1, Merkblatt 067",
+      "question": 2,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "kfw-startgeld-5",
+      "programme_id": "kfw-startgeld",
+      "requirement": "Common-good businesses, including small non-profits, may apply",
+      "quote": "Antragsberechtigt sind darüber hinaus gemeinwohlorientierte Unternehmen. Dies gilt sowohl für kleine gewerbliche \nSozialunternehmen mit Gewinnerzielungsabsicht als auch für kleine gemeinnützige Unternehmen.",
+      "place": "p. 1, Merkblatt 067",
+      "question": 1,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "kfw-startgeld-6",
+      "programme_id": "kfw-startgeld",
+      "requirement": "Applicant has the necessary professional and business qualifications",
+      "quote": "Der Antragsteller verfügt über die erforderliche fachliche und kaufmännische Qualifikation.",
+      "place": "p. 1, Merkblatt 067",
+      "question": 3,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "kfw-startgeld-7",
+      "programme_id": "kfw-startgeld",
+      "requirement": "Applicant authorised to manage and represent, registered in the commercial register, actively running the company",
+      "quote": "Der Antragsteller ist zur Geschäftsführung und Vertretung des Unternehmens befugt, entsprechend im \nHandelsregister eingetragen und aktiv in der Unternehmensleitung tätig.",
+      "place": "p. 1, Merkblatt 067",
+      "question": 3,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "kfw-startgeld-8",
+      "programme_id": "kfw-startgeld",
+      "requirement": "Applicant has sufficient influence; another shareholder's vote share enabling changes to the articles excludes funding",
+      "quote": "Der Antragsteller besitzt hinreichenden unternehmerischen Einfluss. Förderschädlich ist ein Stimmenanteil eines \nanderen Gesellschafters, der Satzungsänderungen ermöglicht.",
+      "place": "p. 1, Merkblatt 067",
+      "question": 3,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "kfw-startgeld-9",
+      "programme_id": "kfw-startgeld",
+      "requirement": "Fewer than 50 employees and turnover or balance sheet at most €10 million",
+      "quote": "Die \nUnternehmen müssen weniger als 50 Mitarbeiter und einen Jahresumsatz von höchstens 10 Millionen Euro oder \neine Jahresbilanzsumme von höchstens 10 Millionen Euro haben.",
+      "place": "p. 1, Merkblatt 067",
+      "question": 5,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "kfw-startgeld-10",
+      "programme_id": "kfw-startgeld",
+      "requirement": "Independent of companies not meeting these criteria",
+      "quote": "Die Unternehmen müssen unabhängig von Unternehmen sein, die diese Kriterien nicht erfüllen.",
+      "place": "p. 2, Merkblatt 067",
+      "question": 3,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "kfw-startgeld-11",
+      "programme_id": "kfw-startgeld",
+      "requirement": "Banks, insurers or similar financial institutions may not hold more than 25%",
+      "quote": "Kreditinstitute, Versicherungen oder vergleichbare Finanzinstitutionen dürfen nicht mit mehr als 25 % am \nantragstellenden Unternehmen unmittelbar oder mittelbar beteiligt sein.",
+      "place": "p. 2, Merkblatt 067",
+      "question": 3,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "kfw-startgeld-12",
+      "programme_id": "kfw-startgeld",
+      "requirement": "Repeat founding only if no debts remain from earlier self-employment",
+      "quote": "Eine erneute Unternehmensgründung \nkann gefördert werden, wenn keine Verbindlichkeiten aus einer früheren selbstständigen Tätigkeit mehr bestehen.",
+      "place": "p. 2, Merkblatt 067",
+      "question": 6,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "kfw-startgeld-13",
+      "programme_id": "kfw-startgeld",
+      "requirement": "Project in Germany with total outside financing need up to €200,000",
+      "quote": "Vorhaben in Deutschland mit einem Gesamtfremdfinanzierungsbedarf bis 200.000 Euro.",
+      "place": "p. 1, Merkblatt 067",
+      "question": 5,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "kfw-startgeld-14",
+      "programme_id": "kfw-startgeld",
+      "requirement": "Project must be expected to achieve lasting economic success",
+      "quote": "Das Vorhaben lässt einen nachhaltigen wirtschaftlichen Erfolg erwarten.",
+      "place": "p. 2, Merkblatt 067",
+      "question": 4,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "kfw-startgeld-15",
+      "programme_id": "kfw-startgeld",
+      "requirement": "Project must meet German environmental and social standards",
+      "quote": "Das Vorhaben muss die in Deutschland geltenden umwelt- und sozialrechtlichen Anforderungen und Standards \nerfüllen.",
+      "place": "p. 2, Merkblatt 067",
+      "question": 4,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "kfw-startgeld-16",
+      "programme_id": "kfw-startgeld",
+      "requirement": "No refinancing or follow-up financing of projects already started or finished",
+      "quote": "Umschuldungen und Nachfinanzierungen bereits begonnener beziehungsweise abgeschlossener Vorhaben",
+      "place": "p. 2, Merkblatt 067",
+      "question": 6,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "kfw-startgeld-17",
+      "programme_id": "kfw-startgeld",
+      "requirement": "Trustee arrangements, silent partnerships of third parties, and paid asset transfers between linked parties are excluded",
+      "quote": "Treuhandkonstruktionen und stille Beteiligungen Dritter",
+      "place": "p. 2, Merkblatt 067",
+      "question": 3,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "kfw-startgeld-18",
+      "programme_id": "kfw-startgeld",
+      "requirement": "Companies under state-aid exclusions or projects on the KfW exclusion list are excluded",
+      "quote": "Unternehmen, die unter einen beihilferechtlichen Förderausschluss fallen, siehe \"Beihilfe\".",
+      "place": "p. 3, Merkblatt 067",
+      "question": 4,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "kfw-startgeld-19",
+      "programme_id": "kfw-startgeld",
+      "requirement": "Apply via a financing partner before the project starts",
+      "quote": "Ihren Antrag stellen Sie bei einem \nFinanzierungspartner Ihrer Wahl vor Beginn des Vorhabens.",
+      "place": "p. 4, Merkblatt 067",
+      "question": 6,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "kfw-startgeld-20",
+      "programme_id": "kfw-startgeld",
+      "requirement": "Total de minimis aid may not exceed €300,000 over three years",
+      "quote": "Der Gesamtbetrag der einem einzigen Unternehmen von einem Mitgliedstaat gewährten De-minimis-Beihilfen darf \nin einem Zeitraum von drei Jahren kumuliert 300.000 Euro nicht übersteigen.",
+      "place": "p. 6, Merkblatt 067",
+      "question": 6,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "kfw-startgeld-21",
+      "programme_id": "kfw-startgeld",
+      "requirement": "Sectors under Art. 1(1) De-minimis Regulation are excluded",
+      "quote": "Unternehmen beziehungsweise Sektoren gemäß Artikel 1 Absatz 1 De-minimis-Verordnung sind von der \nFörderung ausgeschlossen.",
+      "place": "p. 6, Merkblatt 067",
+      "question": 4,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "kfw-startgeld-22",
+      "programme_id": "kfw-startgeld",
+      "requirement": "Usual bank security must be provided",
+      "quote": "Für Ihren Kredit sind bankübliche Sicherheiten zu stellen.",
+      "place": "p. 5, Merkblatt 067",
+      "question": 5,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "kfw-startgeld-23",
+      "programme_id": "kfw-startgeld",
+      "requirement": "For limited-liability companies all individual shareholders take pro-rata personal liability for the whole term",
+      "quote": "hat die Hausbank \nzusätzlich Mitverpflichtungen aller am Unternehmen als Anteilseigner unmittelbar oder mittelbar beteiligter natürlicher \nPersonen entsprechend ihrer Beteiligungsquoten zu vereinbaren",
+      "place": "p. 5, Merkblatt 067",
+      "question": 3,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "kfw-startgeld-24",
+      "programme_id": "kfw-startgeld",
+      "requirement": "Credit agency checks (SCHUFA etc.) on managing shareholders",
+      "quote": "eine SCHUFA-Auskunft",
+      "place": "p. 5, Merkblatt 067",
+      "question": 3,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    }
+  ],
+  "facts": [
+    {
+      "topic": "other",
+      "fact": "KfW gives banks 80% liability exemption",
+      "quote": "Die KfW gewährt den durchleitenden Finanzierungspartnern (Banken und Sparkassen) eine 80-prozentige \nHaftungsfreistellung.",
+      "place": "p. 1, Merkblatt 067"
+    },
+    {
+      "topic": "amount",
+      "fact": "VAT financeable only without input tax deduction",
+      "quote": "Die Mehrwertsteuer kann mitfinanziert werden, sofern die Berechtigung zum Vorsteuerabzug nicht vorliegt.",
+      "place": "p. 3, Merkblatt 067"
+    },
+    {
+      "topic": "other",
+      "fact": "Minimum term 2 years; up to 5 years with 1 grace year or 10 years with 2; fixed interest",
+      "quote": "Die Mindestlaufzeit beträgt 2 Jahre.",
+      "place": "p. 3, Merkblatt 067"
+    },
+    {
+      "topic": "other",
+      "fact": "Interest rate set on approval day",
+      "quote": "Der Zinssatz orientiert sich an der Entwicklung des Kapitalmarktes und wird am Tag der Zusage festgesetzt.",
+      "place": "p. 4, Merkblatt 067"
+    },
+    {
+      "topic": "deadline",
+      "fact": "Commitment fee of 0.15% per month on undrawn amount from 6 months after approval",
+      "quote": "Für den noch nicht abgerufenen Betrag wird beginnend ab 2 Bankarbeitstagen und 6 Monaten nach dem \nZusagedatum der KfW eine Bereitstellungsprovision von 0,15 % pro Monat berechnet.",
+      "place": "p. 4, Merkblatt 067"
+    },
+    {
+      "topic": "other",
+      "fact": "Early repayment only with prepayment penalty",
+      "quote": "Außerplanmäßige Tilgungen können nur gegen Zahlung einer Vorfälligkeitsentschädigung vorgenommen werden.",
+      "place": "p. 4, Merkblatt 067"
+    },
+    {
+      "topic": "other",
+      "fact": "Interest subsidy is de minimis aid",
+      "quote": "Beihilfen in Form von \nZinssubventionen.",
+      "place": "p. 5, Merkblatt 067"
+    },
+    {
+      "topic": "other",
+      "fact": "No legal right to funding",
+      "quote": "Es besteht grundsätzlich kein Anspruch auf Förderung.",
+      "place": "p. 6, Merkblatt 067"
+    },
+    {
+      "topic": "effort",
+      "fact": "Loans granted through financing partners (banks)",
+      "quote": "Die KfW gewährt Kredite aus diesem Programm über Finanzierungspartner.",
+      "place": "p. 4, Merkblatt 067"
+    },
+    {
+      "topic": "effort",
+      "fact": "Applicant must present business focus and prospects with figures",
+      "quote": "Der Antragsteller hat die Schwerpunkte seiner unternehmerischen Tätigkeit sowie die Erfolgsaussichten des Vorhabens \nanhand geeigneten Zahlenmaterials darzulegen.",
+      "place": "p. 5, Merkblatt 067"
+    },
+    {
+      "topic": "effort",
+      "fact": "False subsidy-relevant information is a criminal offence",
+      "quote": "Die vorsätzliche oder leichtfertige falsche Angabe oder unterlassene Mitteilung \nvon subventionserheblichen Tatsachen ist nach den vorgenannten Vorschriften strafbar.",
+      "place": "p. 6, Merkblatt 067"
+    },
+    {
+      "topic": "effort",
+      "fact": "Own funds should be contributed where possible and count in credit check",
+      "quote": "Der Antragsteller soll nach Möglichkeit vorhandene eigene Mittel einbringen.",
+      "place": "p. 3, Merkblatt 067"
+    },
+    {
+      "topic": "combining",
+      "fact": "No combination with other KfW or ERP programmes for the same project",
+      "quote": "Eine Kombination des im Programm ERP-Gründerkredit – StartGeld geförderten Vorhabens mit anderen KfW- oder \nERP-Programmen ist nicht zulässig.",
+      "place": "p. 3, Merkblatt 067"
+    },
+    {
+      "topic": "combining",
+      "fact": "Combination with other loans or grants generally possible",
+      "quote": "Dagegen ist grundsätzlich die Kombination eines Kredites aus dem Programm ERP-Gründerkredit – StartGeld mit \nanderen Fördermitteln wie Krediten oder Zulagen/Zuschüssen möglich.",
+      "place": "p. 3, Merkblatt 067"
+    },
+    {
+      "topic": "combining",
+      "fact": "EU maximums and stacking rules apply for same costs",
+      "quote": "sind die jeweils relevanten EU-Beihilfehöchstbeträge und Kumulierungsvorschriften einzuhalten.",
+      "place": "p. 3, Merkblatt 067"
+    },
+    {
+      "topic": "combining",
+      "fact": "Multiple StartGeld loans up to €200,000 total once earlier projects completed",
+      "quote": "Im ERP-Gründerkredit – StartGeld können mehrere Kredite je Antragsteller gewährt werden, sofern der kumulierte \nZusagebetrag 200.000 Euro nicht übersteigt",
+      "place": "p. 3, Merkblatt 067"
+    }
+  ],
+  "not_stated": [
+    "When a project counts as started (e.g. whether signing an order does)",
+    "What vote share of another shareholder enables changes to the articles",
+    "Minimum loan amount",
+    "Interest rate figure",
+    "Application deadline or call dates",
+    "Whether the programme is currently open"
+  ],
+  "experiences": [],
+  "unverified": [
+    "maximal 200.000 Euro pro Vorhaben \n maximal 80.000 Euro für Betriebsmittelfinanzierungen \nFinanziert werden bis zu 100 % des Gesamtfremdfinanzierungsbedarfs. (p. 3, Merkblatt 067)",
+    "Kauf von Maschinen, Anlagen und Einrichtungsgegenständen \n Erwerb von Betriebs- und Geschäftsausstattung (p. 2, Merkblatt 067)"
+  ],
+  "fetched": [
+    "https://www.kfw.de/PDF/Download-Center/F%C3%B6rderprogramme-%28Inlandsf%C3%B6rderung%29/PDF-Dokumente/6000002258_M_067_StartGeld.pdf"
+  ]
+}

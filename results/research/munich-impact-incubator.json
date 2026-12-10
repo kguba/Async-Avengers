@@ -1,0 +1,344 @@
+{
+  "programme_id": "munich-impact-incubator",
+  "source_url": "https://stadt.muenchen.de/lhm-ms-wirtschaftsfoerderung/wirtschaftsfoerderung/angebote/impact-social-business/munich-impact-incubator.html",
+  "why_picked": "",
+  "name": "Munich Impact Incubator",
+  "kind": "grant",
+  "amount": "Impact Funding up to €20,000 in total (awarded by jury to the best teams)",
+  "open_until": null,
+  "rules": [
+    {
+      "id": "munich-impact-incubator-1",
+      "programme_id": "munich-impact-incubator",
+      "requirement": "Applicants must accept the participation conditions.",
+      "quote": "Die Teilnahme setzt das Einverständnis mit den hier genannten \nTeilnahmebedingungen voraus.",
+      "place": "p. 1, Teilnahmebedingungen",
+      "question": 3,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "munich-impact-incubator-2",
+      "programme_id": "munich-impact-incubator",
+      "requirement": "Participants must be at least 18 years old when applying.",
+      "quote": "Mindestalter der Teilnehmenden bei Einreichung der Bewerbung: 18 Jahre",
+      "place": "p. 1, Teilnahmebedingungen",
+      "question": 3,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "munich-impact-incubator-3",
+      "programme_id": "munich-impact-incubator",
+      "requirement": "Founding teams of two or three people only; individuals cannot take part.",
+      "quote": "Die Teilnahme ist auf Gründungsteams von zwei oder drei Personen begrenzt. \nEinzelpersonen können nicht teilnehmen.",
+      "place": "p. 1, Teilnahmebedingungen",
+      "question": 3,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "munich-impact-incubator-4",
+      "programme_id": "munich-impact-incubator",
+      "requirement": "Larger teams may apply but at most three fixed members take part.",
+      "quote": "Gründungsteams können größer sein, jedoch können am Inkubatorprogramm nur maximal drei feste Teammitglieder teilnehmen.",
+      "place": "Förderprogramm: Munich Impact Incubator | Wirtschaftsförderung",
+      "question": 3,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "munich-impact-incubator-5",
+      "programme_id": "munich-impact-incubator",
+      "requirement": "At least one team member must have their main residence in Munich city.",
+      "quote": "Hauptwohnsitz mindestens eines Teammitglieds muss im Stadtgebiet der \nLandeshauptstadt München sein.",
+      "place": "p. 1, Teilnahmebedingungen",
+      "question": 1,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "munich-impact-incubator-6",
+      "programme_id": "munich-impact-incubator",
+      "requirement": "If already founded, the company's head office must be in Munich city.",
+      "quote": "Wenn schon gegründet wurde, muss das Unternehmen seinen Hauptsitz / \nVerwaltungssitz im Stadtgebiet der Landeshauptstadt München haben.",
+      "place": "p. 1, Teilnahmebedingungen",
+      "question": 1,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "munich-impact-incubator-7",
+      "programme_id": "munich-impact-incubator",
+      "requirement": "A full-time founding must not be more than one year ago.",
+      "quote": "Gründung darf nicht länger als ein Jahr im Vollerwerb zurückliegen.",
+      "place": "p. 1, Teilnahmebedingungen",
+      "question": 2,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "munich-impact-incubator-8",
+      "programme_id": "munich-impact-incubator",
+      "requirement": "For part-time foundings there is no exact time limit.",
+      "quote": "Bei einer Gründung im Nebenerwerb gibt es keine genaue zeitliche Begrenzung.",
+      "place": "Förderprogramm: Munich Impact Incubator | Wirtschaftsförderung",
+      "question": 2,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "munich-impact-incubator-9",
+      "programme_id": "munich-impact-incubator",
+      "requirement": "The venture must pursue a positive ecological and/or social impact.",
+      "quote": "Das Gründungsvorhaben muss einen positiven Impact verfolgen. Gemeint ist \ndamit eine positive Wirkung auf ökologische und/oder gesellschaftliche Aspekte.",
+      "place": "p. 1, Teilnahmebedingungen",
+      "question": 4,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "munich-impact-incubator-10",
+      "programme_id": "munich-impact-incubator",
+      "requirement": "Teams should be past the idea stage, having tested or validated the idea with their target group.",
+      "quote": "Teams, die schon aus der Ideen-Phase heraus sind - Ihr solltet eure Idee also schon einmal getestet bzw. mit eurer Zielgruppe validiert haben.",
+      "place": "Förderprogramm: Munich Impact Incubator | Wirtschaftsförderung, section \"Wen suchen wir?\"",
+      "question": 4,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "munich-impact-incubator-11",
+      "programme_id": "munich-impact-incubator",
+      "requirement": "Applications and jury presentation must be in German.",
+      "quote": "Bewerbungen sind nur auf Deutsch möglich. Die Präsentation vor der Jury muss\nauf Deutsch erfolgen",
+      "place": "p. 1, Teilnahmebedingungen",
+      "question": 3,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "munich-impact-incubator-12",
+      "programme_id": "munich-impact-incubator",
+      "requirement": "Workshop attendance is mandatory.",
+      "quote": "Die Teilnahme an den Workshops ist verpflichtend.",
+      "place": "p. 2, Teilnahmebedingungen",
+      "question": 3,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "munich-impact-incubator-13",
+      "programme_id": "munich-impact-incubator",
+      "requirement": "Attendance at kick-off, exchange/feedback event and final event is mandatory.",
+      "quote": "Die Teilnahme an diesen Veranstaltungen ist verpflichtend.",
+      "place": "p. 2, Teilnahmebedingungen",
+      "question": 3,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "munich-impact-incubator-14",
+      "programme_id": "munich-impact-incubator",
+      "requirement": "Foreseeable absences must be reported at least one week ahead.",
+      "quote": "Absehbare Verhinderungen müssen\nspätestens 1 Woche vorher an incubator@muenchen.de gemeldet werden.",
+      "place": "p. 2, Teilnahmebedingungen",
+      "question": 3,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "munich-impact-incubator-15",
+      "programme_id": "munich-impact-incubator",
+      "requirement": "Participants attend an advice appointment at the start and end with the Münchner Gründungsbüro.",
+      "quote": "Die Teilnehmenden nehmen am Anfang und am Ende jeweils einen Beratungstermin \nbeim Münchner Gründungsbüro wahr.",
+      "place": "p. 2, Teilnahmebedingungen",
+      "question": 3,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "munich-impact-incubator-16",
+      "programme_id": "munich-impact-incubator",
+      "requirement": "De minimis aid must not exceed €300,000 over three tax years.",
+      "quote": "De-minimis-Beihilfen dürfen innerhalb eines Zeitraumes\nvon drei Steuerjahren den Betrag von 300.000 EUR nicht überschreiten.",
+      "place": "p. 1, de minimis declaration",
+      "question": 6,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "munich-impact-incubator-17",
+      "programme_id": "munich-impact-incubator",
+      "requirement": "Funding is paid only if the company is founded in Munich within three months after the programme or already founded.",
+      "quote": "Das Impact Funding wird nur ausgezahlt, wenn innerhalb von drei Monaten nach \nAbschluss des Programms im Stadtgebiet der Landeshauptstadt München gegründet \nwird (Hauptsitz / Verwaltungssitz) oder die Gründung bereits erfolgt ist.",
+      "place": "p. 2, Teilnahmebedingungen",
+      "question": 1,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "munich-impact-incubator-18",
+      "programme_id": "munich-impact-incubator",
+      "requirement": "Proof of founding is the trade registration or commercial register entry.",
+      "quote": "Als Nachweis für die Gründung im Stadtgebiet dient entweder die Gewerbeanmeldung \noder der Eintrag ins Handelsregister.",
+      "place": "p. 2, Teilnahmebedingungen",
+      "question": 1,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    }
+  ],
+  "facts": [
+    {
+      "topic": "deadline",
+      "fact": "The application period for the October 2026 to February 2027 round has expired.",
+      "quote": "Runde von Oktober 2026 bis Februar 2027 ist abgelaufen.",
+      "place": "Förderprogramm: Munich Impact Incubator | Wirtschaftsförderung"
+    },
+    {
+      "topic": "deadline",
+      "fact": "The next round will be announced in 2027; interested teams may contact the office in advance.",
+      "quote": "Wir geben hier 2027 bekann, wann die nächste Runde stattfindet. **Bei Interesse** könnt ihr uns gerne vorab ansprechen.",
+      "place": "Förderprogramm: Munich Impact Incubator | Wirtschaftsförderung"
+    },
+    {
+      "topic": "amount",
+      "fact": "Participation is free.",
+      "quote": "Die Teilnahme am Munich Impact Incubator des Referats für Arbeit und Wirtschaft ist\nkostenlos.",
+      "place": "p. 1, Teilnahmebedingungen"
+    },
+    {
+      "topic": "amount",
+      "fact": "Co-working desks at Munich Urban Colab are provided.",
+      "quote": "Für die Teilnehmenden stehen Co-Working Arbeitsplätze im Munich Urban Colab bereit.",
+      "place": "p. 2, Teilnahmebedingungen"
+    },
+    {
+      "topic": "amount",
+      "fact": "The best teams receive Impact Funding awarded by a jury, up to €20,000 in total.",
+      "quote": "Am Ende des Programms erhalten die besten Teams ein Impact Funding. Das Impact \nFunding wird von einer Jury vergeben und beträgt gesamt bis zu 20.000 Euro.",
+      "place": "p. 2, Teilnahmebedingungen"
+    },
+    {
+      "topic": "amount",
+      "fact": "Funds may only be used for material and personnel costs not already funded elsewhere.",
+      "quote": "Die Mittel dürfen nur für Sach- und Personalkosten verwendet werden, die nicht bereits anderweitig gefördert werden.",
+      "place": "Förderprogramm: Munich Impact Incubator | Wirtschaftsförderung"
+    },
+    {
+      "topic": "other",
+      "fact": "Impact Funding is de minimis aid granted by formal funding decision.",
+      "quote": "Zur Ausreichung des Impact Funding (De-minimis-Beihilfe), das für den weiteren \nUnternehmensaufbau zu verwenden ist, wird ein formaler Förderbescheid mit \nNebenbestimmungen u.a.",
+      "place": "p. 3, Teilnahmebedingungen"
+    },
+    {
+      "topic": "other",
+      "fact": "There is no legal entitlement to admission.",
+      "quote": "Ein Rechtsanspruch auf Aufnahme in das Programm \nbesteht nicht.",
+      "place": "p. 3, Teilnahmebedingungen"
+    },
+    {
+      "topic": "effort",
+      "fact": "Applications only via the online form within the stated deadline.",
+      "quote": "Bewerbungen können nur innerhalb der auf der Webseite angegebenen Bewerbungsfrist \nüber das dort verlinkte Online-Bewerbungsformular eingereicht werden.",
+      "place": "p. 1, Teilnahmebedingungen"
+    },
+    {
+      "topic": "effort",
+      "fact": "A shortlist is invited to a short online interview, one per team.",
+      "quote": "Eine engere Auswahl wird zu einem kurzen Online-Gespräch (1 \nGespräch je Team) eingeladen.",
+      "place": "p. 2, Teilnahmebedingungen"
+    },
+    {
+      "topic": "effort",
+      "fact": "Workshops take place about every two weeks.",
+      "quote": "Die Workshops finden ca. alle 2 Wochen statt.",
+      "place": "Förderprogramm: Munich Impact Incubator | Wirtschaftsförderung"
+    },
+    {
+      "topic": "combining",
+      "fact": "Multiple funding is excluded.",
+      "quote": "Eine Mehrfachförderung ist ausgeschlossen.",
+      "place": "p. 3, Teilnahmebedingungen"
+    },
+    {
+      "topic": "combining",
+      "fact": "The spending report must confirm no double funding occurred.",
+      "quote": "Im Verwendungsnachweis ist zu bestätigen, dass keine Doppelförderung erfolgt ist.",
+      "place": "Förderprogramm: Munich Impact Incubator | Wirtschaftsförderung"
+    }
+  ],
+  "not_stated": [
+    "Company size limits",
+    "Specific required legal forms",
+    "Own financial contribution",
+    "Any rule against starting the project or placing orders before applying",
+    "Funding rate",
+    "How the €20,000 is split between winning teams and any minimum amount",
+    "Date of the next round"
+  ],
+  "experiences": [],
+  "unverified": [
+    "Pro Team darf während des Programms eine individuelle Beratung für Steuerund/oder Rechtsthemen in Höhe von maximal 250 Euro brutto in Anspruch genommen\nwerden. (p. 2, Teilnahmebedingungen)"
+  ],
+  "fetched": [
+    "https://stadt.muenchen.de/lhm-ms-wirtschaftsfoerderung/wirtschaftsfoerderung/angebote/impact-social-business/munich-impact-incubator.html",
+    "https://stadt.muenchen.de/dam/jcr:a20091d8-44d1-4494-a201-0ff72e46af47/2026Teilnahmebedingungen_MunichImpactIncubator.pdf",
+    "https://stadt.muenchen.de/dam/jcr:ceeb2d4a-8baf-4f53-a8ff-0e0eadb03a33/2026_Uebersicht_Bewerbungsformular_MunichImpactIncubator.pdf",
+    "https://stadt.muenchen.de/dam/jcr:a90c4250-b4e0-46fb-a849-91768d5597ee/DeminimisErklaerung_MunichImpactIncubator.pdf"
+  ]
+}

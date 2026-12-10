@@ -1,6 +1,7 @@
+from datetime import date
 from types import SimpleNamespace
 
-from pipeline import score
+from pipeline import knockout, score
 from pipeline.baseline import BaselineAnswer, ProgrammeVerdict
 
 
@@ -93,7 +94,23 @@ def test_run_baseline_records_refusal_and_usage():
     assert run["usage"] == {"input_tokens": 0, "output_tokens": 0}
 
 
-def test_our_agent_uses_the_five_verdict_names(lena):
-    verdicts = score.our_agent(lena, [])
-    assert verdicts["start-zuschuss"] == "apply_reduced"
-    assert verdicts["kfw-startgeld"] == "fix_first"
+def test_our_agent_uses_the_five_verdict_names(lena, monkeypatch):
+    monkeypatch.setattr(knockout, "load_programme", lambda programme_id: ([], None))
+    result = knockout.Result(programme_id="start-zuschuss", verdict="apply_less", deciding=[])
+    monkeypatch.setattr(knockout, "check_programme", lambda *args: result)
+
+    assert score.our_agent(None, lena, "start-zuschuss", date(2026, 12, 10)) == (
+        "apply_reduced",
+        None,
+    )
+
+
+def test_our_agent_scores_a_programme_it_cannot_check_as_wrong(lena, monkeypatch):
+    def no_rules(*args):
+        raise knockout.CheckStopped("No verified rules saved for this programme.")
+
+    monkeypatch.setattr(knockout, "load_programme", lambda programme_id: ([], None))
+    monkeypatch.setattr(knockout, "check_programme", no_rules)
+
+    given, error = score.our_agent(None, lena, "sage-impact", date(2026, 12, 10))
+    assert given is None and "No verified rules" in error

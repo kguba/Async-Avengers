@@ -1,0 +1,197 @@
+{
+  "programme_id": "sage-impact",
+  "source_url": "https://vilcap.com/programs/sage-impact-entrepreneurship-europe-2027",
+  "why_picked": "",
+  "name": "Sage Impact Entrepreneurship Program Europe 2027 (Village Capital / Sage Foundation)",
+  "kind": "grant",
+  "amount": "Core Cohort only: USD 50K for the top two peer-selected startups, USD 25K each for the next two, USD 10K for the remaining Core Cohort startups",
+  "open_until": "2027-01-15",
+  "rules": [
+    {
+      "id": "sage-impact-1",
+      "programme_id": "sage-impact",
+      "requirement": "Legal incorporation as a for-profit entity",
+      "quote": "Legal incorporation as a for-profit entity, including,  but not limited to, B Corp-certified companies.",
+      "place": "Eligibility section, Sage Impact Entrepreneurship Europe 2027 • Village Capital",
+      "question": 1,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "sage-impact-2",
+      "programme_id": "sage-impact",
+      "requirement": "Headquarters or operations in France, Germany, Portugal, Spain or the UK",
+      "quote": "- Headquarters or operations in France, Germany, Portugal, Spain, and the United Kingdom.",
+      "place": "Eligibility section, Sage Impact Entrepreneurship Europe 2027 • Village Capital",
+      "question": 1,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "sage-impact-3",
+      "programme_id": "sage-impact",
+      "requirement": "Use software as part of the business model",
+      "quote": "- Use software as part of your business model.",
+      "place": "Eligibility section, Sage Impact Entrepreneurship Europe 2027 • Village Capital",
+      "question": 4,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "sage-impact-4",
+      "programme_id": "sage-impact",
+      "requirement": "Solve challenges for SMBs; at least some target customers must be SMBs",
+      "quote": "- Solve challenges facing small and medium-sized businesses (SMBs). At least some of your target customers must be SMBs.",
+      "place": "Eligibility section, Sage Impact Entrepreneurship Europe 2027 • Village Capital",
+      "question": 4,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "sage-impact-5",
+      "programme_id": "sage-impact",
+      "requirement": "Have a minimum viable product",
+      "quote": "- A minimum viable product (MVP)",
+      "place": "Eligibility section, Sage Impact Entrepreneurship Europe 2027 • Village Capital",
+      "question": 4,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "sage-impact-6",
+      "programme_id": "sage-impact",
+      "requirement": "Have raised less than USD 1.5M in equity",
+      "quote": "have raised less than USD 1.5M in equity.",
+      "place": "Eligibility section, Sage Impact Entrepreneurship Europe 2027 • Village Capital",
+      "question": 6,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "sage-impact-7",
+      "programme_id": "sage-impact",
+      "requirement": "At least one full-time founder based in France, Germany, Portugal, Spain or the UK",
+      "quote": "- At least one full-time founder based in France, Germany, Portugal, Spain, and the United Kingdom.",
+      "place": "Eligibility section, Sage Impact Entrepreneurship Europe 2027 • Village Capital",
+      "question": 3,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "sage-impact-8",
+      "programme_id": "sage-impact",
+      "requirement": "Meaningful customer or business validation (revenue, pilots, users or partnerships)",
+      "quote": "- Meaningful customer or business validation (not limited to revenue, but can also be successful pilot studies, number of users, and/or strategic partnerships).",
+      "place": "Eligibility section, Sage Impact Entrepreneurship Europe 2027 • Village Capital",
+      "question": 6,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "sage-impact-9",
+      "programme_id": "sage-impact",
+      "requirement": "Be impact-led with clear social or environmental impact in the listed verticals",
+      "quote": "- Be impact-led: Have a clear focus on creating meaningful social or environmental impact through their business model and solution in the following verticals:",
+      "place": "Eligibility section, Sage Impact Entrepreneurship Europe 2027 • Village Capital",
+      "question": 4,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    }
+  ],
+  "facts": [
+    {
+      "topic": "amount",
+      "fact": "Core Cohort grants: USD 50K for top two, USD 25K each for next two, USD 10K for the rest",
+      "quote": "The top two Core Cohort peer-selected startups will receive USD 50K in grant capital, and the next two highest-ranked startups will receive USD 25K each from Sage Foundation to further scale their solutions. The remaining Core Cohort startups will receive USD 10K in grant capital for milestone support.",
+      "place": "Core Cohort – Funding, Sage Impact Entrepreneurship Europe 2027 • Village Capital"
+    },
+    {
+      "topic": "amount",
+      "fact": "Both cohorts receive two years of post-program support",
+      "quote": "All participating startups will receive two years of post-program support to enhance their impact and scale their solutions.",
+      "place": "Both Cohorts - Post-Program Support, Sage Impact Entrepreneurship Europe 2027 • Village Capital"
+    },
+    {
+      "topic": "amount",
+      "fact": "Core Cohort travel stipend for one team member for the London Summit",
+      "quote": "Receive a stipend to cover travel-related expenses for one team member associated with the Program Summit in London, UK.",
+      "place": "Core Cohort - Travel Stipend, Sage Impact Entrepreneurship Europe 2027 • Village Capital"
+    },
+    {
+      "topic": "amount",
+      "fact": "Core Cohort gets two years of free or discounted access to select Sage products",
+      "quote": "Core cohort companies will receive two years of free or discounted access to select Sage products tailored to their business needs",
+      "place": "Core Cohort – Sage Product, Sage Impact Entrepreneurship Europe 2027 • Village Capital"
+    },
+    {
+      "topic": "other",
+      "fact": "Each region has a Core Cohort of 12-13 startups and a Community Cohort of 15",
+      "quote": "Each of the two regions will include a Core Cohort of 12-13 startups taking part in the full program, and a Community Cohort of 15 earlier-stage startups taking part in a lighter-touch version.",
+      "place": "Sage Impact Entrepreneurship Europe 2027 • Village Capital"
+    },
+    {
+      "topic": "other",
+      "fact": "Applicants not meeting all requirements may still apply; placement in Core or Community Cohort by maturity",
+      "quote": "Startups are encouraged to apply even if they don’t meet all the listed requirements. Applicants will be assessed based on their stage of maturity and the eligibility criteria to determine placement in either the Core or Community Cohort.",
+      "place": "Note, Sage Impact Entrepreneurship Europe 2027 • Village Capital"
+    },
+    {
+      "topic": "effort",
+      "fact": "Application online via Abaca platform",
+      "quote": "[Apply now](https://my.abaca.app/?a=sageeurope2027)",
+      "place": "Sage Impact Entrepreneurship Europe 2027 • Village Capital"
+    },
+    {
+      "topic": "effort",
+      "fact": "Selected participants are notified of cohort placement",
+      "quote": "All selected participants will be notified of their cohort placement upon selection.",
+      "place": "Sage Impact Entrepreneurship Europe 2027 • Village Capital"
+    }
+  ],
+  "not_stated": [
+    "Minimum or maximum company age",
+    "Company size limits",
+    "Rule against starting before applying",
+    "De minimis or other limits on earlier funding",
+    "Required own share",
+    "Link of support to a project or purchases",
+    "Funding rate",
+    "Which costs count",
+    "Whether equity is taken (FAQ answers did not load)",
+    "Required documents",
+    "Rules on combining with other funding",
+    "Grant for Community Cohort"
+  ],
+  "experiences": [],
+  "unverified": [],
+  "fetched": [
+    "https://vilcap.com/programs/sage-impact-entrepreneurship-europe-2027"
+  ]
+}
