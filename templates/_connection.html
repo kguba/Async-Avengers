@@ -1,3 +1,4 @@
-<p class="rounded-lg px-4 py-3 text-sm {{ 'bg-emerald-50 text-emerald-800' if ok else 'bg-red-50 text-red-800' }}">
-  {{ message }}
-</p>
+<div class="alert"{% if not ok %} data-variant="destructive"{% endif %}>
+  <h2>{{ "Connected" if ok else "Not connected" }}</h2>
+  <section>{{ message }}</section>
+</div>
