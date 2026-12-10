@@ -2,6 +2,13 @@
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+credentials*.json
+service-account*.json
+
+# Non-public documents (real tenders, bids): keep them here, never in git
+private/
 
 # Node
 node_modules/
