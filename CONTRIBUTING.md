@@ -37,7 +37,7 @@ Prompts are code. Keep them in their own files under `prompts/`, not buried in s
 - Commit subject: `<type>: <what changed>`, lowercase, under 60 characters. Types: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`.
   Example: `feat: compare findings against known issues`
 - One change per commit. Small pull requests, merged the same hour they are opened.
-- Every pull request gets one look from a teammate before merging. They run it, not just read it.
+- **No direct pushes to `main`.** Every change goes through a pull request and needs one approval from a teammate who ran it, not just read it. Never approve your own pull request.
 - Never force-push to `main`.
 
 ## Before you push
