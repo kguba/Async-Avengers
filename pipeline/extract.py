@@ -2,8 +2,8 @@
 
 Call 1 lists the requirements with citations on, so every quote and page comes from the
 document itself. Call 2 turns them into typed rules: citations and structured output cannot
-share a request, so it only sees the quotes as plain text, and the saved quotes are the cited
-ones, never text Claude wrote again.
+share a request, so it only sees the quotes as plain text. It also picks the part of each quote
+that states the rule; that part is kept only if it appears word for word in the cited text.
 
     uv run python -m pipeline.extract <programme-id> <source.pdf|source.txt>
 """
@@ -12,6 +12,7 @@ import argparse
 import base64
 import re
 import sys
+import unicodedata
 from pathlib import Path
 from typing import Literal
 
@@ -43,6 +44,7 @@ class TypedRequirement(BaseModel):
     number: int
     requirement: str
     question: Literal[1, 2, 3, 4, 5, 6]
+    excerpt: str
 
 
 class TypedRequirements(BaseModel):
@@ -57,7 +59,7 @@ def extract_rules(client: anthropic.Anthropic, programme_id: str, source: Path) 
             id=f"{programme_id}-{number:02d}",
             programme_id=programme_id,
             requirement=typed[number].requirement,
-            quote=item.quote,
+            quote=trimmed_quote(item.quote, typed[number].excerpt),
             place=item.place,
             question=typed[number].question,
         )
@@ -119,6 +121,21 @@ def type_requirements(
     return typed
 
 
+def trimmed_quote(quote: str, excerpt: str) -> str:
+    excerpt = clean(excerpt)
+    if excerpt and excerpt in quote:
+        return excerpt
+    print(f"Kept the whole quote, excerpt not found in it: {excerpt}", file=sys.stderr)
+    return quote
+
+
+def clean(text: str) -> str:
+    # PDF text carries raw line breaks and Symbol-font bullets (private-use characters);
+    # dropping them keeps every word of the source as it is.
+    text = "".join(char for char in text if unicodedata.category(char) != "Co")
+    return " ".join(text.split())
+
+
 def document_block(source: Path) -> dict:
     if source.suffix.lower() == ".pdf":
         data = base64.standard_b64encode(source.read_bytes()).decode()
@@ -159,7 +176,7 @@ def split_requirements(blocks) -> list[tuple[str, list]]:
 
 def quote(citations) -> str:
     # Keep each cited passage word for word; join separate passages as quotations do.
-    passages = dict.fromkeys(c.cited_text.strip() for c in citations)
+    passages = dict.fromkeys(clean(c.cited_text) for c in citations)
     return " […] ".join(passages)
 
 
