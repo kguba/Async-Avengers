@@ -9,12 +9,11 @@
     { page: "/check", label: "Lena's six answers", run: () => show("#answers", 4500) },
     { page: "/check", label: "Claude starts reading the official rules", run: startResearch },
     { page: "/check", label: "Live search of the official database", run: liveSearch },
-    { page: "/check", label: "Women TechEU: ask first", run: () => show("#card-women-techeu", 5000) },
-    { page: "/check", label: "Start?Zuschuss!: €10,000 now, €36,000 with salaries", run: () => show("#card-start-zuschuss", 5000) },
-    { page: "/check", label: "KfW: fix first, apply before signing", run: () => show("#card-kfw-startgeld", 5000) },
+    { page: "/check", label: "Women TechEU: ask first", run: () => show("#card-women-techeu", 3500) },
+    { page: "/check", label: "Start?Zuschuss!: €10,000 now, €36,000 with salaries", run: () => show("#card-start-zuschuss", 3500) },
+    { page: "/check", label: "KfW: fix first, apply before signing", run: () => show("#card-kfw-startgeld", 3500) },
     { page: "/check", label: "KfW: both fixes done, it turns to Apply", run: kfwFixes },
     { page: "/check", label: "Twist: traded as a GbR since 2024", run: gbrTwist },
-    { page: "/check", label: "What Claude read during the demo", run: researchResult },
     { page: "/scorecard", label: "Proof: our agent against a plain chatbot", run: scorecard },
   ];
   let paused = false;
@@ -103,7 +102,7 @@
     await sleep(300);
     card.querySelector('button[hx-post="/agents/find"]').click();
     setStatus("Searching 2,500 official programmes, then Claude ranks them by fit…");
-    const found = await until(() => document.querySelector("#agent-find p.font-medium"), 60000);
+    const found = await until(() => document.querySelector("#agent-find p.font-medium"), 25000);
     setStatus("");
     card.style.outline = "";
     if (!found) return;
@@ -128,14 +127,6 @@
     document.querySelector('input[name="traded_as_gbr"]')?.click();
     await until(() => document.getElementById("card-start-zuschuss")?.dataset.verdict === "skip", 8000);
     await show('a[href="#card-start-zuschuss"]', 5000);
-  }
-
-  async function researchResult() {
-    setStatus("Waiting for Claude…");
-    const done = "#agent-research ol > li, #agent-research .alert";
-    await until(() => document.querySelector(done), 10000);
-    setStatus("");
-    await show(document.querySelector(done) || document.getElementById("agent-research"), 7000);
   }
 
   async function scorecard() {
