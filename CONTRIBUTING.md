@@ -9,7 +9,7 @@ How we write code in this repo. Short on purpose: read it once, then build.
 - **Delete what you don't use.** No commented-out code, no dead files, no unused dependencies.
 - **Names explain the code.** A good name saves a comment. `score_missed_issues()`, not `process()`.
 - **English everywhere.** Code, comments, commits and docs. Input documents can be in any language.
-- **Few, permissive dependencies.** Add a library only when it saves real work, and only under a permissive licence (MIT, Apache-2.0, BSD, ISC).
+- **Few, permissive dependencies.** Add a library only when it saves real work, and only under a permissive licence (MIT, Apache-2.0, BSD, ISC; for fonts, the SIL Open Font License).
 
 ## Comments
 
