@@ -26,11 +26,10 @@
     <article class="item px-0" data-size="sm">
       <figure><span class="avatar" role="img" aria-label="Lena"><span aria-hidden="true">L</span></span></figure>
       <section>
-        <h2>Should we apply?</h2>
+        <h2 class="flex flex-wrap items-center gap-2 text-base font-semibold">Should we apply? <span class="badge font-normal" data-variant="outline">Example data</span></h2>
         <p>Lena · Zweitschicht, Munich</p>
       </section>
-      <div class="flex items-center gap-2">
-        <span class="badge" data-variant="outline">Example data</span>
+      <div>
         {# Basecoat's theme switcher: its runtime toggles and remembers the mode. #}
         <button type="button" data-tooltip="Toggle dark mode" data-side="bottom" data-align="end" onclick="window.basecoat.theme.toggle()"
                 class="btn" data-variant="outline" data-size="icon-sm">
