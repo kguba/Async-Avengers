@@ -214,26 +214,35 @@ verdicts as in the scorecard.
 
 What this shows:
 
-- **Knockout is reading the rules, not making them up.** Each miss rests on a real rule in the
-  saved research, and the verdict follows `DECIDING`.
-- **Sage: our six questions don't cover two of its rules** (equity raised, where the founders
-  live). The company's city is not where the founders are based. Either the form asks for these,
-  or the answer key's "Apply" assumes answers Lena never gave.
-- **Start?Zuschuss!: the two-year limit depends on a date the research doesn't have.** The story's
-  "10 Jan 2027" deadline would settle it (Lena is inside two years then), but the research didn't
-  find that date (section 1). With it, the `unclear` rule might pass. Whether knockout would then
-  give Apply, but expect less hasn't been checked: the run prints only the deciding rules.
-- **Women TechEU: the guideline is stricter than the story.** It rules out "built on existing AI"
-  in plain words, where the story treats it as a question for the funder. The team needs to
-  decide whether the answer key moves to Skip or the story changes.
-- These are product decisions for #form-questions-and-checks, not bugs in the engine.
+- **These cases were already decided.** In the #form-questions-and-checks thread on the verdict
+  design (10 Dec, 12:18), the team agreed a rule table with a level for each rule. The table
+  decides the verdict and wins over the six questions. For Women TechEU, the deep-tech rule is
+  *unclear*, so Ask first. A missing answer gives Ask first only for a hard-stop or fixable rule.
+- **Knockout doesn't use that table.** It never reads `Rule.level` (`pipeline/knockout.py`,
+  `prompts/knockout.md`). Claude judges every researched rule from scratch, and none of the 88
+  researched rules has a level. The table itself is not in the repo yet: `Rule` has the fields
+  since #14, but no saved rule fills them, and in that thread we said we would turn the table
+  into the checker's data.
+- **Each Lena miss follows from that:**
+  - *Women TechEU:* Claude marks the deep-tech rule `stops`, so Skip. The agreed level is
+    *unclear*, so Ask first.
+  - *Start?Zuschuss!:* the research picked the guideline's "at most two years" rule, which
+    depends on a call date it doesn't have, so it is `unclear`. The agreed table uses "first
+    registered on or after 11 Jan 2025", which Lena passes. With the table, its partial rule on
+    half the costs would decide (Expect less). That last step is an inference; it hasn't been run.
+  - *Sage:* the research added rules that aren't in the table (equity raised, where the founders
+    live), and the six questions don't ask them, so they are `missing`. The table has no such
+    rule.
+- **So the fix is the table, not the story.** Turn the agreed table into rule data with levels,
+  and make knockout let a rule's level set its status where one is given. Rules that aren't in
+  the table then can't decide. That is question 5 below for Konstantin.
 
 | # | Step | Minutes | Before 15:45? |
 |---|---|---|---|
-| 0 | ~~Land `feat/score-knockout` and check knockout against Lena's story~~ Done in #29; the gate failed (above). Next: find the rules behind the Lena misses and decide with Konstantin whether the research or the prompt changes. | 10 (one run) | yes |
+| 0 | ~~Land `feat/score-knockout` and check knockout against Lena's story~~ Done in #29; the gate failed (above). Next: the agreed rule table as data with levels, and knockout using those levels (question 5). Then re-run the scorecard. | 45+ (estimate, with Konstantin) | only if Konstantin agrees now |
 | 1 | `pipeline/snapshot.py`: run `knockout.check_programme` for each demo answer set and save the `Result`s to `results/knockout/<sha256 of answers JSON>.json` (pydantic `TypeAdapter(list[Result])`). Answer sets: Lena; Lena with GbR; Lena with a signed order; both (the landing preview's four), plus the answer key's `berlin`, `ggmbh`, `nobody-full-time`. About 7 × 5 Claude calls (Nachhaltig wirken closes with no call). Run it once with a key and commit the files. | 15 + run time | yes |
 | 2 | Adapter `knockout_card(result, research) -> fake_checker.Result` with the mapping in section 3. The six programmes keep the stand-in's `decides`, deadline, programme page and better option by id. Ticked fixes: mark them `ok` and call `knockout.verdict()` again. | 20 | yes |
-| 3 | `check()` in `app.py`: look up the saved run by the answers JSON; if there is one, use the adapter, else use `fake_checker.check`. Show a small "example result" badge when it's the stand-in, as the scorecard does (`app.py:196`). The templates stay the same except for step 4. | 10 | yes |
+| 3 | `check()` in `app.py`: look up the saved run by the answers JSON; if there is one, use the adapter, else use `fake_checker.check`. Show a small "example result" badge when it's the stand-in, as the scorecard does (`app.py:199`). The templates stay the same except for step 4. | 10 | yes |
 | 4 | Quote block on each card: the deciding rule's quote and place (or the closed-deadline quote), with the source link. | 15 | yes, if 0-3 are in by 15:15 |
 | 5 | Tests: the adapter on a saved run, the lookup and fallback, the ticked-fix verdict. `uv run pytest`, `ruff check`. | 15 | yes |
 | 6 | Make the agents button's knockout step also save its run (`agents.py:122`) so the cards pick it up after a live run. | 10 | after the demo |
@@ -263,3 +272,7 @@ Only what the code doesn't answer:
 4. **Verdict names:** knockout and the screens use `apply_less`; the shared `models.Verdict` says
    `apply_reduced`, and a closed-deadline Skip would fail its "needs a deciding rule" check. Keep
    `models.Verdict` as it is, or move it to knockout's names in its own PR?
+5. **The agreed rule table:** can knockout take a rule's status from its `level` (hard_stop →
+   `stops`, unclear → `unclear`, fixable → `fixable`, partial → `partly`, warn →
+   `check_yourself`) and leave Claude to judge only whether the answers trigger it, with rules
+   outside the table unable to decide? We would write the table as rule data with levels.
