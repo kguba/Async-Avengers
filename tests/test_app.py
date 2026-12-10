@@ -331,3 +331,15 @@ def test_problems_are_in_german_when_german_is_chosen():
     html = client.post("/check/results?lang=de", data=form).text
 
     assert "5. Alle Kosten: Diese Angabe fehlt." in html
+
+
+def test_every_page_offers_the_demo_and_loads_its_script():
+    html = client.get("/check?example=lena&lang=en").text
+
+    assert (
+        'href="/check?example=lena&amp;demo=1"' in html
+        or 'href="/check?example=lena&demo=1"' in html
+    )
+    assert "Start demo" in html
+    assert '<script src="/static/demo.js" defer></script>' in html
+    assert client.get("/static/demo.js").status_code == 200
