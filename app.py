@@ -151,7 +151,8 @@ async def results(request: Request):
     try:
         state = parse_form(form)
     except ValidationError as e:
-        return _questions(request, draft(form), i18n.problems(e.errors()))
+        errors = e.errors()
+        return _questions(request, draft(form), i18n.problems(errors), i18n.first_step(errors))
     return _screen(request, "index.html", state, form, example=False)
 
 
@@ -213,8 +214,15 @@ TEXT_FIELDS = [
 ]
 
 
-def _questions(request: Request, state: FormState, problems: Sequence[str] = ()):
-    context = {"state": state, "problems": problems, "founders_url": "/check/founders"}
+def _questions(
+    request: Request, state: FormState, problems: Sequence[str] = (), open_step: int = 1
+):
+    context = {
+        "state": state,
+        "problems": problems,
+        "open_step": open_step,
+        "founders_url": "/check/founders",
+    }
     return templates.TemplateResponse(request, "questions.html", context)
 
 

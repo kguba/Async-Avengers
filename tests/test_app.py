@@ -52,9 +52,11 @@ def summary(html):
 
 
 def summary_rows(html):
-    """The summary's rows: each verdict with the programmes it links to, best first."""
-    rows = re.findall(r'data-row="(\w+)"(.*?)</li>', html, re.S)
-    return {v: re.findall(r'href="#card-[^"]+"[^>]*>([^<]+)</a>', row) for v, row in rows}
+    """The summary's chips by verdict: the programmes each verdict links to, best first."""
+    rows: dict[str, list[str]] = {}
+    for v, name in re.findall(r'data-row="(\w+)"[^>]*>.*?</svg>\s*([^<]+?)\s*</a>', html, re.S):
+        rows.setdefault(v, []).append(name)
+    return rows
 
 
 def verdict_order(html):
@@ -249,7 +251,8 @@ def test_invalid_answer_is_explained_instead_of_failing():
 
     assert response.status_code == 200
     assert "Check these answers" in response.text
-    assert "costs_12_months_eur" in response.text
+    assert "5. All costs you will really pay: Please fill this in." in response.text
+    assert "costs_12_months_eur" not in response.text
 
 
 def test_landing_leads_to_lenas_check_and_an_empty_one():
@@ -311,3 +314,19 @@ def test_load_lena_replaces_the_page_instead_of_nesting_it_in_the_verdicts():
     link = re.search(r'<a href="/check\?example=lena" hx-boost="true"[^>]*>', html).group(0)
 
     assert 'hx-target="body"' in link
+
+
+def test_questionnaire_opens_on_the_first_question_with_a_problem():
+    form = lena_form(costs_12_months_eur="", salaries_eur="")
+    html = client.post("/check/results", data=form).text
+
+    assert '<fieldset id="step-5" class="space-y-3 px-6" data-open>' in html
+    assert '<fieldset id="step-1" class="space-y-3 px-6" >' in html
+    assert "5. of which salaries: Please fill this in." in html
+
+
+def test_problems_are_in_german_when_german_is_chosen():
+    form = lena_form(costs_12_months_eur="")
+    html = client.post("/check/results?lang=de", data=form).text
+
+    assert "5. Alle Kosten: Diese Angabe fehlt." in html
