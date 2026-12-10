@@ -1,0 +1,256 @@
+{
+  "programme_id": "start-zuschuss",
+  "source_url": "https://www.gruenderland.bayern/fileadmin/user_upload/gruenderlandportal/Finanzierung_Foerderung/Start_Zuschuss/FAQs-StartZuschuss.pdf",
+  "why_picked": "",
+  "name": "Start?Zuschuss!",
+  "kind": "grant",
+  "amount": "50% of eligible costs, up to €36,000 over twelve months",
+  "open_until": null,
+  "rules": [
+    {
+      "id": "start-zuschuss-1",
+      "programme_id": "start-zuschuss",
+      "requirement": "The company must have been founded no more than two years before the closing day of the call.",
+      "quote": "Gründer, deren Gründung maximal zwei Jahre zurückliegt, können sich für die Unterstützung von Unternehmensneugründungen durch Anlaufförderung nach Nr. 10 bewerben.",
+      "place": "Section 3.3, Richtlinie 7071-W of 7.12.2023",
+      "question": 2,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "start-zuschuss-2",
+      "programme_id": "start-zuschuss",
+      "requirement": "Eligibility is judged on the closing day of the call.",
+      "quote": "Maßgeblich für die Beurteilung der Förderfähigkeit ist der jeweilige Stichtag des Bewerbungsfristendes.",
+      "place": "Richtlinie 7071-W of 7.12.2023",
+      "question": 2,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "start-zuschuss-3",
+      "programme_id": "start-zuschuss",
+      "requirement": "Applying before founding is possible if the company is founded by the closing day of the call.",
+      "quote": "Wenn deine Gründung im Bewerbungszeitraum noch nicht final vollzogen ist, dies \njedoch bis spätestens zum Datum des Bewerbungsfristendes definitiv der Fall\nist, dann kannst du dich auch in der Vorgründungsphase bereits bewerben.",
+      "place": "FAQ, p. 2",
+      "question": 1,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "start-zuschuss-4",
+      "programme_id": "start-zuschuss",
+      "requirement": "Any legal form, but there must be a genuine commercial founding by the closing day.",
+      "quote": "Du \nkannst dich als Einzelunternehmen, Personen- oder Kapitalgesellschaft bewerben und \ngefördert werden, entscheidend ist, dass eine echte gewerbliche Gründung",
+      "place": "FAQ, p. 2",
+      "question": 1,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "start-zuschuss-5",
+      "programme_id": "start-zuschuss",
+      "requirement": "Freelance professions are not eligible.",
+      "quote": "Selbständige in freiberuflichen Tätigkeiten sind nicht teilnahme- und förderberechtigt",
+      "place": "FAQ, p. 2",
+      "question": 1,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "start-zuschuss-6",
+      "programme_id": "start-zuschuss",
+      "requirement": "The application must describe a technology-oriented business model in the field of digitalisation.",
+      "quote": "Erforderlich ist, dass im Rahmen der Bewerbung unter anderem das Geschäftsmodell im Bereich Digitalisierung dargestellt wird.",
+      "place": "Richtlinie 7071-W of 7.12.2023",
+      "question": 4,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "start-zuschuss-7",
+      "programme_id": "start-zuschuss",
+      "requirement": "The applicant must succeed in a call of the Ministry.",
+      "quote": "Die Förderung setzt eine erfolgreiche Teilnahme des Zuwendungsempfängers an Förderaufrufen des Staatsministeriums für Wirtschaft, Landesentwicklung und Energie voraus",
+      "place": "Section 13.2, Richtlinie 7071-W of 7.12.2023",
+      "question": 4,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "start-zuschuss-8",
+      "programme_id": "start-zuschuss",
+      "requirement": "De minimis aid must not exceed €300,000 within three years per company.",
+      "quote": "De-minimis-Beihilfen i. H. v. maximal 300 000 Euro innerhalb von drei Jahren pro Unternehmen",
+      "place": "Richtlinie 7071-W of 7.12.2023",
+      "question": 6,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "start-zuschuss-9",
+      "programme_id": "start-zuschuss",
+      "requirement": "A de minimis declaration must be submitted with the application.",
+      "quote": "hat der Zuwendungsempfänger bei Antragstellung eine De-minimis-Erklärung abzugeben.",
+      "place": "Richtlinie 7071-W of 7.12.2023",
+      "question": 6,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "start-zuschuss-10",
+      "programme_id": "start-zuschuss",
+      "requirement": "The recipient must take part in the funded network and start-up ecosystem activities.",
+      "quote": "Der Zuwendungsempfänger beteiligt sich an den nach Nr. 8 geförderten Netzwerkaktivitäten und den nach Nr. 9 geförderten Aktivitäten zum Erhalt und zur Weiterentwicklung des Start-up-Ökosystems.",
+      "place": "Section 10.2.3, Richtlinie 7071-W of 7.12.2023",
+      "question": 3,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "start-zuschuss-11",
+      "programme_id": "start-zuschuss",
+      "requirement": "The company must not have been selected and funded in an earlier round.",
+      "quote": "du nicht bereits aus einem vorherigen Wettbewerb ausgewählt und gefördert \nwurdest, dann kannst du in mehreren Bewerbungszeiträumen teilnehmen.",
+      "place": "FAQ, p. 6",
+      "question": 6,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    }
+  ],
+  "facts": [
+    {
+      "topic": "amount",
+      "fact": "The grant is 50% of eligible costs, at most €36,000 over twelve months.",
+      "quote": "Die Höhe der Förderung beträgt 50 % der zuwendungsfähigen Ausgaben, maximal bis zu 36 000 Euro im Förderzeitraum von zwölf Monaten.",
+      "place": "Section 10.3.3, Richtlinie 7071-W of 7.12.2023"
+    },
+    {
+      "topic": "amount",
+      "fact": "Partial financing by grant, once, for at most twelve months.",
+      "quote": "Die Förderung erfolgt als Anteilfinanzierung durch Zuschüsse im Rahmen einer Projektförderung. 4Das Unternehmen wird einmalig für einen Zeitraum von maximal zwölf Monaten gefördert.",
+      "place": "Richtlinie 7071-W of 7.12.2023"
+    },
+    {
+      "topic": "amount",
+      "fact": "Eligible are start-up costs such as rent, staff, market launch and R&D, linked to the founding.",
+      "quote": "Gefördert werden die Anlaufkosten, das heißt insbesondere die Ausgaben für Miete und Personal, Markteinführung des Produkts, Forschung und Entwicklung. 2Sämtliche Ausgaben müssen mit der Neugründung des Unternehmens einhergehen und einen Bezug zu dieser Neugründung aufweisen.",
+      "place": "Section 10.3.2, Richtlinie 7071-W of 7.12.2023"
+    },
+    {
+      "topic": "amount",
+      "fact": "Only actual wages are eligible when lower than the caps.",
+      "quote": "Bei geringeren Löhnen sind nur diese anzusetzen und zuwendungsfähig (echter\nLohn).",
+      "place": "FAQ, p. 3"
+    },
+    {
+      "topic": "amount",
+      "fact": "The grant depends only on actual eligible costs; no proof of own funds is needed.",
+      "quote": "Ein Nachweis der Eigenmittel ist grundsätzlich nicht erforderlich, da die Förderung rein \nausgabenbasiert ist, d.h., die Höhe des Zuschusses richtet sich ausschließlich nach \nden tatsächlich entstandenen und zuwendungsfähigen Ausgaben",
+      "place": "FAQ, p. 4"
+    },
+    {
+      "topic": "amount",
+      "fact": "Costs are planned for the named funding year.",
+      "quote": "für das benannte Förderjahr zu kalkulieren sind",
+      "place": "FAQ, p. 3"
+    },
+    {
+      "topic": "other",
+      "fact": "Up to 20 companies are funded per year.",
+      "quote": "Pro Jahr werden bis zu 20 Unternehmen in Bayern gefördert.",
+      "place": "Section 10.2.1, Richtlinie 7071-W of 7.12.2023"
+    },
+    {
+      "topic": "other",
+      "fact": "There is no legal right to funding.",
+      "quote": "Die Förderung erfolgt ohne Rechtsanspruch im Rahmen der verfügbaren Haushaltsmittel.",
+      "place": "Richtlinie 7071-W of 7.12.2023"
+    },
+    {
+      "topic": "deadline",
+      "fact": "Special application deadlines apply.",
+      "quote": "Es gelten besondere Bewerbungsfristen.",
+      "place": "Richtlinie 7071-W of 7.12.2023"
+    },
+    {
+      "topic": "deadline",
+      "fact": "The guideline expires at the end of 30 June 2027.",
+      "quote": "mit Ablauf des 30. Juni 2027 außer Kraft.",
+      "place": "Richtlinie 7071-W of 7.12.2023"
+    },
+    {
+      "topic": "effort",
+      "fact": "Applications only via the online portal.",
+      "quote": "Eine gültige Teilnahme erfolgt ausschließlich über das Online-Bewerbungsportal.",
+      "place": "Section 13, Richtlinie 7071-W of 7.12.2023"
+    },
+    {
+      "topic": "combining",
+      "fact": "No funding if other Bavarian funds are used for the same costs.",
+      "quote": "Eine Förderung nach diesen Richtlinien entfällt, wenn für dieselben zuwendungsfähigen Ausgaben andere Fördermittel des Freistaats Bayern in Anspruch genommen werden.",
+      "place": "Richtlinie 7071-W of 7.12.2023"
+    },
+    {
+      "topic": "combining",
+      "fact": "Double funding of the same costs is excluded.",
+      "quote": "Es gilt jedoch der Ausschluss einer Mehrfachförderung derselben \nAusgaben.",
+      "place": "FAQ, p. 4"
+    }
+  ],
+  "not_stated": [
+    "Current call dates and whether a call is open now",
+    "Whether equipment purchases count as eligible costs",
+    "Whether starting the project before the application is forbidden for this grant",
+    "Rules on firms in difficulty for this grant",
+    "Minimum grant amount"
+  ],
+  "experiences": [],
+  "unverified": [
+    "Ist die Rechtsform jedoch im HRB eintragungspflichtig, gilt grundsätzlich das Datum des HRB Eintrags (FAQ, p. 2)",
+    "Wenn du mit deinem Unternehmen außerhalb Bayerns bis zum Bewerbungsfristende einen Unternehmenssitz, eine Niederlassung oder Betriebsstätte innerhalb Bayerns hast, dann kannst du dich bereits bewerben. (FAQ, p. 2)",
+    "Das geförderte Geschäftsmodell ist in Bayern durchzuführen und zu etablieren. (FAQ, p. 2)",
+    "Keine Eigenmittel sind jedoch weitere öffentliche Mittel (Förderungen). (FAQ, p. 4)",
+    "Um den Höchstbetrag erhalten zu können, sind im Jahr der Förderung also mindestens 72.000 € Ausgaben \nerforderlich (FAQ, p. 4)",
+    "Kalkulatorische Aufwendungen (AfA etc.) sind nicht förderfähig. (FAQ, p. 5)",
+    "Die Förderungen, die aus dem Sommerwettbewerb hervorgehen, beginnen regelmäßig zum darauffolgen 1. Oktober und die aus dem Winterwettbewerb beginnen regelmäßig zum darauffolgenden 1. (FAQ, p. 6)",
+    "Das einfache, schlanke und niederschwellige Wettbewerbsverfahren dieses Förderprogramms sieht den Upload von Unterlagen nicht vor; auch mit gesonderter EMail übermittelte Unterlagen werden nicht berücksichtigt. (FAQ, p. 5)"
+  ],
+  "fetched": [
+    "https://www.gruenderland.bayern/fileadmin/user_upload/gruenderlandportal/Finanzierung_Foerderung/Start_Zuschuss/FAQs-StartZuschuss.pdf",
+    "https://www.gesetze-bayern.de/Content/Document/BayVV_7071_W_14225/true"
+  ]
+}

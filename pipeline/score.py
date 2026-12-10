@@ -1,7 +1,8 @@
 """Score our agent and the plain chatbot against the verdict answer key.
 
-Every case runs through both. The chatbot runs three times, since its answers vary; our agent
-is deterministic for now, so one run is its range. The raw run is saved for the demo to read.
+Every case runs through both. Our agent is the knockout check on each programme's researched
+rules; the chatbot gets one prompt. The chatbot runs three times, since its answers vary; our
+agent runs once, because the fixed rules decide. The raw run is saved for the demo to read.
 
     uv run python -m pipeline.score
 """
@@ -15,7 +16,7 @@ import anthropic
 from dotenv import load_dotenv
 from pydantic import BaseModel
 
-from pipeline import baseline, fake_checker
+from pipeline import baseline, knockout
 from pipeline.extract import MODEL, ROOT, ExtractionStopped
 from pipeline.models import Answers
 
@@ -50,15 +51,34 @@ def load_key(path: Path = KEY_PATH) -> AnswerKey:
     return AnswerKey.model_validate_json(path.read_text())
 
 
-def our_agent(answers: Answers, done_fixes: list[str]) -> dict[str, str]:
-    # The fake checker stands in until knockout.py lands; it names apply_reduced "apply_less".
-    results = fake_checker.check(answers, frozenset(done_fixes))
-    return {r.id: "apply_reduced" if r.verdict == "apply_less" else r.verdict for r in results}
+def our_agent(
+    client: anthropic.Anthropic, answers: Answers, programme_id: str, today: date
+) -> tuple[str | None, str | None]:
+    """The knockout verdict for one programme, or the reason it couldn't give one."""
+    try:
+        rules, research = knockout.load_programme(programme_id)
+        result = knockout.check_programme(client, answers, rules, today, research)
+    except (knockout.CheckStopped, FileNotFoundError) as error:
+        # A programme it can't check scores as wrong, never as skipped.
+        return None, str(error)
+    return ("apply_reduced" if result.verdict == "apply_less" else result.verdict), None
 
 
-def run_ours(key: AnswerKey) -> dict:
-    verdicts = {c.id: our_agent(key.answers(c), c.done_fixes) for c in key.cases}
-    return {"verdicts": verdicts}
+def run_ours(client: anthropic.Anthropic, key: AnswerKey) -> dict:
+    # Done fixes have no field in the answers, so knockout checks those cases as answered.
+    jobs = [(c, p) for c in key.cases for p in c.expected]
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        done = list(
+            pool.map(lambda job: our_agent(client, key.answers(job[0]), job[1], key.today), jobs)
+        )
+    verdicts: dict[str, dict[str, str]] = {}
+    errors: dict[str, str] = {}
+    for (case, programme_id), (given, error) in zip(jobs, done, strict=True):
+        if given:
+            verdicts.setdefault(case.id, {})[programme_id] = given
+        if error:
+            errors[f"{case.id}/{programme_id}"] = error
+    return {"verdicts": verdicts, "errors": errors}
 
 
 def run_baseline(client: anthropic.Anthropic, key: AnswerKey) -> dict:
@@ -139,7 +159,9 @@ def scorecard(client: anthropic.Anthropic, key: AnswerKey) -> dict:
         "answer_key": str(KEY_PATH.relative_to(ROOT)),
         "total": sum(len(case.expected) for case in key.cases),
         "systems": {
-            "ours": summarise(key, "Our agent (fake checker for now)", [run_ours(key)]),
+            "ours": summarise(
+                key, "Our agent: knockout on researched rules", [run_ours(client, key)]
+            ),
             "baseline": chatbot,
         },
     }

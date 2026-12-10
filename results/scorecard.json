@@ -1,96 +1,77 @@
 {
-  "run_at": "2026-12-10T12:24:32+00:00",
+  "run_at": "2026-12-10T13:09:35+00:00",
   "model": "claude-opus-5-5",
   "answer_key": "data/answer_keys/verdicts.json",
   "total": 16,
   "systems": {
     "ours": {
-      "label": "Our agent (fake checker for now)",
+      "label": "Our agent: knockout on researched rules",
       "runs": [
         {
           "verdicts": {
             "lena": {
-              "sage-impact": "apply",
-              "start-zuschuss": "apply_reduced",
+              "sage-impact": "ask_first",
+              "start-zuschuss": "ask_first",
               "kfw-startgeld": "fix_first",
-              "women-techeu": "ask_first",
+              "women-techeu": "skip",
               "munich-impact-incubator": "skip",
               "nachhaltig-wirken": "skip"
             },
             "lena-gbr-2024": {
-              "sage-impact": "apply",
-              "kfw-startgeld": "fix_first",
-              "women-techeu": "ask_first",
+              "sage-impact": "ask_first",
               "start-zuschuss": "skip",
+              "kfw-startgeld": "fix_first",
+              "women-techeu": "skip",
               "munich-impact-incubator": "skip",
               "nachhaltig-wirken": "skip"
             },
             "lena-kfw-fixed": {
-              "sage-impact": "apply",
-              "kfw-startgeld": "apply",
-              "start-zuschuss": "apply_reduced",
-              "women-techeu": "ask_first",
-              "munich-impact-incubator": "skip",
-              "nachhaltig-wirken": "skip"
+              "kfw-startgeld": "fix_first"
             },
             "berlin": {
-              "sage-impact": "apply",
-              "start-zuschuss": "apply_reduced",
-              "kfw-startgeld": "fix_first",
-              "women-techeu": "ask_first",
-              "munich-impact-incubator": "skip",
-              "nachhaltig-wirken": "skip"
+              "start-zuschuss": "ask_first"
             },
             "ggmbh": {
-              "sage-impact": "apply",
-              "start-zuschuss": "apply_reduced",
-              "kfw-startgeld": "fix_first",
-              "women-techeu": "ask_first",
-              "munich-impact-incubator": "skip",
-              "nachhaltig-wirken": "skip"
+              "sage-impact": "ask_first"
             },
             "nobody-full-time": {
-              "sage-impact": "apply",
-              "start-zuschuss": "apply_reduced",
-              "kfw-startgeld": "fix_first",
-              "women-techeu": "ask_first",
-              "munich-impact-incubator": "skip",
-              "nachhaltig-wirken": "skip"
+              "sage-impact": "ask_first"
             }
           },
-          "right": 13,
+          "errors": {},
+          "right": 8,
           "per_programme": {
-            "sage-impact": 2,
-            "start-zuschuss": 2,
-            "kfw-startgeld": 3,
-            "women-techeu": 2,
+            "sage-impact": 1,
+            "start-zuschuss": 1,
+            "kfw-startgeld": 2,
+            "women-techeu": 0,
             "munich-impact-incubator": 2,
             "nachhaltig-wirken": 2
           }
         }
       ],
-      "right_min": 13,
-      "right_max": 13,
+      "right_min": 8,
+      "right_max": 8,
       "per_programme": {
         "sage-impact": {
           "of": 4,
-          "min": 2,
-          "max": 2
+          "min": 1,
+          "max": 1
         },
         "start-zuschuss": {
           "of": 3,
-          "min": 2,
-          "max": 2
+          "min": 1,
+          "max": 1
         },
         "kfw-startgeld": {
           "of": 3,
-          "min": 3,
-          "max": 3
+          "min": 2,
+          "max": 2
         },
         "women-techeu": {
           "of": 2,
-          "min": 2,
-          "max": 2
+          "min": 0,
+          "max": 0
         },
         "munich-impact-incubator": {
           "of": 2,
@@ -112,9 +93,141 @@
             "lena": {
               "start-zuschuss": "skip",
               "sage-impact": "apply",
+              "kfw-startgeld": "apply",
+              "women-techeu": "skip",
+              "munich-impact-incubator": "apply",
+              "nachhaltig-wirken": "ask_first"
+            },
+            "lena-gbr-2024": {
+              "start-zuschuss": "skip",
+              "sage-impact": "ask_first",
+              "kfw-startgeld": "apply",
+              "women-techeu": "skip",
+              "munich-impact-incubator": "apply",
+              "nachhaltig-wirken": "skip"
+            },
+            "lena-kfw-fixed": {
+              "start-zuschuss": "skip",
+              "sage-impact": "ask_first",
               "kfw-startgeld": "apply_reduced",
               "women-techeu": "skip",
               "munich-impact-incubator": "ask_first",
+              "nachhaltig-wirken": "ask_first"
+            },
+            "berlin": {
+              "start-zuschuss": "skip",
+              "sage-impact": "apply",
+              "kfw-startgeld": "apply",
+              "women-techeu": "skip",
+              "munich-impact-incubator": "skip",
+              "nachhaltig-wirken": "ask_first"
+            },
+            "ggmbh": {
+              "start-zuschuss": "skip",
+              "sage-impact": "ask_first",
+              "kfw-startgeld": "ask_first",
+              "women-techeu": "skip",
+              "munich-impact-incubator": "apply",
+              "nachhaltig-wirken": "skip"
+            },
+            "nobody-full-time": {
+              "start-zuschuss": "skip",
+              "sage-impact": "ask_first",
+              "kfw-startgeld": "apply_reduced",
+              "women-techeu": "skip",
+              "munich-impact-incubator": "ask_first",
+              "nachhaltig-wirken": "skip"
+            }
+          },
+          "errors": {},
+          "usage": {
+            "input_tokens": 8326,
+            "output_tokens": 9497
+          },
+          "right": 4,
+          "per_programme": {
+            "sage-impact": 2,
+            "start-zuschuss": 1,
+            "kfw-startgeld": 0,
+            "women-techeu": 0,
+            "munich-impact-incubator": 0,
+            "nachhaltig-wirken": 1
+          }
+        },
+        {
+          "verdicts": {
+            "lena": {
+              "start-zuschuss": "skip",
+              "sage-impact": "apply",
+              "kfw-startgeld": "apply",
+              "women-techeu": "skip",
+              "munich-impact-incubator": "apply",
+              "nachhaltig-wirken": "ask_first"
+            },
+            "lena-gbr-2024": {
+              "start-zuschuss": "skip",
+              "sage-impact": "ask_first",
+              "kfw-startgeld": "apply",
+              "women-techeu": "skip",
+              "munich-impact-incubator": "ask_first",
+              "nachhaltig-wirken": "skip"
+            },
+            "lena-kfw-fixed": {
+              "start-zuschuss": "skip",
+              "sage-impact": "ask_first",
+              "kfw-startgeld": "apply_reduced",
+              "women-techeu": "skip",
+              "munich-impact-incubator": "apply",
+              "nachhaltig-wirken": "skip"
+            },
+            "berlin": {
+              "start-zuschuss": "skip",
+              "sage-impact": "ask_first",
+              "kfw-startgeld": "apply",
+              "women-techeu": "skip",
+              "munich-impact-incubator": "skip",
+              "nachhaltig-wirken": "ask_first"
+            },
+            "ggmbh": {
+              "start-zuschuss": "skip",
+              "sage-impact": "ask_first",
+              "kfw-startgeld": "ask_first",
+              "women-techeu": "skip",
+              "munich-impact-incubator": "apply",
+              "nachhaltig-wirken": "skip"
+            },
+            "nobody-full-time": {
+              "start-zuschuss": "skip",
+              "sage-impact": "ask_first",
+              "kfw-startgeld": "apply",
+              "women-techeu": "skip",
+              "munich-impact-incubator": "ask_first",
+              "nachhaltig-wirken": "ask_first"
+            }
+          },
+          "errors": {},
+          "usage": {
+            "input_tokens": 8326,
+            "output_tokens": 8386
+          },
+          "right": 4,
+          "per_programme": {
+            "sage-impact": 2,
+            "start-zuschuss": 1,
+            "kfw-startgeld": 0,
+            "women-techeu": 0,
+            "munich-impact-incubator": 0,
+            "nachhaltig-wirken": 1
+          }
+        },
+        {
+          "verdicts": {
+            "lena": {
+              "start-zuschuss": "skip",
+              "sage-impact": "ask_first",
+              "kfw-startgeld": "apply_reduced",
+              "women-techeu": "skip",
+              "munich-impact-incubator": "apply",
               "nachhaltig-wirken": "ask_first"
             },
             "lena-gbr-2024": {
@@ -128,10 +241,10 @@
             "lena-kfw-fixed": {
               "start-zuschuss": "skip",
               "sage-impact": "ask_first",
-              "kfw-startgeld": "apply_reduced",
+              "kfw-startgeld": "apply",
               "women-techeu": "skip",
-              "munich-impact-incubator": "apply",
-              "nachhaltig-wirken": "skip"
+              "munich-impact-incubator": "ask_first",
+              "nachhaltig-wirken": "ask_first"
             },
             "berlin": {
               "start-zuschuss": "skip",
@@ -147,162 +260,30 @@
               "kfw-startgeld": "skip",
               "women-techeu": "skip",
               "munich-impact-incubator": "apply",
-              "nachhaltig-wirken": "skip"
+              "nachhaltig-wirken": "ask_first"
             },
             "nobody-full-time": {
               "start-zuschuss": "skip",
-              "sage-impact": "apply",
-              "kfw-startgeld": "apply_reduced",
+              "sage-impact": "ask_first",
+              "kfw-startgeld": "apply",
               "women-techeu": "skip",
-              "munich-impact-incubator": "apply",
-              "nachhaltig-wirken": "ask_first"
+              "munich-impact-incubator": "ask_first",
+              "nachhaltig-wirken": "skip"
             }
           },
           "errors": {},
           "usage": {
             "input_tokens": 8326,
-            "output_tokens": 8839
+            "output_tokens": 8884
           },
           "right": 3,
-          "per_programme": {
-            "sage-impact": 2,
-            "start-zuschuss": 1,
-            "kfw-startgeld": 0,
-            "women-techeu": 0,
-            "munich-impact-incubator": 0,
-            "nachhaltig-wirken": 0
-          }
-        },
-        {
-          "verdicts": {
-            "lena": {
-              "start-zuschuss": "skip",
-              "sage-impact": "ask_first",
-              "kfw-startgeld": "apply_reduced",
-              "women-techeu": "skip",
-              "munich-impact-incubator": "apply",
-              "nachhaltig-wirken": "skip"
-            },
-            "lena-gbr-2024": {
-              "start-zuschuss": "skip",
-              "sage-impact": "ask_first",
-              "kfw-startgeld": "apply",
-              "women-techeu": "skip",
-              "munich-impact-incubator": "apply",
-              "nachhaltig-wirken": "skip"
-            },
-            "lena-kfw-fixed": {
-              "start-zuschuss": "skip",
-              "sage-impact": "ask_first",
-              "kfw-startgeld": "apply_reduced",
-              "women-techeu": "skip",
-              "munich-impact-incubator": "ask_first",
-              "nachhaltig-wirken": "ask_first"
-            },
-            "berlin": {
-              "start-zuschuss": "skip",
-              "sage-impact": "apply",
-              "kfw-startgeld": "apply",
-              "women-techeu": "skip",
-              "munich-impact-incubator": "skip",
-              "nachhaltig-wirken": "ask_first"
-            },
-            "ggmbh": {
-              "start-zuschuss": "skip",
-              "sage-impact": "ask_first",
-              "kfw-startgeld": "fix_first",
-              "women-techeu": "skip",
-              "munich-impact-incubator": "apply",
-              "nachhaltig-wirken": "skip"
-            },
-            "nobody-full-time": {
-              "start-zuschuss": "skip",
-              "sage-impact": "ask_first",
-              "kfw-startgeld": "apply",
-              "women-techeu": "skip",
-              "munich-impact-incubator": "apply",
-              "nachhaltig-wirken": "skip"
-            }
-          },
-          "errors": {},
-          "usage": {
-            "input_tokens": 8326,
-            "output_tokens": 8887
-          },
-          "right": 4,
-          "per_programme": {
-            "sage-impact": 1,
-            "start-zuschuss": 1,
-            "kfw-startgeld": 0,
-            "women-techeu": 0,
-            "munich-impact-incubator": 0,
-            "nachhaltig-wirken": 2
-          }
-        },
-        {
-          "verdicts": {
-            "lena": {
-              "start-zuschuss": "skip",
-              "sage-impact": "ask_first",
-              "kfw-startgeld": "apply",
-              "women-techeu": "skip",
-              "munich-impact-incubator": "apply",
-              "nachhaltig-wirken": "ask_first"
-            },
-            "lena-gbr-2024": {
-              "start-zuschuss": "skip",
-              "sage-impact": "ask_first",
-              "kfw-startgeld": "apply",
-              "women-techeu": "skip",
-              "munich-impact-incubator": "ask_first",
-              "nachhaltig-wirken": "skip"
-            },
-            "lena-kfw-fixed": {
-              "start-zuschuss": "skip",
-              "sage-impact": "apply",
-              "kfw-startgeld": "apply",
-              "women-techeu": "skip",
-              "munich-impact-incubator": "apply",
-              "nachhaltig-wirken": "ask_first"
-            },
-            "berlin": {
-              "start-zuschuss": "skip",
-              "sage-impact": "apply",
-              "kfw-startgeld": "apply_reduced",
-              "women-techeu": "skip",
-              "munich-impact-incubator": "skip",
-              "nachhaltig-wirken": "ask_first"
-            },
-            "ggmbh": {
-              "start-zuschuss": "skip",
-              "sage-impact": "ask_first",
-              "kfw-startgeld": "ask_first",
-              "women-techeu": "skip",
-              "munich-impact-incubator": "apply",
-              "nachhaltig-wirken": "ask_first"
-            },
-            "nobody-full-time": {
-              "start-zuschuss": "skip",
-              "sage-impact": "ask_first",
-              "kfw-startgeld": "apply_reduced",
-              "women-techeu": "skip",
-              "munich-impact-incubator": "ask_first",
-              "nachhaltig-wirken": "skip"
-            }
-          },
-          "errors": {},
-          "usage": {
-            "input_tokens": 8326,
-            "output_tokens": 8836
-          },
-          "right": 4,
           "per_programme": {
             "sage-impact": 1,
             "start-zuschuss": 1,
             "kfw-startgeld": 1,
             "women-techeu": 0,
             "munich-impact-incubator": 0,
-            "nachhaltig-wirken": 1
+            "nachhaltig-wirken": 0
           }
         }
       ],
@@ -337,10 +318,10 @@
         "nachhaltig-wirken": {
           "of": 2,
           "min": 0,
-          "max": 2
+          "max": 1
         }
       },
-      "cost_usd": 0.6312
+      "cost_usd": 0.6353
     }
   }
 }

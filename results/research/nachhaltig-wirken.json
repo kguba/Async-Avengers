@@ -1,0 +1,267 @@
+{
+  "programme_id": "nachhaltig-wirken",
+  "source_url": "https://www.bundeswirtschaftsministerium.de/Redaktion/DE/Dossier/foerderprogramm-gemeinwohlorientierte-unternehmen.html",
+  "why_picked": "",
+  "name": "Nachhaltig wirken – Förderung gemeinwohlorientierter Unternehmen",
+  "kind": "grant",
+  "amount": "up to 85% of eligible, proven total costs (95% with climate bonus), up to EUR 600,000 per applicant per calendar year",
+  "open_until": "2026-04-16",
+  "rules": [
+    {
+      "id": "nachhaltig-wirken-1",
+      "programme_id": "nachhaltig-wirken",
+      "requirement": "Applicant must be a legal person under private or public law, an association with legal capacity, or a group of these, able to prove its qualification (support organisations such as incubators, accelerators).",
+      "quote": "Antragsberechtigt für eine Zuwendung sind juristische Personen des privaten oder öffentlichen Rechts, rechtsfähige Personenvereinigungen oder Zusammenschlüsse juristischer Personen oder Vereinigungen, die ihre Qualifikation nachweisen können.",
+      "place": "Förderdatenbank entry (Förderprogramme - Nachhaltig wirken – Förderung gemeinwohlorientierter Unternehmen)",
+      "question": 1,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "nachhaltig-wirken-2",
+      "programme_id": "nachhaltig-wirken",
+      "requirement": "Funding is applied for by support organisations as grant recipients, not by the supported company.",
+      "quote": "Die Förderung wird von den Unterstützungseinrichtungen als\n\nZuwendungsempfänger beantragt, die den Zielgruppen die geförderten\n\nLeistungen anbieten. ",
+      "place": "BMWE fact sheet",
+      "question": 1,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "nachhaltig-wirken-3",
+      "programme_id": "nachhaltig-wirken",
+      "requirement": "Applicant must not be in insolvency proceedings, meet conditions for opening them, or be insolvent, unable to pay or over-indebted at approval.",
+      "quote": "über deren Vermögen ein Insolvenzverfahren beantragt oder eröffnet worden ist oder die die Voraussetzungen für die Eröffnung eines Insolvenzverfahrens erfüllen,\n- die sich zum Zeitpunkt der Bewilligung eines Zuschusses in einem Insolvenzverfahren befinden, zahlungsunfähig oder überschuldet sind,",
+      "place": "Förderdatenbank entry",
+      "question": 5,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "nachhaltig-wirken-4",
+      "programme_id": "nachhaltig-wirken",
+      "requirement": "Project must not have started and no binding agreements between partners concluded before the approval notice.",
+      "quote": "die vor Erhalt des Zuwendungsbescheids mit dem Vorhaben begonnen oder bereits Vereinbarungen zwischen den beteiligten Partnern rechtskräftig abgeschlossen haben,",
+      "place": "Förderdatenbank entry",
+      "question": 6,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "nachhaltig-wirken-5",
+      "programme_id": "nachhaltig-wirken",
+      "requirement": "Applicant must not be advised by own staff, a majority-linked consultancy or relatives of its legal representatives.",
+      "quote": "die durch Unternehmensangehörige, durch ein mit dem Unternehmen mehrheitlich unmittelbar oder mittelbar verbundenes Beratungsunternehmen oder durch Angehörige der Vertretungsberechtigten des Unternehmens beraten werden.",
+      "place": "Förderdatenbank entry",
+      "question": 3,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "nachhaltig-wirken-6",
+      "programme_id": "nachhaltig-wirken",
+      "requirement": "Supported company must be a social-purpose SME meeting the EU SME definition and the Social Business Initiative criteria (Module I).",
+      "quote": "Das geförderte Unternehmen ist ein gemeinwohlorientiertes KMU (kleine und mittlere Unternehmen), das die Kriterien der EU (Europäische Union)-KMU (kleine und mittlere Unternehmen)-Definition und der „Social Business Initiative“ 1 der Europäischen Kommission erfüllt (Modul I (1)).",
+      "place": "Förderdatenbank entry",
+      "question": 4,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "nachhaltig-wirken-7",
+      "programme_id": "nachhaltig-wirken",
+      "requirement": "Applicant must ensure the company belongs to the target group of social-purpose SMEs.",
+      "quote": "Die Zugehörigkeit zur Zielgruppe als gemeinwohlorientiertes KMU (kleine und mittlere Unternehmen) ist durch den Antragsteller gesichert.",
+      "place": "Förderdatenbank entry",
+      "question": 4,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "nachhaltig-wirken-8",
+      "programme_id": "nachhaltig-wirken",
+      "requirement": "Total financing must be secured.",
+      "quote": "Die Gesamtfinanzierung ist gesichert.",
+      "place": "Förderdatenbank entry",
+      "question": 5,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "nachhaltig-wirken-9",
+      "programme_id": "nachhaltig-wirken",
+      "requirement": "Measures must not have started, must be additional, and must not be compulsory tasks with existing public funding.",
+      "quote": "- bereits begonnen wurden,\n- nicht zusätzlich zu bestehenden Aktivitäten sind,\n- zu den Pflichtaufgaben eines Antragstellers gehören und für die es bereits gesetzliche oder sonstige öffentlich-rechtliche Finanzierungsregelungen gibt,",
+      "place": "Förderdatenbank entry",
+      "question": 6,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "nachhaltig-wirken-10",
+      "programme_id": "nachhaltig-wirken",
+      "requirement": "Measures must not involve brokering or aim at buying goods/services the applicant sells (neutrality).",
+      "quote": "Vermittlungstätigkeiten beinhalten und/oder deren Zweck auf den Erwerb von bestimmten Waren oder Dienstleistungen gerichtet ist, die von den Zuwendungsempfängern selbst vertrieben werden (Neutralität).",
+      "place": "Förderdatenbank entry",
+      "question": 4,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "nachhaltig-wirken-11",
+      "programme_id": "nachhaltig-wirken",
+      "requirement": "Measures must not be provided to partner or linked companies.",
+      "quote": "gegenüber „Partnerunternehmen“ oder „verbundenen Unternehmen“ erbracht werden",
+      "place": "Förderdatenbank entry",
+      "question": 3,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "nachhaltig-wirken-12",
+      "programme_id": "nachhaltig-wirken",
+      "requirement": "Measures must not be mainly legal, insurance, tax advice, expert opinions, or funding advice, nor break law or federal/EU goals.",
+      "quote": "- überwiegend Rechts- und Versicherungsfragen sowie steuerberatende Tätigkeiten zum Inhalt haben,\n- überwiegend gutachterliche Stellungnahmen zum Inhalt haben,\n- gegen geltende Rechtsvorschriften beziehungsweise die Zielsetzungen des Bundes und der EU (Europäische Union) verstoßen,\n- überwiegend Fördermittelberatungen außerhalb einer konzeptionellen Beratung zum Inhalt haben.",
+      "place": "Förderdatenbank entry",
+      "question": 4,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    }
+  ],
+  "facts": [
+    {
+      "topic": "deadline",
+      "fact": "Third round ended 16 April 2026; no fourth round planned.",
+      "quote": "Die dritte Antragsrunde ist am 16. April 2026 abgelaufen, es können keine Förderanträge mehr eingereicht werden. Die Durchführung einer vierten Antragsrunde ist nicht vorgesehen.",
+      "place": "BMWE programme page"
+    },
+    {
+      "topic": "deadline",
+      "fact": "Earlier rounds ended 16.09.2024 and 21.01.2025.",
+      "quote": "Die erste Antragsrunde endete am 16.09.2024, die zweite Antragsrunde am 21.01.2025 und die dritte Antragsrunde am 16.04.2026.",
+      "place": "Förderdatenbank entry"
+    },
+    {
+      "topic": "deadline",
+      "fact": "Projects must be completed by 30 June 2029.",
+      "quote": "Vorhaben müssen spätestens mit dem 30. Juni 2029 abgeschlossen sein.",
+      "place": "BMWE programme page"
+    },
+    {
+      "topic": "deadline",
+      "fact": "Amendment deleted the 31 December 2028 end date.",
+      "quote": "In Nummer 5.1 wird in Absatz 1 der vierte Satz „Sie endet in jedem Fall mit dem\n31. Dezember 2028.“ ersatzlos gestrichen.",
+      "place": "April 2026 amendment, p. 1"
+    },
+    {
+      "topic": "amount",
+      "fact": "Grant for projects of 6 to 36 months.",
+      "quote": "Sie erhalten die Förderung als Zuschuss für Projekte mit einer Dauer von mindestens sechs Monaten und maximal 36 Monaten. ",
+      "place": "Förderdatenbank entry"
+    },
+    {
+      "topic": "amount",
+      "fact": "Up to 85% of eligible proven costs.",
+      "quote": "Die Höhe des Zuschusses beträgt maximal 85 % (Prozent) der zuwendungsfähigen und nachgewiesenen Gesamtausgaben. ",
+      "place": "Förderdatenbank entry"
+    },
+    {
+      "topic": "amount",
+      "fact": "Up to 95% with climate bonus.",
+      "quote": "Wird Ihnen ein Klimabonus gewährt, erhöht sich der Zuschuss auf maximal 95 % (Prozent) der zuwendungsfähigen und nachgewiesenen Gesamtausgaben. ",
+      "place": "Förderdatenbank entry"
+    },
+    {
+      "topic": "amount",
+      "fact": "Recipient covers remaining at least 15% (5% with climate bonus).",
+      "quote": "Die Deckung der restlichen mind. 15% bzw. mind. 5% erfolgt durch den Zuwendungsempfänger.",
+      "place": "Der Paritätische (secondary source)"
+    },
+    {
+      "topic": "amount",
+      "fact": "Capped at EUR 600,000 per applicant per calendar year.",
+      "quote": "Der Zuschuss ist je Antragssteller auf 600.000 EUR (Euro) je Kalenderjahr begrenzt.",
+      "place": "Förderdatenbank entry"
+    },
+    {
+      "topic": "amount",
+      "fact": "Personnel costs and remaining costs are funded.",
+      "quote": "Gefördert werden Personenausgaben und Restkosten.",
+      "place": "Förderdatenbank entry"
+    },
+    {
+      "topic": "amount",
+      "fact": "Secondary source: personnel costs plus 40% lump sum for remaining costs.",
+      "quote": "85 Prozent der zuwendungsfähigen und nachgewiesenen Gesamtausgaben (nachgewiesene maßnahmenbezogene Personalausgaben zzgl. 40% Restkostenpauschale",
+      "place": "pankow-wirtschaft.de (secondary source)"
+    },
+    {
+      "topic": "effort",
+      "fact": "One-stage electronic procedure via EUREKA 5, submitted by the commissioned support organisation.",
+      "quote": "Das Antragsverfahren ist einstufig und elektronisch. Anträge sind durch die von Ihnen beauftragte Unterstützungseinrichtung auf der elektronischen Antragsplattform EUREKA (European Research Coordination Agency, deutsch: Europäische Behörde zur Koordinierung der Forschung) 5 zu stellen. ",
+      "place": "Förderdatenbank entry"
+    },
+    {
+      "topic": "other",
+      "fact": "Passing the grant on to the commissioning company can be requested.",
+      "quote": "Eine Weiterleitung der Zuwendung durch den Antragsteller an das beauftragende Unternehmen kann beantragt werden.",
+      "place": "Förderdatenbank entry"
+    },
+    {
+      "topic": "effort",
+      "fact": "Forms provided: de-minimis declaration, SME declaration, social enterprise declaration.",
+      "quote": "Publikation: **De-minimis-Erklärung des begünstigten Unternehmens**",
+      "place": "BMWE programme page"
+    }
+  ],
+  "not_stated": [
+    "De minimis limit",
+    "Age of the company, location, legal form and founder requirements",
+    "Minimum grant amount",
+    "Rules on combining with other funding"
+  ],
+  "experiences": [],
+  "unverified": [],
+  "fetched": [
+    "https://www.bundeswirtschaftsministerium.de/Redaktion/DE/Dossier/foerderprogramm-gemeinwohlorientierte-unternehmen.html",
+    "https://www.bundeswirtschaftsministerium.de/Redaktion/DE/Downloads/B/bundesanzeiger-nachhaltig-wirken-foerderung-gemeinwohlorientierter-unternehmen.pdf?__blob=publicationFile&v=1",
+    "https://www.bundesanzeiger.de/pub/publication/hN5UDyQezNtoqFAMogO/content/hN5UDyQezNtoqFAMogO/BAnz%20AT%2015.04.2026%20B1.pdf?inline",
+    "https://www.foerderdatenbank.de/FDB/Content/DE/Foerderprogramm/Bund/bmwk-gemeinwohlorientierte-unternehmen.html"
+  ]
+}

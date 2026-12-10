@@ -1,0 +1,308 @@
+{
+  "programme_id": "women-techeu",
+  "source_url": "https://iuk-business-connect.org.uk/opportunities/women-techeu-2026-27/",
+  "why_picked": "",
+  "name": "Women TechEU 2 EIC",
+  "kind": "grant",
+  "amount": "75k€ grant (non-diluting finance), lump sum; total limit per organisation €75,000",
+  "open_until": "2027-06-15",
+  "rules": [
+    {
+      "id": "women-techeu-1",
+      "programme_id": "women-techeu",
+      "requirement": "Must be a private company; foundations, associations and other legal forms are not eligible",
+      "quote": "Foundations, associations, \nfederations or other types of legal entities different from private company will \nnot be eligible.",
+      "place": "p. 8, Women TechEU 2 EIC guidelines",
+      "question": 1,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "women-techeu-2",
+      "programme_id": "women-techeu",
+      "requirement": "Established in an EU Member State, its outermost regions or a Horizon Europe Associated Country (Germany eligible)",
+      "quote": "the applicant must be established in an EU Member State \nand their outermost regions or Horizon Europe Associated Country*.",
+      "place": "p. 12, Eligibility Strand guideline",
+      "question": 1,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "women-techeu-3",
+      "programme_id": "women-techeu",
+      "requirement": "Registered for at least six months and at most five years at the eligibility cut-off date",
+      "quote": "The legal entity must be registered for a minimum of six months and a \nmaximum of five years at the time of the eligibility cut-off date they are \nsubmitting for.",
+      "place": "p. 12, Eligibility Strand guideline",
+      "question": 2,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "women-techeu-4",
+      "programme_id": "women-techeu",
+      "requirement": "Autonomous SME: under 250 AWU, turnover ≤ €50M or balance sheet ≤ €43M",
+      "quote": "Autonomous enterprise within the meaning of Article 3 of the Annex to \nthe Commission Recommendation 2003/361/EC.\nb. Headcount in Annual Work Unit (AWU) less than 250.\nc. Annual turnover less or equal to 50 million € OR annual balance sheet \ntotal less or equal to 43 million €.",
+      "place": "p. 19, guideline",
+      "question": 5,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "women-techeu-5",
+      "programme_id": "women-techeu",
+      "requirement": "Raised less than €1M in equity",
+      "quote": "The organisation has raised less than 1M € in equity.",
+      "place": "p. 19, guideline",
+      "question": 6,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "women-techeu-6",
+      "programme_id": "women-techeu",
+      "requirement": "Not yet reached a high-fidelity MVP (TRL4–TRL6)",
+      "quote": "The organisation has not reached a high fidelity Minimum Viable Product\n(solution between TRL4 and TRL6, both included).",
+      "place": "p. 19, guideline",
+      "question": 4,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "women-techeu-7",
+      "programme_id": "women-techeu",
+      "requirement": "Must be deep tech; mere use or minor adaptation of existing technologies does not qualify",
+      "quote": "The use, integration or minor adaptation of existing or \nstandard technologies, without advancing the underlying technology itself, \nshall not be considered sufficient to qualify as deep tech.",
+      "place": "p. 8, guideline",
+      "question": 4,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "women-techeu-8",
+      "programme_id": "women-techeu",
+      "requirement": "For AI innovations, AI development stage must be beyond concept, dataset collection and algorithm development",
+      "quote": "Choosing stages (a), (b) or (c) will make your application ineligible as this would \nmean that you are still too early in the actual AI development.",
+      "place": "p. 14, Eligibility Strand guideline",
+      "question": 4,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "women-techeu-9",
+      "programme_id": "women-techeu",
+      "requirement": "A woman founder/co-founder (shares acquired within one year of registration) who will participate",
+      "quote": "The founder or co-founder must be the woman and will (if selected) participate \nin the programme. We consider a woman co-founder if she acquired shares \nfrom the company within one year from the date of registration of the company.",
+      "place": "p. 11, Eligibility Strand guideline",
+      "question": 3,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "women-techeu-10",
+      "programme_id": "women-techeu",
+      "requirement": "The woman founder must currently hold a top management position (CEO, CTO, CSO or equivalent)",
+      "quote": "The founder or co-founder of the company must \nalso currently hold a top management position (CEO, CTO, CSO or equivalent) \nwithin the same company.",
+      "place": "p. 11, Eligibility Strand guideline",
+      "question": 3,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "women-techeu-11",
+      "programme_id": "women-techeu",
+      "requirement": "Women own at least 25% of shares at submission",
+      "quote": "Women own at least 25% of the shares in the company at the moment of \nsubmission",
+      "place": "p. 19, guideline",
+      "question": 3,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "women-techeu-12",
+      "programme_id": "women-techeu",
+      "requirement": "Application or its parts not previously funded by Women TechEU or the EIC Accelerator",
+      "quote": "neither the full application or any of its parts have \nbenefited from previous Women TechEU initiatives or the EIC Accelerator.",
+      "place": "p. 15, Eligibility Strand guideline",
+      "question": 6,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "women-techeu-13",
+      "programme_id": "women-techeu",
+      "requirement": "No co-founder or employee currently working for a Women TechEU 2 EIC project beneficiary",
+      "quote": "None of the co-founders or employees of the organisation are currently working for \nany of the Women TechEU 2 EIC project beneficiaries.",
+      "place": "p. 20, guideline",
+      "question": 3,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    },
+    {
+      "id": "women-techeu-14",
+      "programme_id": "women-techeu",
+      "requirement": "Submission must be fully in English",
+      "quote": "Submissions done fully or in part in any language other than English will not be \nconsidered.",
+      "place": "p. 17, guideline",
+      "question": 1,
+      "fails_if": null,
+      "level": null,
+      "reach": null,
+      "action": null,
+      "source": null
+    }
+  ],
+  "facts": [
+    {
+      "topic": "amount",
+      "fact": "75k€ grant plus personalised business development programme",
+      "quote": "With 75k€ grant (non-diluting finance) and a personalised business \ndevelopment programme",
+      "place": "p. 6, guideline"
+    },
+    {
+      "topic": "amount",
+      "fact": "Total funding limit per organisation across all deadlines is €75,000",
+      "quote": "the total funding limit for a single organisation across all \nWomen TechEU submission deadlines is set at €75,000",
+      "place": "p. 15, guideline"
+    },
+    {
+      "topic": "amount",
+      "fact": "Financing is a lump sum",
+      "quote": "The financing provided for each sub-granted project is determined through a lump \nsum scheme",
+      "place": "p. 15, guideline"
+    },
+    {
+      "topic": "amount",
+      "fact": "Funding supports activities preparing the company to become investment-ready",
+      "quote": "This funding is intended to support strategic activities that will prepare the company \nto become investment-ready",
+      "place": "p. 16, guideline"
+    },
+    {
+      "topic": "amount",
+      "fact": "Lower KPI completion triggers proportional payment; under 20% retained, under 10% disqualification",
+      "quote": "A lower completion of the tasks will trigger the proportional payment. If the \nKPIs are met by less than 20% the payment will be retained until the end of the \nprogramme. If less than 10% the selected applicant will be automatically disqualified \nfrom the process.",
+      "place": "p. 43, guideline"
+    },
+    {
+      "topic": "amount",
+      "fact": "Payments made up to 30 days after reports are reviewed",
+      "quote": "Payments will be made up to thirty (30) days after the reports reviewed.",
+      "place": "p. 44, guideline"
+    },
+    {
+      "topic": "deadline",
+      "fact": "Full Proposal deadlines: 14/01/2027, 01/04/2027, 08/07/2027",
+      "quote": "• Submission deadline 6: 14/01/2027, 17:00h CET*, Brussels time\n• Submission deadline 7: 01/04/2027, 17:00h CEST*, Brussels time\n• Submission deadline 8: 08/07/2027, 17:00h CEST*, Brussels time",
+      "place": "p. 13, guideline"
+    },
+    {
+      "topic": "deadline",
+      "fact": "Eligibility checks have weekly Tuesday cut-offs until 15 June 2027",
+      "quote": "weekly cut-offs every Tuesday at 17:00 CE(S)T \n(Brussels time) until 15\nth June 2027 at 17:00 CEST.",
+      "place": "p. 10, Eligibility Strand guideline"
+    },
+    {
+      "topic": "deadline",
+      "fact": "Applicants receiving the eligibility letter more than 15 days before the next Full Proposal deadline must submit by the nearest deadline",
+      "quote": "applicants who have submitted their eligibility form and received \ntheir eligibility letter more than 15 days before the following Full Proposal \nsubmission deadline closes, must submit their Full Proposal by the nearest\nsubmission deadline.",
+      "place": "p. 11, guideline"
+    },
+    {
+      "topic": "effort",
+      "fact": "Application includes a budget breakdown of the 75k",
+      "quote": "e. Budget breakdown of how you intend to spend the 75k",
+      "place": "p. 23, guideline"
+    },
+    {
+      "topic": "effort",
+      "fact": "Eligibility form gives immediate advice on eligibility",
+      "quote": "The application form will immediately advise the applicant on their \neligibility.",
+      "place": "p. 16, guideline"
+    },
+    {
+      "topic": "effort",
+      "fact": "A three-minute video pitch is required",
+      "quote": "a three-minute video is required, \nserving as a short teaser pitch.",
+      "place": "p. 21, guideline"
+    },
+    {
+      "topic": "effort",
+      "fact": "Score threshold 3 per criterion and 10 overall",
+      "quote": "The \nthreshold for each criterion will be three (3), while the overall score threshold will be \nten (10).",
+      "place": "p. 31, guideline"
+    },
+    {
+      "topic": "effort",
+      "fact": "Legal validation requires last two years' accounts and cap table",
+      "quote": "Balance Sheet and P&L accounts for the last two closed years (if applicable) and \nthe most recent CAP table (shareholding distribution).",
+      "place": "p. 35, guideline"
+    },
+    {
+      "topic": "effort",
+      "fact": "Selected startups must attend at least one event",
+      "quote": "Selected startups are required to attend at least one event during the \nprogramme",
+      "place": "p. 40, guideline"
+    },
+    {
+      "topic": "combining",
+      "fact": "Programme prepares participants for EIC Accelerator and Pre-Accelerator",
+      "quote": "preparing participants to successfully apply for further funding \nopportunities such as the EIC Accelerator and Pre-Accelerator programmes.",
+      "place": "p. 9, guideline"
+    }
+  ],
+  "not_stated": [
+    "Ban on starting the project or placing orders before applying",
+    "De minimis limits",
+    "Required own share of costs",
+    "List of eligible costs",
+    "Minimum amount or funding rate",
+    "Combining with German national or regional programmes",
+    "Whether COO counts as top management"
+  ],
+  "experiences": [],
+  "unverified": [],
+  "fetched": [
+    "https://iuk-business-connect.org.uk/opportunities/women-techeu-2026-27/",
+    "https://womentecheurope.eu/active-calls/",
+    "https://womentecheurope.eu/wp-content/uploads/2026/09/WomenTechEU_Guidelines_Eligibility-V9.0.pdf",
+    "https://womentecheurope.eu/wp-content/uploads/2026/09/WomenTech_Guidelines_FullProposal.pdf"
+  ]
+}
