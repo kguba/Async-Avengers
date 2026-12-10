@@ -44,13 +44,17 @@ def test_scorecard_leads_with_dead_ends_and_scores_each_verdict(tmp_path, monkey
 
     # The saved run: our agent caught all 5 dead ends, the chatbot 1 to 2.
     assert "Dead ends caught 5 of 5" in text and "plain chatbot: 1–2 of 5" in text
-    assert "Ours 2 of 4 Chatbot 0 of 4" in text  # fix first
+    assert "Vorab 2 of 4 Chatbot 0 of 4" in text  # fix first
     assert "2 right in all 3 runs, 3 only in some" in text
     # One square per case for each side.
     assert html.count("aspect-square") == 2 * 16
     # The costly mistake: apply where the answer was skip or fix first.
-    assert "when it should say Skip or Fix first 0 of 9" in text
-    assert "plain chatbot: 11 of 27 answers" in text
+    assert "Told to apply by mistake 0 of 9 answers" in text
+    assert "plain chatbot: 11 of 27" in text
+    assert (
+        "Vorab never told a founder to apply where it would cost them weeks or money. "
+        "The plain chatbot did, 11 times." in text
+    )
     # Lena's own case, the chatbot's costly answers first: the incubator she can't get.
     story = visible_text(html[html.index("data-scorecard-story") : html.index("</table>")])
     assert story.index("Munich Impact Incubator") < story.index("Sage Impact")

@@ -6,7 +6,7 @@
 {# "3" or "3–4": the chatbot's answers vary between runs, so it shows the lowest and highest. #}
 {% macro span(low, high) %}{{ low }}{% if low != high %}–{{ high }}{% endif %}{% endmacro %}
 
-{# Our agent wears the accent, the chatbot grey; "some runs" is hatched in the same colour. #}
+{# Vorab wears the accent, the chatbot grey; "some runs" is hatched in the same colour. #}
 {% set colour = {"ours": "#b4532a", "baseline": "var(--muted-foreground)"} %}
 {% macro hatch(c) %}background: repeating-linear-gradient(45deg, {{ c }} 0 2px, transparent 2px 5px); border: 1px solid {{ c }}{% endmacro %}
 
@@ -46,9 +46,16 @@
 {% block content %}
 <a class="text-sm text-muted-foreground underline underline-offset-2" href="/">Back to Vorab</a>
 <h1 class="mt-6 text-3xl font-extrabold tracking-tight">Scorecard</h1>
+{# The takeaway in plain words, before any number. #}
+{% if not stand_in %}
+<p class="mt-3 max-w-3xl text-xl font-semibold text-balance" data-scorecard-takeaway>
+  Same AI model, same documents. Vorab {% if costly.ours[0] %}told a founder {{ costly.ours[0] }} times{% else %}never told a founder{% endif %}
+  to apply where it would cost them weeks or money. The plain chatbot did, {{ costly.baseline[0] }} times.
+</p>
+{% endif %}
 <p class="mt-2 text-muted-foreground">
-  Right verdicts out of {{ card.total }}, across {{ names | length }} programmes and the test cases
-  in our answer key. Same model on both sides: <code>{{ card.model }}</code>, run on
+  {{ card.total }} test cases across {{ names | length }} programmes, each with the answer an expert
+  gave. Same model on both sides: <code>{{ card.model }}</code>, run on
   {{ run_at.strftime("%-d %b %Y, %H:%M") }} UTC.
 </p>
 
@@ -57,7 +64,7 @@
   <section class="card gap-2 py-5">
     <section class="space-y-1">
       <p class="flex items-center gap-2 text-sm text-muted-foreground">
-        <span class="size-2.5 shrink-0 rounded-[2px]" style="background: {{ colour[id] }}"></span>{{ system.label }}</p>
+        <span class="size-2.5 shrink-0 rounded-[2px]" style="background: {{ colour[id] }}"></span>{{ "Vorab: reads the official rules" if id == "ours" else system.label }}</p>
       <p class="text-4xl font-bold tabular-nums">{{ span(system.right_min, system.right_max) }} <span class="text-lg font-medium text-muted-foreground">of {{ card.total }}</span></p>
       <p class="text-xs text-muted-foreground">
         {% if id == "ours" and stand_in %}<span class="badge" data-variant="outline">{{ icon("info", "size-3") }} Stand-in until the knockout engine is merged</span>
@@ -73,16 +80,16 @@
     <section class="space-y-1">
       <p class="flex items-center gap-2 text-sm text-muted-foreground"><span class="badge" data-tone="skip">{{ icon("x") }} Skip</span> Dead ends caught</p>
       <p class="text-4xl font-bold tabular-nums">{{ span(ours_skip[0], ours_skip[1]) }} <span class="text-lg font-medium text-muted-foreground">of {{ ours_skip[2] }}</span></p>
-      <p class="text-xs text-muted-foreground">By our agent · plain chatbot: {{ span(chatbot_skip[0], chatbot_skip[1]) }} of {{ chatbot_skip[2] }}</p>
+      <p class="text-xs text-muted-foreground">By Vorab · plain chatbot: {{ span(chatbot_skip[0], chatbot_skip[1]) }} of {{ chatbot_skip[2] }}</p>
     </section>
   </section>
   {% endif %}
   {% if not stand_in %}
   <section class="card gap-2 py-5">
     <section class="space-y-1">
-      <p class="flex items-center gap-2 text-sm text-muted-foreground"><span class="badge" data-variant="destructive">{{ icon("circle-alert") }} Apply</span> when it should say Skip or Fix first</p>
-      <p class="text-4xl font-bold tabular-nums">{{ costly.ours[0] }} <span class="text-lg font-medium text-muted-foreground">of {{ costly.ours[1] }}</span></p>
-      <p class="text-xs text-muted-foreground">By our agent · plain chatbot: {{ costly.baseline[0] }} of {{ costly.baseline[1] }} answers</p>
+      <p class="flex items-center gap-2 text-sm text-muted-foreground"><span class="badge" data-variant="destructive">{{ icon("circle-alert") }} Apply</span> Told to apply by mistake</p>
+      <p class="text-4xl font-bold tabular-nums">{{ costly.ours[0] }} <span class="text-lg font-medium text-muted-foreground">of {{ costly.ours[1] }} answers</span></p>
+      <p class="text-xs text-muted-foreground">Lower is better. By Vorab · plain chatbot: {{ costly.baseline[0] }} of {{ costly.baseline[1] }}</p>
     </section>
   </section>
   {% endif %}
@@ -101,7 +108,7 @@
             <th>Programme</th>
             <th>Right answer</th>
             <th>Plain chatbot ({{ chatbot.runs | length }} runs)</th>
-            <th>Our agent</th>
+            <th>Vorab</th>
           </tr>
         </thead>
         <tbody>
@@ -131,7 +138,7 @@
         {% for id, system in systems %}{% set v = by_verdict[id][verdict] %}{{ bar(id, v[0], v[1], v[2]) }}{% endfor %}
       </div>
       <p class="text-xs tabular-nums text-muted-foreground sm:text-right">
-        {% for id, system in systems %}{% set v = by_verdict[id][verdict] %}<span class="block">{{ "Ours" if id == "ours" else "Chatbot" }} {{ span(v[0], v[1]) }} of {{ v[2] }}</span>{% endfor %}</p>
+        {% for id, system in systems %}{% set v = by_verdict[id][verdict] %}<span class="block">{{ "Vorab" if id == "ours" else "Chatbot" }} {{ span(v[0], v[1]) }} of {{ v[2] }}</span>{% endfor %}</p>
     </div>
     {% endfor %}
   </section>
@@ -144,7 +151,7 @@
   </header>
   <section class="grid items-center gap-x-4 gap-y-3 sm:grid-cols-[10rem_minmax(0,1fr)]">
     {% for id, system in systems %}
-    <p class="text-sm">{{ "Our agent" if id == "ours" else "Plain chatbot" }}
+    <p class="text-sm">{{ "Vorab" if id == "ours" else "Plain chatbot" }}
       <span class="block text-xs text-muted-foreground">{% if system.runs | length > 1 %}{{ hits[id] | select("equalto", system.runs | length) | list | length }} right in all {{ system.runs | length }} runs, {{ hits[id] | reject("equalto", system.runs | length) | select | list | length }} only in some{% else %}{{ hits[id] | select | list | length }} right in its run{% endif %}</span></p>
     {{ squares(id, hits[id], system.runs | length) }}
     {% endfor %}
@@ -163,7 +170,7 @@
           <tr>
             <th>Programme</th>
             <th class="w-2/5 max-sm:hidden"><span class="sr-only">Bars</span></th>
-            <th class="whitespace-normal text-right">Our agent{% if stand_in %} (stand-in){% endif %}</th>
+            <th class="whitespace-normal text-right">Vorab{% if stand_in %} (stand-in){% endif %}</th>
             <th class="whitespace-normal text-right">Plain chatbot</th>
           </tr>
         </thead>
