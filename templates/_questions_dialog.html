@@ -11,7 +11,10 @@
       <h2 id="questions-dialog-title">Check my company</h2>
       <p>Six questions. Every verdict comes with the rule behind it.</p>
     </header>
-    <section class="-m-1 overflow-y-auto p-1">
+    {# A closed date picker's calendar is only invisible, and would still make the questions scroll
+       into empty space, so it takes no room. From tablet width the dialog fits its content, so the
+       open calendar may hang over the dialog's edge; a full-screen phone dialog scrolls instead. #}
+    <section class="-m-1 overflow-y-auto p-1 sm:overflow-visible [&_[data-popover][aria-hidden=true]]:hidden">
       <div hx-get="/check/questions?fragment=1" hx-trigger="intersect once" hx-swap="outerHTML"
            class="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground">
         {{ icon("loader-circle", "size-4 animate-spin") }} Loading the questions
