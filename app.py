@@ -57,9 +57,8 @@ async def preview(request: Request):
     return templates.TemplateResponse(request, "_preview.html", {"results": check(answers)})
 
 
-@app.get("/check", response_class=HTMLResponse)
 def index(request: Request):
-    # Lena is the only example so far, so /check and /check?example=lena both load her.
+    """Lena's answers and results, shown by /check?example=lena."""
     answers = lena()
     state = FormState(answers, answers.first_registered, traded_as_gbr=False)
     return _screen(request, "index.html", state)
