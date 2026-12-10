@@ -275,7 +275,8 @@ def test_landing_shows_the_hero_image_and_hides_missing_ones():
 
     assert '<img src="/static/img/hero.webp"' in html
     assert 'alt="Pages of fine print, one line lit up"' in html
-    assert "story.webp" not in html
+    assert '<img src="/static/img/story.webp"' in html
+    assert "team.webp" not in html
 
 
 def test_landing_example_runs_the_real_checker():

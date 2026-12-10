@@ -31,7 +31,7 @@ Drop these into `static/img/`; until a file is there, the page leaves its place 
 | File | Size (px) | Shows |
 |---|---|---|
 | `hero.webp` | 1672 × 941 | Pages of fine print, one line lit up |
-| `story.webp` | 1200 × 800 | Lena at her desk late in the evening |
+| `story.webp` | 1672 × 941 | Lena at her desk late in the evening |
 | `team.webp` | 1600 × 900 | The team at the Claude Impact Lab |
 
 Before you push:
