@@ -24,10 +24,12 @@
 <header class="border-b border-border">
   <div class="mx-auto max-w-6xl px-4 py-3 sm:px-6">
     <article class="item px-0" data-size="sm">
+      {% if example %}
       <figure><span class="avatar" role="img" aria-label="Lena"><span aria-hidden="true">L</span></span></figure>
+      {% endif %}
       <section>
-        <h2 class="flex flex-wrap items-center gap-2 text-base font-semibold">Should we apply? <span class="badge font-normal" data-variant="outline">Example data</span></h2>
-        <p>Lena · Zweitschicht, Munich</p>
+        <h2 class="flex flex-wrap items-center gap-2 text-base font-semibold">Should we apply?{% if example %} <span class="badge font-normal" data-variant="outline">Example data</span>{% endif %}</h2>
+        <p>{{ "Lena · Zweitschicht, Munich" if example else "Your company" }}</p>
       </section>
       <div>
         {# Basecoat's theme switcher: its runtime toggles and remembers the mode. #}
