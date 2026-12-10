@@ -1,0 +1,109 @@
+import re
+
+from fastapi.testclient import TestClient
+
+from app import app
+
+client = TestClient(app)
+
+LENA_FORM = {
+    "city": "Munich",
+    "legal_form": "GmbH",
+    "first_registered": "2025-03-01",
+    "founders-0-share": "40",
+    "founders-0-role": "CEO",
+    "founders-0-full_time": "on",
+    "founders-1-share": "30",
+    "founders-1-role": "CTO",
+    "founders-1-full_time": "on",
+    "founders-2-share": "30",
+    "founders-2-role": "COO",
+    "founders-2-full_time": "on",
+    "product": "Software that helps small companies keep employees who care for a parent",
+    "customers": "Small companies",
+    "in_use": "Works and is sold to four small companies",
+    "own_technology": "Built on existing AI",
+    "benefit": "Carers keep their jobs",
+    "costs_12_months_eur": "20000",
+    "salaries_eur": "0",
+    "cash_after_orders_eur": "20000",
+    "order_description": "€20,000 equipment",
+    "order_date": "2026-12-11",
+}
+
+
+def verdicts(html):
+    return re.findall(r'data-verdict="(\w+)"', html)
+
+
+def test_start_offers_lena_and_your_own_company():
+    html = client.get("/check").text
+
+    assert 'href="/check?example=lena"' in html and "Try with Lena" in html
+    assert 'href="/check/questions"' in html and "Check my company" in html
+    assert "data-verdict" not in html
+
+
+def test_lena_path_lands_on_six_verdicts():
+    html = client.get("/check?example=lena").text
+
+    assert verdicts(html) == ["apply", "apply_less", "fix_first", "ask_first", "skip", "skip"]
+    assert "Lena's answers" in html and "Example data" in html
+
+
+def test_questionnaire_walks_six_steps_then_shows_results():
+    html = client.get("/check/questions").text
+
+    steps = re.findall(r'<fieldset id="step-(\d)"', html)
+    assert steps == ["1", "2", "3", "4", "5", "6"]
+    for n in range(1, 6):
+        assert f'href="#step-{n + 1}"' in html
+        assert f"Question {n} of 6" in html
+    assert 'action="/check/results"' in html and "Show results" in html
+    # The fields start empty, apart from one full-time founder.
+    assert 'name="city" class="input" value=""' in html
+    assert 'name="founders-0-share"' in html and 'name="founders-1-share"' not in html
+
+
+def test_questionnaire_answers_show_their_verdicts():
+    html = client.post("/check/results", data=LENA_FORM).text
+
+    assert verdicts(html) == ["apply", "apply_less", "fix_first", "ask_first", "skip", "skip"]
+    assert "Your answers" in html and "Example data" not in html
+
+
+def test_missing_answers_return_to_the_questions_as_typed():
+    html = client.post("/check/results", data={"city": "Berlin"}).text
+
+    assert "Check these answers" in html
+    assert 'name="city" class="input" value="Berlin"' in html
+
+
+def test_questionnaire_adds_a_founder_without_checking():
+    html = client.post("/check/founders", data={"founders_action": "add"}).text
+
+    assert 'name="founders-1-share"' in html
+    assert 'hx-post="/check/founders"' in html
+
+
+def next_steps(html):
+    return html[html.index('id="next-steps"') :]
+
+
+def test_next_steps_list_kfws_two_fixes_question_and_apply_links():
+    steps = next_steps(client.get("/check?example=lena").text)
+
+    assert 'value="kfw-bank"' in steps and 'value="kfw-liable"' in steps
+    assert "Women TechEU: Send them the question" in steps
+    assert "Sage Impact: Apply" in steps and "Deadline: 15 Jan 2027" in steps
+    assert "0 of 5 done" in steps
+
+
+def test_ticking_both_kfw_fixes_turns_kfw_to_apply():
+    data = {**LENA_FORM, "done": ["kfw-bank", "kfw-liable"]}
+
+    html = client.post("/check", data=data).text
+
+    kfw = html[html.index('id="card-kfw-startgeld"') :]
+    assert kfw.index('data-verdict="apply"') < kfw.index("</article>")
+    assert "2 of 6 done" in next_steps(html)

@@ -4,9 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Should we apply?{% endblock %}</title>
-  <link rel="stylesheet" href="/static/vendor/basecoat.cdn.min.css">
+  <script>
+    // From Basecoat's theme switcher docs: apply the saved mode before the page paints.
+    (() => { try { const stored = localStorage.getItem("themeMode"); if (stored ? stored === "dark" : matchMedia("(prefers-color-scheme: dark)").matches) { document.documentElement.classList.add("dark"); } } catch (_) {} })();
+  </script>
+  <link rel="stylesheet" href="/static/vendor/basecoat-nova.cdn.min.css">
   <script src="/static/vendor/tailwindcss-browser.js"></script>
   <script src="/static/vendor/htmx.min.js"></script>
+  <script src="/static/vendor/basecoat.min.js" defer></script>
+  <script src="/static/vendor/code-block.min.js" defer></script>
+  <script src="/static/vendor/tabs.min.js" defer></script>
   <style type="text/tailwindcss">
     /* Basecoat's colour tokens as Tailwind utilities (bg-muted, text-muted-foreground, ...),
        and dark mode switched by a .dark class on <html>. */
@@ -20,6 +27,12 @@
       --color-border: var(--border);
       --color-primary: var(--primary);
       --color-primary-foreground: var(--primary-foreground);
+      --color-accent: var(--accent);
+      --color-accent-foreground: var(--accent-foreground);
+    }
+    /* Tailwind's reset sets borders to the text colour; Basecoat's install guide restores this. */
+    @layer base {
+      *, ::before, ::after { border-color: var(--border); }
     }
   </style>
   {% block head %}{% endblock %}

@@ -1,22 +1,65 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 
-{% block content %}
-<h1 class="text-4xl font-semibold tracking-tight">Should we apply?</h1>
-<p class="mt-3 text-lg text-muted-foreground">A pre-check for public funding calls. Work in progress.</p>
+{% block head %}
+<style>
+  /* Motion: short, ease-out, and off for anyone who asks for less. Numbers are always plain
+     text; a changed number, badge or card crossfades or glides through the view transition. */
+  .chart-bar { transition: height 400ms ease-out; }
+  .card[data-verdict] { transition: translate 200ms ease-out; }
+  .card[data-verdict]:hover { translate: 0 -2px; }
+  [data-changed] { animation: changed 900ms ease-out; }
+  @keyframes changed { from { outline: 2px solid color-mix(in oklab, var(--foreground) 45%, transparent); } to { outline: 2px solid transparent; } }
+  ::view-transition-group(*) { animation-duration: 300ms; animation-timing-function: ease-out; }
+  @media (prefers-reduced-motion: reduce) {
+    .chart-bar, .card[data-verdict], .progress > span { transition: none; }
+    .card[data-verdict]:hover { translate: none; }
+    [data-changed] { animation: none; }
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  }
+</style>
+{% endblock %}
 
-<section class="card mt-10">
-  <header>
-    <h2>Claude connection</h2>
-    <p>Sends one short request to check the API key in <code>.env</code>.</p>
-  </header>
-  <section class="space-y-4">
-    <div class="flex items-center gap-4">
-      <button class="btn" hx-post="/connection" hx-target="#connection" hx-indicator="#checking">
-        Check the Claude connection
-      </button>
-      <span id="checking" class="htmx-indicator text-sm text-muted-foreground">Checking…</span>
+{% block body %}
+<header class="border-b border-border">
+  <div class="mx-auto max-w-6xl px-4 py-3 sm:px-6">
+    <article class="item px-0" data-size="sm">
+      {% if example %}
+      <figure><span class="avatar" role="img" aria-label="Lena"><span aria-hidden="true">L</span></span></figure>
+      {% endif %}
+      <section>
+        <h2 class="flex flex-wrap items-center gap-2 text-base font-semibold">Should we apply?{% if example %} <span class="badge font-normal" data-variant="outline">Example data</span>{% endif %}</h2>
+        <p>{{ "Lena · Zweitschicht, Munich" if example else "Your company" }}</p>
+      </section>
+      <div>
+        {# Basecoat's theme switcher: its runtime toggles and remembers the mode. #}
+        <button type="button" data-tooltip="Toggle dark mode" data-side="bottom" data-align="end" onclick="window.basecoat.theme.toggle()"
+                class="btn" data-variant="outline" data-size="icon-sm">
+          <span class="sr-only dark:hidden">Switch to dark mode</span>
+          <span class="sr-only hidden dark:inline">Switch to light mode</span>
+          <span class="hidden dark:block">{{ icon("sun") }}</span>
+          <span class="block dark:hidden">{{ icon("moon") }}</span>
+        </button>
+      </div>
+    </article>
+  </div>
+</header>
+
+{# Phone: Basecoat tabs pick the panel. The tabs have no aria-controls, because Basecoat's script
+   would then hide a panel at every width; CSS shows the chosen one below 640 px only. #}
+<main class="group/view mx-auto max-w-6xl px-4 pb-10 sm:px-6 sm:pt-6">
+  <div class="sticky top-0 z-10 -mx-4 border-b border-border bg-background px-4 py-3 sm:hidden">
+    <div id="summary-bar">{% with where = "bar" %}{% include "_summary.html" %}{% endwith %}</div>
+    <div class="tabs mt-3">
+      <nav role="tablist" aria-label="View" aria-orientation="horizontal" class="w-full">
+        <button type="button" role="tab" id="tab-results" aria-selected="true" tabindex="0">Results</button>
+        <button type="button" role="tab" id="tab-answers" aria-selected="false" tabindex="-1">Answers</button>
+      </nav>
     </div>
-    <div id="connection"></div>
-  </section>
-</section>
+  </div>
+
+  <div class="max-sm:pt-4">{% include "_screen.html" %}</div>
+
+  <p class="mt-12 text-xs text-muted-foreground"><a class="underline underline-offset-2" href="/status">Claude connection</a></p>
+</main>
 {% endblock %}
