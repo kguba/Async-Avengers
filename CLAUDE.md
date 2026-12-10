@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Follow [CONTRIBUTING.md](CONTRIBUTING.md) for every change in this repo. The rules that matter most:
+Read [INTENT.md](INTENT.md) for what we build and why. Follow [CONTRIBUTING.md](CONTRIBUTING.md) for every change in this repo. The rules that matter most:
 
 - Make the smallest change that does the job. No speculative abstractions, no unused code.
 - Comments are short and explain how or why, never what the line does. No ticket numbers, names or dates in code.
