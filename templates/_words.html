@@ -1,0 +1,8 @@
+{# The counts in words, e.g. "2 apply · 1 fix · 1 ask · 2 skip". #}
+{% from "_styles.html" import groups %}
+{% macro words(results, where) -%}
+{%- for verdicts, word in groups -%}
+<span style="view-transition-name: {{ where }}-count-{{ word }}">{{ results | selectattr("verdict", "in", verdicts) | list | length }} {{ word }}</span>
+{%- if not loop.last %}<span aria-hidden="true"> · </span>{% endif -%}
+{%- endfor -%}
+{%- endmacro %}

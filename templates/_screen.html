@@ -1,0 +1,53 @@
+{% from "_icons.html" import icon %}
+{% from "_fields.html" import fields, titles with context %}
+
+{# One question's folded line; opening it shows its fields. The shared name keeps one open. #}
+{% macro question(n, title) %}
+<details name="question" class="border-b border-border last:border-b-0">
+  {# Basecoat's accordion row, with a soft hover instead of its underline; its ring stays for keyboard focus. #}
+  <summary class="my-1 items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-muted hover:no-underline">
+    <span class="min-w-0">
+      <span class="block text-xs font-normal text-muted-foreground">{{ n }}. {{ title }}</span>
+      <span id="line-{{ n }}" class="block">{{ lines[n - 1] }}</span>
+    </span>
+    {{ icon("chevron-down") }}
+  </summary>
+  <section class="space-y-3 px-3 pt-1 pb-4">{{ caller() }}</section>
+</details>
+{% endmacro %}
+
+<div class="grid gap-6 sm:grid-cols-[300px_minmax(0,1fr)] lg:grid-cols-[360px_minmax(0,1fr)]">
+  <aside class="min-w-0 max-sm:hidden max-sm:group-has-[#tab-answers[aria-selected=true]]/view:block
+                sm:sticky sm:top-6 sm:max-h-[calc(100dvh-3rem)] sm:self-start sm:overflow-y-auto sm:p-px">
+    {# Every change re-checks; Enter is caught too, so the browser never posts the page itself. #}
+    <form id="answers" class="card gap-4" hx-post="/check" hx-trigger="change, submit" hx-target="#verdicts"
+          hx-swap="innerHTML transition:true" hx-indicator="#rechecking">
+      <header>
+        <h2>{% if example %}Lena's{% else %}Your{% endif %} answers</h2>
+        <p class="flex items-center gap-1.5">Open a line to change it.
+          <span id="rechecking" class="htmx-indicator">{{ icon("loader-circle", "size-3.5 animate-spin motion-reduce:animate-none") }}<span class="sr-only">Checking</span></span></p>
+        {# A boosted link reloads Lena's answers without a page flash, so nobody types on stage. #}
+        <div class="card-action">
+          <a href="/check?example=lena" hx-boost="true" class="btn" data-variant="outline" data-size="sm">{{ icon("rotate-ccw") }} Load Lena</a>
+        </div>
+      </header>
+      <section>
+        <label class="flex items-center gap-3 rounded-lg bg-muted/50 p-3 text-sm">
+          <input type="checkbox" role="switch" class="input" name="traded_as_gbr" {{ "checked" if state.traded_as_gbr }}>
+          <span>What if: traded as a GbR since October 2024</span>
+        </label>
+
+        <section class="accordion mt-1">
+          {% for title in titles %}
+          {% set n = loop.index %}
+          {% call question(n, title) %}{{ fields(n) }}{% endcall %}
+          {% endfor %}
+        </section>
+      </section>
+    </form>
+  </aside>
+
+  <section id="verdicts" class="min-w-0 max-sm:group-has-[#tab-answers[aria-selected=true]]/view:hidden" aria-live="polite">
+    {% include "_verdicts.html" %}
+  </section>
+</div>
