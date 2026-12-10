@@ -1,11 +1,130 @@
-<div class="grid gap-6 lg:grid-cols-[380px_1fr]">
+{% set a = state.answers %}
+<div class="grid gap-6 lg:grid-cols-[400px_1fr]">
   <aside class="min-w-0">
-    <div class="card">
+    {# Every change re-checks; Enter is caught too, so the browser never posts the page itself. #}
+    <form id="answers" class="card" hx-post="/check" hx-trigger="change, submit" hx-target="#verdicts"
+          hx-indicator="#rechecking">
       <header>
         <h2>Six questions</h2>
-        <p>Lena's answers. The form comes next.</p>
+        <p>Change any answer and every verdict updates. <span id="rechecking" class="htmx-indicator">Re-checking…</span></p>
       </header>
-    </div>
+      <section class="space-y-8">
+        <fieldset class="fieldset">
+          <legend>1. Place and legal form</legend>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="field">
+              <label for="city">City</label>
+              <input id="city" name="city" class="input" value="{{ a.city }}">
+            </div>
+            <div class="field">
+              <label for="legal_form">Legal form</label>
+              <select id="legal_form" name="legal_form" class="select w-full">
+                {% for form in ["GmbH", "UG", "gGmbH", "GbR", "not founded"] %}
+                <option {{ "selected" if a.legal_form == form }}>{{ form }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="fieldset">
+          <legend>2. First registration</legend>
+          <div class="field">
+            <label for="first_registered">Company registered on</label>
+            <input id="first_registered" name="first_registered" type="date" class="input"
+                   value="{{ state.registered or '' }}">
+            <p>Leave empty if not founded yet.</p>
+          </div>
+          <label class="mt-2 flex items-center gap-3 rounded-lg border border-dashed border-border bg-muted px-3 py-2">
+            <input type="checkbox" role="switch" class="input" name="traded_as_gbr" {{ "checked" if state.traded_as_gbr }}>
+            <span>What if: traded as a GbR since October 2024</span>
+          </label>
+        </fieldset>
+
+        <fieldset class="fieldset">
+          <legend>3. Owners and full-time</legend>
+          <div class="space-y-2">
+            {% for founder in a.founders %}
+            <div class="flex flex-wrap items-center gap-2">
+              <input name="founders-{{ loop.index0 }}-share" type="number" min="0" max="100" step="any"
+                     class="input w-20" aria-label="Share in % of founder {{ loop.index }}"
+                     value="{{ '%g' % founder.share_percent }}">
+              <span class="text-muted-foreground">%</span>
+              <input name="founders-{{ loop.index0 }}-role" class="input min-w-24 flex-1" placeholder="Role"
+                     aria-label="Role of founder {{ loop.index }}" value="{{ founder.role }}">
+              <label class="flex items-center gap-1.5 text-sm">
+                <input type="checkbox" class="input" name="founders-{{ loop.index0 }}-full_time" {{ "checked" if founder.full_time }}>
+                Full-time
+              </label>
+              {% if a.founders | length > 1 %}
+              <button type="button" class="btn" data-variant="ghost" data-size="sm"
+                      hx-post="/founders" hx-vals='{"founders_action": "remove-{{ loop.index0 }}"}'
+                      hx-target="#screen" aria-label="Remove founder {{ loop.index }}">✕</button>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+          <button type="button" class="btn mt-2" data-variant="outline" data-size="sm"
+                  hx-post="/founders" hx-vals='{"founders_action": "add"}' hx-target="#screen">Add founder</button>
+        </fieldset>
+
+        <fieldset class="fieldset">
+          <legend>4. Product and technology</legend>
+          {% for name, label, value in [
+            ("product", "What you sell", a.product),
+            ("customers", "To whom", a.customers),
+            ("in_use", "Does it work, and who uses it?", a.in_use),
+            ("own_technology", "Technology you developed yourselves", a.own_technology),
+            ("benefit", "Benefit for people or the environment", a.benefit),
+          ] %}
+          <div class="field">
+            <label for="{{ name }}">{{ label }}</label>
+            <input id="{{ name }}" name="{{ name }}" class="input" value="{{ value }}">
+          </div>
+          {% endfor %}
+        </fieldset>
+
+        <fieldset class="fieldset">
+          <legend>5. Costs and cash, next 12 months</legend>
+          {% for name, label, value in [
+            ("costs_12_months_eur", "All costs you will really pay (€)", a.costs_12_months_eur),
+            ("salaries_eur", "of which salaries (€)", a.salaries_eur),
+            ("cash_after_orders_eur", "Cash left after planned orders (€)", a.cash_after_orders_eur),
+          ] %}
+          <div class="field">
+            <label for="{{ name }}">{{ label }}</label>
+            <input id="{{ name }}" name="{{ name }}" type="number" min="0" step="1" class="input"
+                   value="{{ value if value is not none }}">
+          </div>
+          {% endfor %}
+        </fieldset>
+
+        <fieldset class="fieldset">
+          <legend>6. Signed and funded</legend>
+          {% set order = a.orders[0] if a.orders %}
+          <div class="field">
+            <label for="order_description">Order or contract</label>
+            <input id="order_description" name="order_description" class="input" placeholder="None"
+                   value="{{ order.description if order }}">
+          </div>
+          <div class="flex items-end gap-3">
+            <div class="field flex-1">
+              <label for="order_date">Signing date</label>
+              <input id="order_date" name="order_date" type="date" class="input" value="{{ order.date if order }}">
+            </div>
+            <label class="flex items-center gap-2 pb-2 text-sm">
+              <input type="checkbox" class="input" name="order_signed" {{ "checked" if order and order.signed }}>
+              Already signed
+            </label>
+          </div>
+          <div class="field">
+            <label for="funding_approved">Grants or loans already approved</label>
+            <textarea id="funding_approved" name="funding_approved" class="textarea" rows="2"
+                      placeholder="None. One per line.">{{ a.funding_approved | join("\n") }}</textarea>
+          </div>
+        </fieldset>
+      </section>
+    </form>
   </aside>
 
   <section id="verdicts" class="min-w-0" aria-live="polite">

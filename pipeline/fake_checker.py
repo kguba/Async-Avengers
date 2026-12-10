@@ -76,7 +76,8 @@ def _start_zuschuss(answers: Answers) -> Result:
     )
     registered = answers.first_registered
     if registered and registered < START_ZUSCHUSS_FIRST_REGISTERED_FROM:
-        reason = f"Your first registration, on {registered:%d %B %Y}, is before 11 January 2025."
+        on = f"{registered.day} {registered:%B %Y}"
+        reason = f"Your first registration, on {on}, is before 11 January 2025."
         return Result("Start?Zuschuss!", "skip", reason, "", *source)
     half = answers.costs_12_months_eur // 2
     if answers.salaries_eur > 0 and half >= START_ZUSCHUSS_MAX_EUR:

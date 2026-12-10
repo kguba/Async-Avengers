@@ -1,4 +1,6 @@
 import os
+from collections.abc import Mapping
+from dataclasses import dataclass
 from datetime import date, timedelta
 
 import anthropic
@@ -7,6 +9,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from pydantic import ValidationError
 
 import demo
 from pipeline.fake_checker import check
@@ -22,10 +25,109 @@ app.include_router(demo.router)
 templates = Jinja2Templates(directory="templates")
 
 
+# The stage twist: an earlier registration as a GbR counts as the first registration.
+GBR_SINCE = date(2024, 10, 1)
+
+
+@dataclass
+class FormState:
+    answers: Answers  # what the checker sees
+    registered: date | None  # as typed; answers.first_registered also counts the GbR
+    traded_as_gbr: bool
+
+
 @app.get("/", response_class=HTMLResponse)
 def index(request: Request):
     answers = lena()
-    return templates.TemplateResponse(request, "index.html", {"results": check(answers)})
+    state = FormState(answers, answers.first_registered, traded_as_gbr=False)
+    return _screen(request, "index.html", state)
+
+
+@app.post("/check", response_class=HTMLResponse)
+async def check_answers(request: Request):
+    try:
+        state = parse_form(await request.form())
+    except ValidationError as e:
+        return _invalid(request, e)
+    return templates.TemplateResponse(request, "_verdicts.html", {"results": check(state.answers)})
+
+
+@app.post("/founders", response_class=HTMLResponse)
+async def change_founders(request: Request):
+    form = await request.form()
+    try:
+        state = parse_form(form)
+    except ValidationError as e:
+        # Keep the form as typed and show the problem where the verdicts go.
+        return _invalid(request, e, headers={"HX-Retarget": "#verdicts"})
+    founders = state.answers.founders
+    action = form.get("founders_action", "")
+    if action == "add":
+        founders.append(Founder(share_percent=0, role="", full_time=True))
+    elif action.startswith("remove-"):
+        founders.pop(int(action.removeprefix("remove-")))
+    return _screen(request, "_screen.html", state)
+
+
+def parse_form(form: Mapping[str, str]) -> FormState:
+    """Turns the posted form into Answers; pydantic converts and checks the values."""
+    registered = (
+        date.fromisoformat(form["first_registered"]) if form.get("first_registered") else None
+    )
+    traded_as_gbr = "traded_as_gbr" in form
+    first_registered = registered
+    if traded_as_gbr:
+        first_registered = min(registered or GBR_SINCE, GBR_SINCE)
+    founders = []
+    while f"founders-{len(founders)}-share" in form:
+        prefix = f"founders-{len(founders)}-"
+        founders.append(
+            Founder(
+                share_percent=form[prefix + "share"],
+                role=form.get(prefix + "role", ""),
+                full_time=prefix + "full_time" in form,
+            )
+        )
+    orders = []
+    if form.get("order_description"):
+        orders.append(
+            Order(
+                description=form["order_description"],
+                date=form.get("order_date", ""),
+                signed="order_signed" in form,
+            )
+        )
+    answers = Answers(
+        city=form.get("city", ""),
+        legal_form=form.get("legal_form", ""),
+        first_registered=first_registered,
+        founders=founders,
+        product=form.get("product", ""),
+        customers=form.get("customers", ""),
+        in_use=form.get("in_use", ""),
+        own_technology=form.get("own_technology", ""),
+        benefit=form.get("benefit", ""),
+        costs_12_months_eur=form.get("costs_12_months_eur", ""),
+        salaries_eur=form.get("salaries_eur", ""),
+        cash_after_orders_eur=form.get("cash_after_orders_eur") or None,
+        orders=orders,
+        funding_approved=[
+            line.strip() for line in form.get("funding_approved", "").splitlines() if line.strip()
+        ],
+    )
+    return FormState(answers, registered, traded_as_gbr)
+
+
+def _screen(request: Request, template: str, state: FormState):
+    context = {"state": state, "results": check(state.answers)}
+    return templates.TemplateResponse(request, template, context)
+
+
+def _invalid(request: Request, error: ValidationError, headers: dict[str, str] | None = None):
+    problems = [f"{' '.join(str(part) for part in e['loc'])}: {e['msg']}" for e in error.errors()]
+    return templates.TemplateResponse(
+        request, "_invalid.html", {"problems": problems}, headers=headers
+    )
 
 
 def lena() -> Answers:
