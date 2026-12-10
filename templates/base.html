@@ -53,6 +53,11 @@
     /* Basecoat's components read --font-sans; the page itself uses the same stack. */
     :root { --font-sans: "Quicksand", ui-sans-serif, system-ui, sans-serif; }
     html { font-family: var(--font-sans); }
+    /* Shapes: every button is a pill, and a coloured band is a rounded panel inset from the edges.
+       Unlayered, so it wins over Basecoat's component radii at every size. */
+    .btn { border-radius: 9999px; }
+    .band { margin-inline: .75rem; border-radius: 1.75rem; background: color-mix(in oklch, var(--muted) 70%, transparent); }
+    @media (min-width: 640px) { .band { margin-inline: 1rem; } }
     /* Tailwind's reset sets borders to the text colour; Basecoat's install guide restores this. */
     @layer base {
       *, ::before, ::after { border-color: var(--border); }
@@ -75,7 +80,7 @@
   </main>
   {% endblock %}
   {% from "_icons.html" import icon %}
-  <a href="#top" class="to-top btn fixed right-4 bottom-4 z-30 rounded-full shadow-sm" data-variant="outline" data-size="icon"
+  <a href="#top" class="to-top btn fixed right-4 bottom-4 z-30 shadow-sm" data-variant="outline" data-size="icon"
      aria-label="Back to top">{{ icon("arrow-up") }}</a>
 </body>
 </html>
