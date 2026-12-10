@@ -8,11 +8,11 @@
 {% for founder in a.founders %}
 <div class="grid grid-cols-[5rem_minmax(0,1fr)_3.5rem_1.75rem] items-center gap-x-2">
   <div class="input-group">
-    <input name="founders-{{ loop.index0 }}-share" type="number" min="0" max="100" step="any"
+    <input name="founders-{{ loop.index0 }}-share" type="number" min="0" max="100" step="any" {{ "aria-invalid=true" if "founders-%d-share" % loop.index0 in (invalid or []) }}
            aria-label="{{ t('Share in % of founder {n}', n=loop.index) }}" value="{{ '%g' % founder.share_percent }}">
     <span data-align="end">%</span>
   </div>
-  <input name="founders-{{ loop.index0 }}-role" class="input" placeholder="{{ t('Role') }}"
+  <input name="founders-{{ loop.index0 }}-role" class="input" placeholder="{{ t('Role') }}" {{ "aria-invalid=true" if "founders-%d-role" % loop.index0 in (invalid or []) }}
          aria-label="{{ t('Role of founder {n}', n=loop.index) }}" value="{{ founder.role }}">
   <input type="checkbox" role="switch" class="input justify-self-end" name="founders-{{ loop.index0 }}-full_time"
          aria-label="{{ t('Founder {n} works full-time', n=loop.index) }}" {{ "checked" if founder.full_time }}>

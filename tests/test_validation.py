@@ -157,3 +157,25 @@ def test_the_browser_never_blocks_a_check_on_its_own():
     assert 'id="questions" class="questionnaire card overflow-visible" novalidate' in (
         client.get("/check/questions").text
     )
+
+
+def test_the_questionnaire_marks_the_fields_with_a_problem():
+    form = lena(**{"founders-1-share": "120"}, product="", first_registered="1.3.2025", state="")
+    del form["in_munich"]
+    html = client.post("/check/results", data=form).text
+
+    assert '<select id="state" name="state" class="select w-full" aria-invalid=true>' in html
+    assert 'id="first_registered-text" aria-invalid=true' in html
+    assert (
+        'name="founders-1-share" type="number" min="0" max="100" step="any" aria-invalid=true'
+        in html
+    )
+    assert 'name="product" class="input" value="" aria-invalid=true>' in html
+    assert html.count("aria-invalid=true") == 4
+
+
+def test_the_answers_panel_is_told_which_fields_to_mark():
+    html = answers_panel(lena(order_date="", **{"founders-2-role": ""}))
+
+    assert '["founders-2-role", "order_date"]' in html
+    assert "removeAttribute('aria-invalid')" in client.get("/check?example=lena").text

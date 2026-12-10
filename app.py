@@ -154,7 +154,7 @@ async def results(request: Request):
         state = parse_form(form)
     except InvalidAnswers as e:
         errors = e.errors
-        return _questions(request, draft(form), i18n.problems(errors), i18n.first_step(errors))
+        return _questions(request, draft(form), errors)
     return _screen(request, "index.html", state, form, example=False)
 
 
@@ -216,13 +216,12 @@ TEXT_FIELDS = [
 ]
 
 
-def _questions(
-    request: Request, state: FormState, problems: Sequence[str] = (), open_step: int = 1
-):
+def _questions(request: Request, state: FormState, errors: Sequence[dict] = ()):
     context = {
         "state": state,
-        "problems": problems,
-        "open_step": open_step,
+        "problems": i18n.problems(errors),
+        "open_step": i18n.first_step(errors),
+        "invalid": invalid_fields(errors),
         "founders_url": "/check/founders",
     }
     return templates.TemplateResponse(request, "questions.html", context)
@@ -352,6 +351,20 @@ def parse_form(form: Mapping[str, str]) -> FormState:
     return FormState(answers, registered, traded_as_gbr)
 
 
+def invalid_fields(errors: list[dict]) -> list[str]:
+    """The form names of the answers with a problem, so their fields can be marked."""
+    names = []
+    for e in errors:
+        loc = e["loc"]
+        if loc[0] == "founders" and len(loc) == 3:
+            names.append(f"founders-{loc[1]}-{'share' if loc[2] == 'share_percent' else loc[2]}")
+        elif loc[0] == "orders" and len(loc) == 3:
+            names.append(f"order_{loc[2]}")
+        else:
+            names.append("state" if loc[0] == "city" else loc[0])
+    return names
+
+
 def warnings(state: FormState) -> list[str]:
     """Answers that are allowed but look wrong: shown above the verdicts, never blocking them."""
     a, text = state.answers, i18n.text
@@ -457,7 +470,10 @@ def _screen(
 
 def _invalid(request: Request, errors: list[dict], headers: dict[str, str] | None = None):
     return templates.TemplateResponse(
-        request, "_invalid.html", {"problems": i18n.problems(errors)}, headers=headers
+        request,
+        "_invalid.html",
+        {"problems": i18n.problems(errors), "invalid": invalid_fields(errors)},
+        headers=headers,
     )
 
 

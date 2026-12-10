@@ -252,7 +252,7 @@ def test_invalid_answer_is_explained_instead_of_failing():
     assert response.status_code == 200
     assert "Check these answers" in response.text
     assert "5. All costs you will really pay: Please fill this in." in response.text
-    assert "costs_12_months_eur" not in response.text
+    assert "costs_12_months_eur" not in response.text.split("<script>")[0]  # the shown text
 
 
 def test_landing_leads_to_lenas_check_and_an_empty_one():
