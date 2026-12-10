@@ -62,6 +62,7 @@ def keys(monkeypatch, tmp_path):
     monkeypatch.setattr(knockout, "RESEARCH_DIR", tmp_path)
     monkeypatch.setattr(agents, "_client", lambda: None)
     agents.CHECKED.clear()
+    agents.DECIDED.clear()
 
 
 def run(step: str, **extra) -> str:
@@ -128,3 +129,64 @@ def test_results_page_has_the_agent_buttons():
     page = client.get("/check?example=lena").text
     for step in ("find", "research", "knockout", "decide"):
         assert f'hx-post="/agents/{step}"' in page
+
+
+def finding(n: int, status: str, action: str = "") -> Finding:
+    rule = Rule(
+        id=f"start-{n}",
+        programme_id="start",
+        requirement=f"R{n}",
+        quote=f"Regel {n}.",
+        place=f"p. {n}",
+        question=6,
+    )
+    return Finding(rule, status, f"reason {n}", action)
+
+
+def test_card_shows_the_deciding_quote_and_the_grant_amount():
+    result = knockout.verdict("start", [finding(1, "ok"), finding(2, "unclear", "Ask: tech?")])
+    result.amount = "bis zu 50.000 Euro"
+    card = agents.card(result, research())
+    assert (card.verdict, card.reason, card.question) == ("ask_first", "reason 2", "Ask: tech?")
+    assert card.quotes == [("Regel 2.", "p. 2")]
+    assert card.amount_eur == 50_000 and card.deadline == "1 Jan 2027"
+
+
+def test_ticking_every_fix_turns_the_card_to_apply_without_claude():
+    result = knockout.verdict("start", [finding(1, "fixable", "Ask the bank."), finding(2, "ok")])
+    assert agents.card(result, research()).verdict == "fix_first"
+    card = agents.card(result, research(), frozenset({"start-1"}))
+    assert card.verdict == "apply" and card.quotes == [] and card.fixes[0].done
+
+
+def test_a_closed_programme_quotes_its_deadline():
+    closed = knockout.Fact(
+        topic="deadline", fact="The round ended.", quote="Frist vorbei.", place="x"
+    )
+    card = agents.card(Result("start", "skip", [], closed=closed), research())
+    assert (card.verdict, card.reason, card.quotes) == (
+        "skip",
+        "The round ended.",
+        [("Frist vorbei.", "x")],
+    )
+
+
+def test_own_company_cards_come_from_the_real_check(monkeypatch):
+    real = {**FORM, "real": "1"}
+    page = client.post("/check", data=real).text
+    assert "Check with the real engine" in page and 'hx-trigger="load, click"' not in page
+
+    result = knockout.verdict("start", [finding(1, "stops")])
+    monkeypatch.setattr(decide, "check_all", lambda *a: [("start", (result, research()))])
+    assert 'hx-post="/check"' in run("knockout")  # the finished check reloads the cards
+    page = client.post("/check", data=real).text
+    assert 'data-verdict="skip"' in page and "“Regel 1.” (p. 1)" in page
+
+
+def test_decide_puts_the_worth_range_on_the_card(monkeypatch):
+    result = Result("start", "apply", [], amount="bis zu 50.000 Euro")
+    monkeypatch.setattr(decide, "check_all", lambda *a: [("start", (result, research()))])
+    monkeypatch.setattr(decide.combine, "combine", lambda client, programmes: [])
+    run("decide", hours="40", rate="50", chance_low="30", chance_high="60")
+    page = client.post("/check", data={**FORM, "real": "1"}).text
+    assert "Worth €13,000 to €28,000" in page and "Prepare application" in page

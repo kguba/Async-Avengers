@@ -20,6 +20,10 @@
           style="view-transition-name: badge-{{ result.id }}">{{ icon(style.icon) }} {{ t(style.label) }}</span>
     <h2 class="text-lg {{ 'text-muted-foreground' if result.verdict == 'skip' }}">{{ result.programme }}</h2>
     <p>{{ result.reason }}{% if result.decides %} {{ result.decides }}{% endif %}</p>
+    {# The real engine's cards show the official rule behind the verdict, word for word. #}
+    {% for text, place in result.quotes %}
+    <blockquote class="mt-2 border-l-2 border-border pl-3 text-sm text-muted-foreground">“{{ text }}” ({{ place }})</blockquote>
+    {% endfor %}
   </header>
   <section class="space-y-4">
     <div class="grid gap-3 {{ 'grid-cols-2' if result.amount_eur is not none }}">
@@ -61,6 +65,26 @@
     </div>
     {% endif %}
 
+    {% if result.outcome %}
+    {% set o = result.outcome %}
+    {% set titles = {"apply": "Apply: rules met and worth the time", "fix": "Fix this to get this", "not_worth": "Not worth it", "ask": "Ask first"} %}
+    <hr role="separator">
+    <div class="space-y-2 text-sm">
+      <p class="font-medium">{{ t(titles[o.outcome]) }}</p>
+      {% if o.worth %}
+      <p>{{ icon("euro", "inline size-4") }} {{ t("Worth {low} to {high}: {amount} × your chance of approval, minus {cost} of your time.",
+            low=money(o.worth.low | round | int), high=money(o.worth.high | round | int), amount=money(o.worth.amount | round | int), cost=money(o.worth.cost | round | int)) }}</p>
+      {% if o.outcome == "not_worth" and not o.rejected_by %}<p>{{ t("Even at your highest chance it costs more than it brings.") }}</p>{% endif %}
+      {% else %}
+      <p class="text-muted-foreground">{{ t("No euro amount to work with: a loan, or no sum in the rules.") }}</p>
+      {% endif %}
+      {% if o.unlocks %}<p>{{ t("Fixing this also opens: {names}", names=o.unlocks | join(", ")) }}</p>{% endif %}
+      {% if o.prepare_application %}
+      <button type="button" class="btn" data-size="sm" disabled data-tooltip="{{ t('Drafting the application is the next step, not built yet') }}">{{ icon("file-text") }} {{ t("Prepare application") }}</button>
+      {% endif %}
+    </div>
+    {% endif %}
+
     {% if result.better %}
     <hr role="separator">
     <a class="item" data-variant="outline" data-size="sm" href="{{ result.better.url }}" target="_blank" rel="noopener">
@@ -84,6 +108,7 @@
 </article>
 {% endmacro %}
 
+{% if pending %}{% include "_real_check.html" %}{% else %}
 {% set skipped = results | selectattr("verdict", "equalto", "skip") | list %}
 
 {# The verdicts travel back with the next change, so a card whose verdict flips can be highlighted. #}
@@ -116,3 +141,4 @@
 </div>
 
 {% include "_next_steps.html" %}
+{% endif %}

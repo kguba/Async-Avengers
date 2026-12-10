@@ -353,9 +353,18 @@ def _screen(
     # The page sends back the verdicts it shows, so a card whose verdict flips can be highlighted.
     previous = {k.removeprefix("prev_"): v for k, v in form.items() if k.startswith("prev_")}
     done = form.getlist("done") if hasattr(form, "getlist") else []
+    # Your own company is checked by the real engine; Lena stays on the stand-in for the stage.
+    example = example and "real" not in form
+    results = (
+        check(state.answers, frozenset(done), language=i18n.lang.get())
+        if example
+        else agents.cards(state.answers, frozenset(done))
+    )
     context = {
         "state": state,
-        "results": check(state.answers, frozenset(done), language=i18n.lang.get()),
+        "results": results or [],
+        "pending": results is None,
+        "autostart": template == "index.html",
         "lines": answer_lines(state),
         "previous": previous,
         "done": done,
