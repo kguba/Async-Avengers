@@ -46,7 +46,13 @@ def test_index_shows_six_programme_cards_with_lenas_verdicts():
     for verdict in ["Apply", "Apply, but expect less", "Fix first", "Ask first", "Skip"]:
         assert f">{verdict}</span>" in response.text
     assert "About €10,000 now" in response.text
-    assert "Apply at your bank before you sign the €20,000 equipment order." in response.text
+    assert (
+        "<li>Apply at your bank before you sign the €20,000 equipment order.</li>" in response.text
+    )
+    assert "<li>All 3 owners agree to be liable.</li>" in response.text
+    assert "No fixed date: apply before you sign, so by today" in response.text
+    assert "Eligibility check by 22 December 2026 (our own calculation)" in response.text
+    assert 'href="https://www.kfw.de/067"' in response.text
 
 
 def lena_form(**changes):
@@ -135,7 +141,7 @@ def test_add_founder_rerenders_the_form_and_the_verdicts():
     response = client.post("/founders", data=lena_form(founders_action="add"))
 
     assert 'name="founders-3-role"' in response.text
-    assert "All 4 owners must agree to be liable." in response.text
+    assert "All 4 owners agree to be liable." in response.text
 
 
 def test_remove_founder_renumbers_the_rows():
@@ -145,7 +151,7 @@ def test_remove_founder_renumbers_the_rows():
     assert (
         'name="founders-0-role" class="input min-w-24 flex-1" placeholder="Role"' in response.text
     )
-    assert "All 2 owners must agree to be liable." in response.text
+    assert "All 2 owners agree to be liable." in response.text
 
 
 def test_invalid_answer_is_explained_instead_of_failing():

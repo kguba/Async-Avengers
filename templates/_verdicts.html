@@ -29,10 +29,24 @@
         <span class="badge" data-variant="{{ variant }}">{{ label }}</span>
       </div>
     </header>
-    <section class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-      {% if result.amount %}<span class="text-base font-semibold tabular-nums">{{ result.amount }}</span>{% endif %}
-      <a class="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
-         href="{{ result.source_url }}" target="_blank" rel="noopener">Source: {{ result.source_label }}</a>
+    <section class="space-y-3">
+      {% if result.fixes %}
+      <ul class="list-disc space-y-1 pl-5">
+        {% for fix in result.fixes %}<li>{{ fix }}</li>{% endfor %}
+      </ul>
+      {% endif %}
+      <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        {% if result.amount %}<span class="text-base font-semibold tabular-nums">{{ result.amount }}</span>{% endif %}
+        <span class="text-muted-foreground">{{ result.deadline }}</span>
+      </div>
+      <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs">
+        {% if result.programme_url != result.source_url %}
+        <a class="underline underline-offset-2 hover:text-muted-foreground" href="{{ result.programme_url }}"
+           target="_blank" rel="noopener">Programme page</a>
+        {% endif %}
+        <a class="text-muted-foreground underline underline-offset-2 hover:text-foreground"
+           href="{{ result.source_url }}" target="_blank" rel="noopener">Source: {{ result.source_label }}</a>
+      </div>
     </section>
   </article>
   {% endfor %}

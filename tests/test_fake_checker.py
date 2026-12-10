@@ -56,7 +56,16 @@ def test_signed_order_rules_out_kfw(lena):
     assert verdicts(lena)["KfW StartGeld"] == "skip"
 
 
-def test_kfw_names_every_owner(lena):
+def test_kfw_lists_both_fixes(lena):
     result = next(r for r in check(lena) if r.programme == "KfW StartGeld")
 
-    assert "All 3 owners must agree to be liable." in result.reason
+    assert result.fixes == [
+        "Apply at your bank before you sign the Order for €20,000 order.",
+        "All 3 owners agree to be liable.",
+    ]
+
+
+def test_every_programme_has_a_deadline_and_a_programme_link(lena):
+    for result in check(lena):
+        assert result.deadline
+        assert result.programme_url.startswith("https://")
