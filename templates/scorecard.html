@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+
+{% block title %}Scorecard · Should we apply?{% endblock %}
+
+{# "3" or "3–4": the chatbot's answers vary between runs, so it shows the lowest and highest. #}
+{% macro span(low, high) %}{{ low }}{% if low != high %}–{{ high }}{% endif %}{% endmacro %}
+
+{# A grey bar to the lowest count, and a lighter one on to the highest. #}
+{% macro bar(low, high, of) %}
+<div class="flex h-2 w-full overflow-hidden rounded-full bg-muted" aria-hidden="true">
+  <div class="bg-muted-foreground/60" style="width: {{ (low / of * 100) | round }}%"></div>
+  <div class="bg-muted-foreground/25" style="width: {{ ((high - low) / of * 100) | round }}%"></div>
+</div>
+{% endmacro %}
+
+{% set systems = [("baseline", card.systems.baseline), ("ours", card.systems.ours)] %}
+
+{% block content %}
+<a class="text-sm text-muted-foreground underline underline-offset-2" href="/">Back to Vorab</a>
+<h1 class="mt-6 text-3xl font-extrabold tracking-tight">Scorecard</h1>
+<p class="mt-2 text-muted-foreground">
+  Right verdicts out of {{ card.total }}, across {{ names | length }} programmes and the test cases
+  in our answer key. Same model on both sides: <code>{{ card.model }}</code>, run on
+  {{ run_at.strftime("%-d %b %Y, %H:%M") }} UTC.
+</p>
+
+<div class="mt-8 grid gap-6 sm:grid-cols-2">
+  {% for id, system in systems %}
+  <section class="card">
+    <header>
+      <h2>{{ system.label }}</h2>
+      {% if id == "ours" and stand_in %}
+      <p><span class="badge" data-variant="outline">{{ icon("info", "size-3") }} Stand-in until the knockout engine is merged</span></p>
+      {% else %}
+      <p>Measured over {{ system.runs | length }} run{{ "s" if system.runs | length != 1 }}</p>
+      {% endif %}
+    </header>
+    <section class="space-y-3">
+      <p class="text-3xl font-bold tabular-nums">{{ span(system.right_min, system.right_max) }} of {{ card.total }}</p>
+      {{ bar(system.right_min, system.right_max, card.total) }}
+      <p class="text-sm text-muted-foreground">
+        {% if system.cost_usd is defined %}
+        Cost of the {{ system.runs | length }} runs: ${{ "%.2f" | format(system.cost_usd) }}
+        {% elif id == "ours" and stand_in %}
+        Not a measured result: the stand-in hard-codes the demo story's verdicts and reads no rules.
+        {% endif %}
+      </p>
+    </section>
+  </section>
+  {% endfor %}
+</div>
+
+<section class="card mt-6">
+  <header>
+    <h2>Per programme</h2>
+    <p>Right verdicts out of the cases that ask about each programme.</p>
+  </header>
+  <section>
+    <div class="overflow-x-auto">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Programme</th>
+            <th class="whitespace-normal text-right">Plain chatbot</th>
+            <th class="whitespace-normal text-right">Our agent{% if stand_in %} (stand-in){% endif %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for programme_id, counts in card.systems.baseline.per_programme.items() %}
+          <tr>
+            <td class="whitespace-normal">{{ names.get(programme_id, programme_id) }}</td>
+            {% for id, system in systems %}
+            {% set c = system.per_programme[programme_id] %}
+            <td class="text-right tabular-nums">{{ span(c.min, c.max) }} of {{ c.of }}</td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</section>
+{% endblock %}

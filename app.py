@@ -1,7 +1,8 @@
+import json
 import os
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import anthropic
@@ -177,6 +178,24 @@ TEXT_FIELDS = [
 def _questions(request: Request, state: FormState, problems: Sequence[str] = ()):
     context = {"state": state, "problems": problems, "founders_url": "/check/founders"}
     return templates.TemplateResponse(request, "questions.html", context)
+
+
+SCORECARD_PATH = Path("results/scorecard.json")
+
+
+@app.get("/scorecard", response_class=HTMLResponse)
+def scorecard(request: Request):
+    """The saved run of pipeline.score: our agent and the plain chatbot against the answer key."""
+    card = json.loads(SCORECARD_PATH.read_text())
+    key = json.loads(Path(card["answer_key"]).read_text())
+    context = {
+        "card": card,
+        "run_at": datetime.fromisoformat(card["run_at"]),
+        "names": {p["id"]: p["name"] for p in key["programmes"]},
+        # Our side is scored on the stand-in checker until the knockout engine is merged.
+        "stand_in": "fake checker" in card["systems"]["ours"]["label"],
+    }
+    return templates.TemplateResponse(request, "scorecard.html", context)
 
 
 @app.get("/status", response_class=HTMLResponse)
