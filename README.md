@@ -1,6 +1,6 @@
 # Async Avengers
 
-Team 5 at the Claude Impact Lab, Munich, 10 December 2026.
+**Team 5** ❤️ at the Claude Impact Lab, Munich, 10 December 2026.
 
 Working on this repo? Read [CONTRIBUTING.md](CONTRIBUTING.md) first: branches, pull requests and who owns which area.
 
