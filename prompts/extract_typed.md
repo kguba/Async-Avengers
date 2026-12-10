@@ -4,6 +4,7 @@ For every requirement, return:
 
 - number: its number in the list.
 - requirement: one short plain-English sentence a founder understands. Stay faithful to the quote: add no condition the quote does not contain, and drop none it does.
+- excerpt: the shortest part of the quote that states the requirement in full, usually one sentence or list item. Copy it character for character from the quote. Leave out page headers, page numbers and text about other requirements. If the whole quote is needed, copy all of it.
 - question: which of these six questions to the founder decides whether their company meets the requirement. If several fit, pick the one whose answer settles it.
   1. Place and legal form: city; GmbH, UG, gGmbH, GbR or not founded yet.
   2. First registration: date of the first business registration, including as a GbR, or "not founded".

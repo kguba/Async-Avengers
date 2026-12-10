@@ -45,8 +45,12 @@ TYPED_ANSWER = message(
     [],
     parsed_output=TypedRequirements(
         requirements=[
-            TypedRequirement(number=1, requirement="You found a commercial business.", question=1),
-            TypedRequirement(number=2, requirement="Apply before you start.", question=6),
+            TypedRequirement(
+                number=1, requirement="You found a business.", question=1, excerpt=QUOTE_1
+            ),
+            TypedRequirement(
+                number=2, requirement="Apply before you start.", question=6, excerpt=QUOTE_2
+            ),
         ]
     ),
 )
@@ -92,7 +96,14 @@ def test_requirement_with_several_citations_keeps_every_quote(source):
     typed = message(
         [],
         parsed_output=TypedRequirements(
-            requirements=[TypedRequirement(number=1, requirement="Founded recently.", question=2)]
+            requirements=[
+                TypedRequirement(
+                    number=1,
+                    requirement="Founded recently.",
+                    question=2,
+                    excerpt=f"{QUOTE_1} […] {QUOTE_2}",
+                )
+            ]
         ),
     )
     [rule] = extract.extract_rules(fake_client(cited, typed), "kfw-startgeld", source)
@@ -101,12 +112,45 @@ def test_requirement_with_several_citations_keeps_every_quote(source):
     assert rule.place == "pp. 1, 3, 4"
 
 
+def one_rule_answer(cited_text, excerpt):
+    cited = message([text("- "), text("Apply early.", page(cited_text, 2, 3))])
+    typed = message(
+        [],
+        parsed_output=TypedRequirements(
+            requirements=[
+                TypedRequirement(number=1, requirement="Apply early.", question=6, excerpt=excerpt)
+            ]
+        ),
+    )
+    return fake_client(cited, typed)
+
+
+# A cited chunk can start at the page header and carry the PDF's line breaks and bullet glyphs.
+RAW_CHUNK = "Stand: 18.06.2026 \r\nSeite 2 von 6 \r\n\uf0b7 " + QUOTE_2.replace(" des ", "\r\ndes ")
+
+
+def test_quote_is_trimmed_to_the_excerpt_that_states_the_rule(source):
+    [rule] = extract.extract_rules(one_rule_answer(RAW_CHUNK, QUOTE_2), "kfw-startgeld", source)
+
+    assert rule.quote == QUOTE_2
+
+
+def test_excerpt_not_in_the_cited_text_keeps_the_whole_cleaned_quote(source, capsys):
+    client = one_rule_answer(RAW_CHUNK, "Words Claude wrote itself.")
+    [rule] = extract.extract_rules(client, "kfw-startgeld", source)
+
+    assert rule.quote == f"Stand: 18.06.2026 Seite 2 von 6 {QUOTE_2}"
+    assert "Words Claude wrote itself." in capsys.readouterr().err
+
+
 def test_requirement_without_a_citation_is_dropped(source, capsys):
     cited = message([text("- "), text("Cited.", page(QUOTE_1, 1, 2)), text("\n- Not cited.")])
     typed = message(
         [],
         parsed_output=TypedRequirements(
-            requirements=[TypedRequirement(number=1, requirement="Cited.", question=1)]
+            requirements=[
+                TypedRequirement(number=1, requirement="Cited.", question=1, excerpt=QUOTE_1)
+            ]
         ),
     )
     rules = extract.extract_rules(fake_client(cited, typed), "kfw-startgeld", source)
@@ -132,7 +176,9 @@ def test_typing_call_that_skips_a_requirement_is_rejected(source):
     typed = message(
         [],
         parsed_output=TypedRequirements(
-            requirements=[TypedRequirement(number=1, requirement="Only one.", question=1)]
+            requirements=[
+                TypedRequirement(number=1, requirement="Only one.", question=1, excerpt=QUOTE_1)
+            ]
         ),
     )
     with pytest.raises(ExtractionStopped, match="1 of 2"):
