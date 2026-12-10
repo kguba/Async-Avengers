@@ -27,9 +27,10 @@ import anthropic
 from pydantic import BaseModel, TypeAdapter
 
 from pipeline.models import Answers, Rule
-from pipeline.research import SPEED, Experience, Fact, Research
+from pipeline.research import Experience, Fact, Research
 
-MODEL = "claude-opus-5-5"
+# Sonnet: Lena's check in about 11 s, against 14 s on Opus, at half the price.
+MODEL = "claude-sonnet-5-5"
 # On a refusal, the API re-runs the request on the fallback model it picks for that category.
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
 ROOT = Path(__file__).resolve().parent.parent
@@ -156,7 +157,6 @@ def judge_rules(
         # Each rule is a short judgement against a quote; low effort answers much sooner.
         output_config={"effort": "low"},
         output_format=RuleChecks,
-        **SPEED,
         system=PROMPT.read_text(),
         messages=[
             {
