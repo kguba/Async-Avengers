@@ -13,7 +13,7 @@ import anthropic
 from pydantic import BaseModel
 
 from pipeline.knockout import FALLBACK_BETA, MODEL, CheckStopped
-from pipeline.research import SPEED, Fact, Research
+from pipeline.research import Fact, Research
 
 PROMPT = Path(__file__).resolve().parent.parent / "prompts" / "combine.md"
 
@@ -62,7 +62,6 @@ def combine(client: anthropic.Anthropic, programmes: list[Research]) -> list[Lin
         betas=[FALLBACK_BETA],
         fallbacks="default",
         output_config={"effort": "low"},
-        **SPEED,
         output_format=LinkChecks,
         system=PROMPT.read_text(),
         messages=[{"role": "user", "content": f"Programmes:\n\n{listing}"}],

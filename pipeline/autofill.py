@@ -18,7 +18,6 @@ from pydantic import BaseModel
 from pipeline.draft import Draft
 from pipeline.knockout import FALLBACK_BETA, MODEL, CheckStopped
 from pipeline.models import Answers
-from pipeline.research import SPEED
 
 ROOT = Path(__file__).resolve().parent.parent
 PROMPT = ROOT / "prompts" / "fill.md"
@@ -152,7 +151,6 @@ def match_fields(
         betas=[FALLBACK_BETA],
         fallbacks="default",
         output_config={"effort": "low"},
-        **SPEED,
         output_format=Values,
         system=PROMPT.read_text(),
         messages=[

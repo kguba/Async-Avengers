@@ -33,7 +33,7 @@ SEARCHES = {
     "experiences": {"effort": "low", "searches": 3, "fetches": 2},
 }
 # Fast mode: up to 2.5 times faster output at twice the price per token. Emptied by --standard
-# or FAST_MODE=0.
+# or FAST_MODE=0. Only for Opus: the Sonnet steps (knockout, draft, combine, fill) run without it.
 SPEED: dict = {"speed": "fast"}
 
 
