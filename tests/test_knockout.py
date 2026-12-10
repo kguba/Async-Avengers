@@ -196,3 +196,19 @@ def test_research_result_is_preferred_over_hand_extracted_rules(tmp_path, monkey
 
     assert research is not None
     assert [r.id for r in rules] == ["kfw-1"]
+
+
+def test_no_rules_means_no_verdict(lena):
+    research = research_result()
+    research.rules = []
+
+    with pytest.raises(knockout.CheckStopped, match="No verified rules"):
+        knockout.check_programme(FakeClient([]), lena, [], TODAY, research)
+
+
+def test_request_stays_under_the_sdk_limit_for_unstreamed_calls(lena):
+    client = FakeClient([])
+
+    knockout.judge_rules(client, lena, [rule(1)], TODAY)
+
+    assert client.request["max_tokens"] <= 16000

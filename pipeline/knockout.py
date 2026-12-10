@@ -112,6 +112,8 @@ def check_programme(
 ) -> Result:
     programme_id = rules[0].programme_id if rules else research.programme_id
     closed = passed_deadline(research, today)
+    if not rules and not closed:
+        raise CheckStopped("No verified rules saved for this programme. Run the research again.")
     if closed:
         result = Result(programme_id=programme_id, verdict="skip", deciding=[], closed=closed)
     else:
@@ -147,7 +149,8 @@ def judge_rules(
         )
     message = client.beta.messages.parse(
         model=MODEL,
-        max_tokens=32000,
+        # Above about 16,000 the SDK refuses a request that isn't streamed.
+        max_tokens=16000,
         betas=[FALLBACK_BETA],
         fallbacks="default",
         output_config={"effort": "medium"},
