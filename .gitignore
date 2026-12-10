@@ -10,6 +10,10 @@ service-account*.json
 # Non-public documents (real tenders, bids): keep them here, never in git
 private/
 
+# New deep-research runs quote real people's forum posts; the committed six were cleaned first.
+# To add one on purpose: strip its experiences, then git add -f.
+results/research/*.json
+
 # Node
 node_modules/
 dist/
