@@ -270,11 +270,12 @@ def test_check_page_still_loads_lena():
     assert 'name="in_munich" checked>' in client.get("/check?example=lena").text
 
 
-def test_landing_shows_a_muted_box_until_an_image_arrives():
+def test_landing_shows_the_hero_image_and_hides_missing_ones():
     html = client.get("/").text
 
-    assert 'role="img" aria-label="A founder reading' in html
-    assert "hero.webp · 1200×900" in html
+    assert '<img src="/static/img/hero.webp"' in html
+    assert 'alt="Pages of fine print, one line lit up"' in html
+    assert "story.webp" not in html
 
 
 def test_landing_example_runs_the_real_checker():

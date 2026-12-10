@@ -36,16 +36,11 @@
 </style>
 {% endblock %}
 
-{# An image from static/img, or a muted box of the same shape until the file arrives. #}
+{# An image from static/img; nothing until the file arrives, so no empty box shows on stage. #}
 {% macro slot(name, width, height, alt, class="") %}
 {% if name in images %}
 <img src="/static/img/{{ name }}" width="{{ width }}" height="{{ height }}" alt="{{ alt }}"
      class="h-auto w-full rounded-xl bg-muted object-cover {{ class }}" loading="lazy">
-{% else %}
-<div role="img" aria-label="{{ alt }}" style="aspect-ratio: {{ width }} / {{ height }}"
-     class="flex w-full items-center justify-center rounded-xl bg-muted text-xs text-muted-foreground {{ class }}">
-  {{ name }} · {{ width }}×{{ height }}
-</div>
 {% endif %}
 {% endmacro %}
 
@@ -103,7 +98,7 @@
       </div>
       </div>
       <div class="mx-auto mt-16 max-w-4xl">
-        {{ slot("hero.webp", 1200, 900, t("A founder reading a funding programme's rules")) }}
+        {{ slot("hero.webp", 1672, 941, t("Pages of fine print, one line lit up")) }}
       </div>
     </div>
   </section>
