@@ -145,3 +145,11 @@ def test_questions_and_results_pages_show_the_nav():
     for html in pages:
         assert '<nav class="mx-auto' in html and 'aria-label="Main"' in html
         assert 'href="/#decide"' in html
+
+
+def test_questionnaire_keeps_answers_in_this_tab_and_reopens_on_its_step():
+    questions = client.get("/check/questions").text
+    start = client.get("/check").text
+
+    assert '"vorab-questions"' in questions and "sessionStorage.setItem" in questions
+    assert "showModal()" in start and "#step-" in start
