@@ -1,0 +1,100 @@
+{# Your own company, as one guided flow beside the answers: tell us more, find programmes, the
+   real verdicts, what is worth it, then the application. The context field belongs to the answers
+   form (form="answers"), so every step reads it; it sits outside the form, so typing in it doesn't
+   start a paid re-check until the person asks for one. #}
+{% from "_icons.html" import icon %}
+{% from "_agents.html" import field %}
+
+{% macro heading(n, anchor, title, text) %}
+<header>
+  <h2 id="{{ anchor }}" class="flex items-center gap-1 scroll-mt-24 text-lg font-semibold"><span class="step-number">{{ n }}</span>{{ t(title) }}</h2>
+  <p>{{ t(text) }}</p>
+</header>
+{% endmacro %}
+
+{% macro run(url, label, variant="") %}
+<div class="flex flex-wrap items-center gap-3">
+  <button type="button" class="btn" {{ "data-accent" if not variant }} {% if variant %}data-variant="{{ variant }}"{% endif %} data-size="sm"
+          hx-post="/agents/{{ url }}" hx-include="#answers, [data-agent-input]" hx-target="#agent-{{ url }}" hx-disabled-elt="this">
+    {{ t(label) }} {{ icon("arrow-right") }}</button>
+</div>
+<div id="agent-{{ url }}" aria-live="polite"></div>
+{% endmacro %}
+
+{% set steps = [("flow-context", "Tell us more"), ("flow-programmes", "Programmes"), ("flow-check", "Verdicts"),
+                ("flow-worth", "Worth it?"), ("flow-draft", "Application")] %}
+
+<div class="min-w-0 space-y-6 max-sm:group-has-[#tab-answers[aria-selected=true]]/view:hidden">
+  <nav aria-label="{{ t('Steps') }}" class="band px-4 py-3 sm:px-5">
+    <ol class="flex flex-wrap items-center gap-x-2 gap-y-2 text-sm">
+      {% for anchor, label in steps %}
+      <li class="flex items-center gap-2">
+        <a href="#{{ anchor }}" class="flex items-center rounded-full px-1 py-0.5 hover:bg-muted"><span class="step-number">{{ loop.index }}</span>{{ t(label) }}</a>
+        {% if not loop.last %}<span class="text-muted-foreground" aria-hidden="true">{{ icon("arrow-right", "size-3.5") }}</span>{% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+  </nav>
+
+  <section class="card">
+    {{ heading(1, "flow-context", "Tell us more about your company", "The six answers are the basics. Everything else you write here is read by the research, the check and the application draft, so the programmes fit better and the draft has less to fill in later.") }}
+    <section class="space-y-3">
+      <textarea form="answers" name="context" id="context" rows="9" class="textarea min-h-48 w-full"
+                placeholder="{{ t('For example: We want to build a second product for care homes and need about €60,000 for two developers in 2027. One founder did research at TU Munich. We received €8,000 from EXIST in 2024. ...') }}">{{ state.answers.context }}</textarea>
+      <p class="text-sm text-muted-foreground">{{ t("Helpful to mention:") }}</p>
+      <ul class="flex flex-wrap gap-2">
+        {% for hint in ["What the money is for", "Planned investments and costs", "Team and planned hires", "Earlier funding, with amounts and dates",
+                        "What is new about your product", "Partners and research institutions", "Timeline", "Who founded it"] %}
+        <li class="badge" data-variant="outline">{{ t(hint) }}</li>
+        {% endfor %}
+      </ul>
+      <div class="flex flex-wrap items-center gap-3 pt-1">
+        <button type="button" class="btn" data-accent data-size="sm" hx-post="/check" hx-include="#answers" hx-target="#verdicts"
+                hx-vals='{"run": "1"}' hx-swap="innerHTML transition:true">{{ icon("check") }} {{ t("Save and run the check") }}</button>
+        <span class="text-xs text-muted-foreground">{{ t("Stays on this computer; it goes only to Claude for the checks.") }}</span>
+      </div>
+    </section>
+  </section>
+
+  <section class="card">
+    {{ heading(2, "flow-programmes", "Find programmes for you", "Searches the Förderdatenbank, about 2,500 programmes, then reads the official rules of the best matches, with a quote for every requirement. New programmes join the check below.") }}
+    <section class="space-y-5">
+      <div class="grid gap-3 sm:grid-cols-2">
+        {{ field("words", "Search words", "Gründung") }}
+        {{ field("top", "How many programmes to research", 3, "number") }}
+      </div>
+      <div class="space-y-3">
+        <p class="text-sm font-medium">{{ t("Look first, for a few cents") }}</p>
+        {{ run("find", "Search the Förderdatenbank", "outline") }}
+      </div>
+      <div class="space-y-3">
+        <p class="text-sm font-medium">{{ t("Then research the best matches, a few minutes") }}</p>
+        {{ run("research", "Research the best matches") }}
+      </div>
+    </section>
+  </section>
+
+  <section class="space-y-4">
+    <div class="px-1">{{ heading(3, "flow-check", "Your verdicts", "Every saved programme, rule by rule, against your answers and context. Fixed rules decide, Claude explains, and each card quotes the rule behind it.") }}</div>
+    <section id="verdicts" class="min-w-0" aria-live="polite">
+      {% include "_verdicts.html" %}
+    </section>
+  </section>
+
+  <section class="card">
+    {{ heading(4, "flow-worth", "Worth applying? Which ones combine?", "Amount × your chance of approval, minus hours × hourly cost, as a range. You enter the chance: the AI never guesses it. Then which programmes run together, block each other or open the next. The result appears on each card.") }}
+    <section class="space-y-4">
+      <div class="grid gap-3 sm:grid-cols-2">
+        {{ field("hours", "Hours for the application", 40, "number") }}
+        {{ field("rate", "Hourly cost in €", 60, "number") }}
+        {{ field("chance_low", "Chance of approval, low (%)", 30, "number") }}
+        {{ field("chance_high", "Chance of approval, high (%)", 60, "number") }}
+      </div>
+      {{ run("decide", "Decide") }}
+    </section>
+  </section>
+
+  <section class="card">
+    {{ heading(5, "flow-draft", "Prepare the application", "On every card that says Apply, press Prepare application. It drafts the outline, the answers for the form and a checklist from your answers and context, and lists what is still missing instead of guessing. Then it can open the online form in a browser and fill the fields for you. It never sends anything: you check it and send it yourself.") }}
+  </section>
+</div>

@@ -69,9 +69,9 @@ def test_questionnaire_walks_six_steps_then_shows_results():
 def test_questionnaire_answers_start_the_real_check():
     html = client.post("/check/results", data=LENA_FORM).text
 
-    # Your own company goes to the real engine, which starts by itself; no stand-in verdicts.
+    # Your own company goes to the real engine; it waits for the context, so nothing runs yet.
     assert verdicts(html) == []
-    assert 'hx-post="/agents/knockout"' in html and 'hx-trigger="load, click"' in html
+    assert 'hx-post="/agents/knockout"' in html and 'hx-trigger="load, click"' not in html
     assert 'name="real"' in html
     assert "Your answers" in html and "Example data" not in html
 

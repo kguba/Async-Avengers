@@ -18,7 +18,16 @@ from fastapi.templating import Jinja2Templates
 from pydantic import ValidationError
 
 import i18n
-from pipeline import combine, decide, fake_checker, foerderdatenbank, knockout, research
+from pipeline import (
+    autofill,
+    combine,
+    decide,
+    draft,
+    fake_checker,
+    foerderdatenbank,
+    knockout,
+    research,
+)
 from pipeline.models import Answers
 from pipeline.research import Research
 
@@ -61,6 +70,7 @@ class Card(fake_checker.Result):
 
     quotes: list[tuple[str, str]] = field(default_factory=list)
     outcome: decide.Outcome | None = None
+    draftable: bool = False  # rules met and researched, so an application can be drafted
 
 
 def cards(answers: Answers, done: frozenset[str] = frozenset()) -> list[Card] | None:
@@ -119,6 +129,7 @@ def card(
         question="\n\n".join(result.questions) if result.verdict == "ask_first" else "",
         quotes=quotes,
         outcome=outcome,
+        draftable=research is not None and result.verdict in ("apply", "apply_less"),
     )
 
 
@@ -225,6 +236,52 @@ async def worth_it(request: Request):
         job.context.update(decided=decided, links=links, effort=effort)
 
     return await _start(request, "decide", run, needs=["ANTHROPIC_API_KEY"])
+
+
+@router.post("/draft", response_class=HTMLResponse)
+async def draft_application(request: Request):
+    programme_id = (await request.form()).get("programme_id", "")
+
+    def run(job: Job, answers: Answers) -> None:
+        _, found = knockout.load_programme(programme_id)
+        checked = {r.programme_id: r for r, _ in CHECKED.get(answers.model_dump_json(), [])}
+        job.log.append(f"Drafting the application for {found.name} from your answers and context…")
+        job.context.update(
+            draft=draft.draft_application(_client(), answers, found, checked.get(programme_id)),
+            answers=answers,
+            url=found.source_url,
+        )
+
+    return await _start(request, "draft", run, needs=["ANTHROPIC_API_KEY"])
+
+
+@router.post("/browser/open", response_class=HTMLResponse)
+async def open_browser(request: Request):
+    url = (await request.form()).get("url", "").strip()
+
+    def run(job: Job, answers: Answers) -> None:
+        if not url.startswith(("https://", "http://")):
+            raise ValueError("Paste the full link of the online form, starting with https://")
+        job.log.append(f"Opening {url} in a browser window on this computer…")
+        autofill.open_page(url)
+        job.log.append("Open. Log in there if the portal asks, go to the form, then fill it.")
+
+    return await _start(request, "open", run, needs=[])
+
+
+@router.post("/browser/fill", response_class=HTMLResponse)
+async def fill_browser(request: Request):
+    drafted = JOBS.get((await request.form()).get("draft_job", ""))
+
+    def run(job: Job, answers: Answers) -> None:
+        if drafted is None or "draft" not in drafted.context:
+            raise ValueError("The draft is gone, probably after a server restart. Draft again.")
+        job.log.append("Reading the form on the open page and filling what the draft answers…")
+        job.context["filled"] = autofill.fill_page(
+            _client(), drafted.context["draft"], drafted.context["answers"]
+        )
+
+    return await _start(request, "fill", run, needs=["ANTHROPIC_API_KEY"])
 
 
 @router.get("/jobs/{job_id}", response_class=HTMLResponse)

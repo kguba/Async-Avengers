@@ -36,10 +36,13 @@
         </div>
       </header>
       <section>
+        {# Lena's stage twist; your own company answers question 2 directly. #}
+        {% if example %}
         <label class="flex items-center gap-3 rounded-lg bg-muted/50 p-3 text-sm">
           <input type="checkbox" role="switch" class="input" name="traded_as_gbr" {{ "checked" if state.traded_as_gbr }}>
           <span>{{ t("What if: traded as a GbR since October 2024") }}</span>
         </label>
+        {% endif %}
 
         <section class="accordion mt-1">
           {% for title in titles %}
@@ -51,7 +54,11 @@
     </form>
   </aside>
 
+  {% if example %}
   <section id="verdicts" class="min-w-0 max-sm:group-has-[#tab-answers[aria-selected=true]]/view:hidden" aria-live="polite">
     {% include "_verdicts.html" %}
   </section>
+  {% else %}
+  {% include "_company_flow.html" %}
+  {% endif %}
 </div>

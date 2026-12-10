@@ -190,3 +190,8 @@ def test_decide_puts_the_worth_range_on_the_card(monkeypatch):
     run("decide", hours="40", rate="50", chance_low="30", chance_high="60")
     page = client.post("/check", data={**FORM, "real": "1"}).text
     assert "Worth €13,000 to €28,000" in page and "Prepare application" in page
+
+
+def test_save_and_run_starts_the_check_for_new_answers():
+    page = client.post("/check", data={**FORM, "real": "1", "run": "1", "context": "New."}).text
+    assert 'hx-trigger="load, click"' in page

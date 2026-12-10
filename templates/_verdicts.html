@@ -79,9 +79,16 @@
       <p class="text-muted-foreground">{{ t("No euro amount to work with: a loan, or no sum in the rules.") }}</p>
       {% endif %}
       {% if o.unlocks %}<p>{{ t("Fixing this also opens: {names}", names=o.unlocks | join(", ")) }}</p>{% endif %}
-      {% if o.prepare_application %}
-      <button type="button" class="btn" data-size="sm" disabled data-tooltip="{{ t('Drafting the application is the next step, not built yet') }}">{{ icon("file-text") }} {{ t("Prepare application") }}</button>
-      {% endif %}
+    </div>
+    {% endif %}
+
+    {% if result.draftable %}
+    {# Rules met: draft the application from the answers and context, then fill the online form. #}
+    <div class="space-y-3">
+      <button type="button" class="btn" data-accent data-size="sm" hx-post="/agents/draft" hx-include="#answers"
+              hx-vals='{"programme_id": "{{ result.id }}"}' hx-target="#draft-{{ result.id }}" hx-disabled-elt="this">
+        {{ icon("file-text") }} {{ t("Prepare application") }}</button>
+      <div id="draft-{{ result.id }}" aria-live="polite"></div>
     </div>
     {% endif %}
 

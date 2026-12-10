@@ -16,3 +16,5 @@ Then report what the rules say, citing the source for every point:
 List every requirement in the rules, not only the ones that seem to matter for this company. The company's answers are there so you know which parts of the rules concern it.
 
 Say only what a source says, and cite it. If a point is not in the rules, say that it is not stated. Do not fill gaps from general knowledge, and do not judge the company's chances of approval. Write in English; the cited quotes stay in the source's language.
+
+The answers may include `context`: the company's own words about its plans, team, investments or earlier funding. Use it to see which parts of the rules concern this company; it changes nothing about what you must read and cite.

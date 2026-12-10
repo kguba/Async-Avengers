@@ -16,6 +16,7 @@ from pydantic import ValidationError
 import agents
 import demo
 import i18n
+from pipeline import autofill
 from pipeline.fake_checker import DEMO_TODAY, check
 from pipeline.models import Answers, Founder, Order
 
@@ -27,6 +28,8 @@ app = FastAPI()
 app.mount("/static", StaticFiles(directory="static"), name="static")
 app.include_router(demo.router)
 app.include_router(agents.router)
+# A browser opened for filling a form closes with the server.
+app.router.on_shutdown.append(autofill.close)
 templates = Jinja2Templates(directory="templates")
 # Cookies are shared by every port on a host, so a name of our own and no expiry: German lasts
 # only while this browser stays open, and an old year-long "lang" cookie no longer applies.
@@ -193,6 +196,7 @@ def draft(form: Mapping[str, str]) -> FormState:
         founders=founders or [Founder(share_percent=100, role="", full_time=True)],
         orders=[order] if order else [],
         funding_approved=form.get("funding_approved", "").splitlines(),
+        context=form.get("context", ""),
     )
     return FormState(answers, form.get("first_registered", ""), "traded_as_gbr" in form)
 
@@ -289,6 +293,7 @@ def parse_form(form: Mapping[str, str]) -> FormState:
         funding_approved=[
             line.strip() for line in form.get("funding_approved", "").splitlines() if line.strip()
         ],
+        context=form.get("context", "").strip(),
     )
     return FormState(answers, registered, traded_as_gbr)
 
@@ -367,7 +372,8 @@ def _screen(
         "state": state,
         "results": results or [],
         "pending": results is None,
-        "autostart": template == "index.html",
+        # Asked for by "Save and run the check"; arriving runs nothing, so context comes first.
+        "autostart": "run" in form,
         "lines": answer_lines(state),
         "previous": previous,
         "done": done,

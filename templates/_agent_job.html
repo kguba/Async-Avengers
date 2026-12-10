@@ -80,5 +80,47 @@
   {% for text, place in link.quotes %}{{ quote(text, place) }}{% endfor %}
   {% endfor %}
   {% elif c.decided %}<p class="text-sm text-muted-foreground">No quoted rule on combining these programmes, so no combination is shown.</p>{% endif %}
+  {% elif job.done and job.step == "draft" %}
+  {% set d = c.draft %}
+  <div class="space-y-4 rounded-lg border border-border p-4 text-sm">
+    <h4 class="font-semibold">{{ t("Your draft") }}</h4>
+    {% if d.missing %}
+    <div class="alert">{{ icon("circle-alert") }}<h2>{{ t("Still missing: add it to your context and draft again") }}</h2>
+      <section><ul class="list-disc pl-4">{% for m in d.missing %}<li>{{ m }}</li>{% endfor %}</ul></section></div>
+    {% endif %}
+    <details open class="space-y-2"><summary class="font-medium">{{ t("Outline") }}</summary>
+      {% for section in d.outline %}<h5 class="mt-2 font-medium">{{ section.title }}</h5><p class="whitespace-pre-line">{{ section.text }}</p>{% endfor %}
+    </details>
+    <details class="space-y-2"><summary class="font-medium">{{ t("Answers for the form ({n})", n=d.form_answers | length) }}</summary>
+      {% for a in d.form_answers %}
+      <div class="mt-2 rounded-lg bg-muted/50 p-3"><p class="font-medium">{{ a.question }}</p><p class="whitespace-pre-line">{{ a.answer }}</p>
+        <p class="text-xs text-muted-foreground">{{ t("Based on: {source}", source=a.based_on) }}</p></div>
+      {% endfor %}
+    </details>
+    <details class="space-y-2"><summary class="font-medium">{{ t("Checklist before sending ({n})", n=d.checklist | length) }}</summary>
+      {% for item in d.checklist %}<label class="mt-1 flex gap-2"><input type="checkbox" class="input mt-0.5">{{ item }}</label>{% endfor %}
+    </details>
+
+    <hr role="separator">
+    <div class="space-y-3">
+      <p class="font-medium">{{ t("Fill the online form for you") }}</p>
+      <p class="text-muted-foreground">{{ t("Opens a browser window on the computer this app runs on. Log in there if the portal asks and go to the form, then press Fill. It never sends anything: you check every field and send it yourself.") }}</p>
+      <div class="grid gap-1.5">
+        <label class="label" for="url-{{ id }}">{{ t("Link to the online form") }}</label>
+        <input class="input" id="url-{{ id }}" name="url" type="url" value="{{ c.url }}">
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class="btn" data-variant="outline" data-size="sm" hx-post="/agents/browser/open" hx-include="#answers, #url-{{ id }}"
+                hx-target="#browser-{{ id }}" hx-disabled-elt="this">{{ icon("external-link") }} {{ t("Open in the browser") }}</button>
+        <button type="button" class="btn" data-accent data-size="sm" hx-post="/agents/browser/fill" hx-include="#answers"
+                hx-vals='{"draft_job": "{{ id }}"}' hx-target="#browser-{{ id }}" hx-disabled-elt="this">{{ icon("file-text") }} {{ t("Fill the open page") }}</button>
+      </div>
+      <div id="browser-{{ id }}" aria-live="polite"></div>
+    </div>
+  </div>
+
+  {% elif job.done and job.step == "fill" %}
+  <p class="text-sm font-medium">{{ t("Filled {n} fields, marked in orange. Nothing was sent: check each one in the browser.", n=c.filled | length) }}</p>
+  <ul class="space-y-1 text-sm">{% for label, value in c.filled %}<li><span class="text-muted-foreground">{{ label }}:</span> {{ value | truncate(120) }}</li>{% endfor %}</ul>
   {% endif %}
 </div>

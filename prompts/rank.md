@@ -7,3 +7,5 @@ A programme fits when its region, the kind of applicant it is for and what it pa
 For each pick, give its number and one sentence on why it fits, based on its text. Do not judge whether the company will get the money: that is decided later, from the programme's full rules.
 
 Leave out any programme whose text says it has ended, closed for good or been replaced by another programme.
+
+The answers may include `context`: the company's own words about anything the six questions don't cover, such as its plans, team, investments or earlier funding. Use it to judge the fit like the other answers.
