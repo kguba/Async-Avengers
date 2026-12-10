@@ -6,6 +6,11 @@ means Ask first, a step the company can take means Fix first, a rule that lowers
 Apply but expect less, and otherwise Apply. Claude names rules only by id, so every quote shown
 is the saved one, word for word.
 
+When the research agent has saved a programme, its rules are used and its quoted official facts
+(amount, deadline, combining) go to Claude as context; a quoted deadline that has passed means
+Skip. What others report (forums, Reddit) is passed through for the screen but never sent to
+Claude, because a verdict may only rest on the official rules.
+
     uv run python -m pipeline.knockout data/companies/lena.json [programme-id ...]
 """
 
@@ -22,12 +27,14 @@ import anthropic
 from pydantic import BaseModel, TypeAdapter
 
 from pipeline.models import Answers, Rule
+from pipeline.research import Experience, Fact, Research
 
 MODEL = "claude-opus-5-5"
 # On a refusal, the API re-runs the request on the fallback model it picks for that category.
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
 ROOT = Path(__file__).resolve().parent.parent
 RULES_DIR = ROOT / "data" / "rules"
+RESEARCH_DIR = ROOT / "results" / "research"
 PROMPT = ROOT / "prompts" / "knockout.md"
 
 Status = Literal["ok", "stops", "fixable", "partly", "missing", "unclear", "check_yourself"]
@@ -73,6 +80,9 @@ class Result:
     questions: list[str] = field(default_factory=list)
     to_check: list[str] = field(default_factory=list)
     findings: list[Finding] = field(default_factory=list)
+    amount: str = ""
+    closed: Fact | None = None  # the quoted deadline, when it has passed
+    experiences: list[Experience] = field(default_factory=list)  # unofficial, never decides
 
 
 class CheckStopped(Exception):
@@ -84,20 +94,57 @@ def load_rules(programme_id: str) -> list[Rule]:
     return TypeAdapter(list[Rule]).validate_json(path.read_bytes())
 
 
+def load_programme(programme_id: str) -> tuple[list[Rule], Research | None]:
+    """The research agent's result if there is one, else the rules extracted by hand."""
+    path = RESEARCH_DIR / f"{programme_id}.json"
+    if path.exists():
+        research = Research.model_validate_json(path.read_bytes())
+        return research.rules, research
+    return load_rules(programme_id), None
+
+
 def check_programme(
-    client: anthropic.Anthropic, answers: Answers, rules: list[Rule], today: date
+    client: anthropic.Anthropic,
+    answers: Answers,
+    rules: list[Rule],
+    today: date,
+    research: Research | None = None,
 ) -> Result:
-    findings = judge_rules(client, answers, rules, today)
-    return verdict(rules[0].programme_id, findings)
+    programme_id = rules[0].programme_id if rules else research.programme_id
+    closed = passed_deadline(research, today)
+    if closed:
+        result = Result(programme_id=programme_id, verdict="skip", deciding=[], closed=closed)
+    else:
+        facts = research.facts if research else []
+        result = verdict(programme_id, judge_rules(client, answers, rules, today, facts))
+    if research:
+        result.amount = research.amount
+        result.experiences = research.experiences
+    return result
+
+
+def passed_deadline(research: Research | None, today: date) -> Fact | None:
+    # The date alone is the model's reading; only a quoted deadline fact may close a programme.
+    if not research or not research.open_until or research.open_until >= today:
+        return None
+    return next((f for f in research.facts if f.topic == "deadline"), None)
 
 
 def judge_rules(
-    client: anthropic.Anthropic, answers: Answers, rules: list[Rule], today: date
+    client: anthropic.Anthropic,
+    answers: Answers,
+    rules: list[Rule],
+    today: date,
+    facts: list[Fact] = (),
 ) -> list[Finding]:
     listing = "\n\n".join(
         f"{r.id} (question {r.question}): {r.requirement}\nQuote ({r.place}): {r.quote}"
         for r in rules
     )
+    if facts:
+        listing += "\n\nOfficial facts about the programme, for context only:\n\n" + "\n\n".join(
+            f"{f.topic}: {f.fact}\nQuote ({f.place}): {f.quote}" for f in facts
+        )
     message = client.beta.messages.parse(
         model=MODEL,
         max_tokens=32000,
@@ -172,11 +219,14 @@ def main(argv: list[str] | None = None) -> None:
     if not os.environ.get("ANTHROPIC_API_KEY"):
         sys.exit("No Anthropic key found. Set ANTHROPIC_API_KEY in .env.")
     answers = Answers.model_validate_json(args.company.read_text())
-    ids = args.programmes or sorted(p.stem for p in RULES_DIR.glob("*.json"))
+    ids = args.programmes or sorted(
+        {p.stem for d in (RULES_DIR, RESEARCH_DIR) for p in d.glob("*.json")}
+    )
     client = anthropic.Anthropic()
 
     def run(programme_id: str) -> Result:
-        return check_programme(client, answers, load_rules(programme_id), date.today())
+        rules, research = load_programme(programme_id)
+        return check_programme(client, answers, rules, date.today(), research)
 
     with ThreadPoolExecutor(max_workers=5) as pool:
         for programme_id, job in [(p, pool.submit(run, p)) for p in ids]:
@@ -185,7 +235,9 @@ def main(argv: list[str] | None = None) -> None:
             except CheckStopped as error:
                 print(f"{programme_id}: no verdict, {error}")
                 continue
-            print(f"\n{programme_id}: {result.verdict.upper()}")
+            print(f"\n{programme_id}: {result.verdict.upper()} {result.amount}")
+            if result.closed:
+                print(f"  closed: \u201c{result.closed.quote}\u201d ({result.closed.place})")
             for f in result.deciding:
                 print(f"  {f.status}: {f.reason}\n    “{f.rule.quote}” ({f.rule.place})")
             for label, items in [
@@ -195,6 +247,8 @@ def main(argv: list[str] | None = None) -> None:
             ]:
                 for item in items:
                     print(f"  {label}: {item}")
+            for e in result.experiences:
+                print(f"  Others report ({e.topic}, unofficial): {e.summary} {e.source}")
 
 
 if __name__ == "__main__":

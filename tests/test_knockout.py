@@ -6,6 +6,7 @@ import pytest
 from pipeline import knockout
 from pipeline.knockout import Finding, RuleCheck, RuleChecks
 from pipeline.models import Rule
+from pipeline.research import Experience, Fact, Research
 
 TODAY = date(2026, 12, 10)
 
@@ -121,3 +122,77 @@ def test_saved_kfw_rules_load():
 
     assert len(rules) > 10
     assert all(r.programme_id == "kfw-startgeld" for r in rules)
+
+
+def research_result(open_until=None, deadline_fact=True) -> Research:
+    facts = [Fact(topic="amount", fact="Pays 50%", quote="Zuschuss von 50 %", place="p. 2")]
+    if deadline_fact:
+        facts.append(
+            Fact(topic="deadline", fact="Apply by 1 Dec", quote="bis 1.12.2026", place="p. 3")
+        )
+    return Research(
+        programme_id="kfw",
+        source_url="https://example.org",
+        why_picked="",
+        name="KfW",
+        kind="loan",
+        amount="up to €200,000",
+        open_until=open_until,
+        rules=[rule(1)],
+        facts=facts,
+        not_stated=[],
+        experiences=[
+            Experience(
+                topic="effort",
+                summary="Bank was slow",
+                quote="Die Bank hat ewig gebraucht",
+                source="https://example.org/forum",
+            )
+        ],
+        unverified=[],
+        fetched=[],
+    )
+
+
+def test_research_facts_reach_claude_but_experiences_only_reach_the_screen(lena):
+    client = FakeClient([RuleCheck(rule_id="kfw-1", status="ok", reason="Fine", action="")])
+    research = research_result()
+
+    result = knockout.check_programme(client, lena, research.rules, TODAY, research)
+
+    sent = str(client.request["messages"])
+    assert "Zuschuss von 50 %" in sent
+    assert "ewig gebraucht" not in sent
+    assert result.verdict == "apply"
+    assert result.amount == "up to €200,000"
+    assert [e.summary for e in result.experiences] == ["Bank was slow"]
+
+
+def test_a_quoted_deadline_that_has_passed_skips_without_asking_claude(lena):
+    client = FakeClient([])
+    research = research_result(open_until=date(2026, 12, 1))
+
+    result = knockout.check_programme(client, lena, research.rules, TODAY, research)
+
+    assert result.verdict == "skip"
+    assert result.closed.quote == "bis 1.12.2026"
+    assert client.request is None
+
+
+def test_a_passed_date_without_a_quote_does_not_decide(lena):
+    client = FakeClient([RuleCheck(rule_id="kfw-1", status="ok", reason="Fine", action="")])
+    research = research_result(open_until=date(2026, 12, 1), deadline_fact=False)
+
+    result = knockout.check_programme(client, lena, research.rules, TODAY, research)
+
+    assert result.verdict == "apply"
+
+
+def test_research_result_is_preferred_over_hand_extracted_rules(tmp_path, monkeypatch):
+    monkeypatch.setattr(knockout, "RESEARCH_DIR", tmp_path)
+    (tmp_path / "kfw-startgeld.json").write_text(research_result().model_dump_json())
+
+    rules, research = knockout.load_programme("kfw-startgeld")
+
+    assert research is not None
+    assert [r.id for r in rules] == ["kfw-1"]
