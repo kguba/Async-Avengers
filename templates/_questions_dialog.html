@@ -23,4 +23,8 @@
     <button type="button" aria-label="{{ t('Close') }}" onclick="this.closest('dialog').close()">{{ icon("x") }}</button>
   </div>
 </dialog>
+{# After a reload on a step (#step-3), the dialog opens again at that step. #}
+<script>
+  if (/^#step-\d$/.test(location.hash)) document.getElementById("questions-dialog").showModal();
+</script>
 {% endmacro %}

@@ -1,0 +1,15 @@
+{% from "_icons.html" import icon %}
+{# Allowed answers that look wrong: Basecoat's plain alert, as it has no warning variant; the
+   destructive one stays for problems that stop the check. #}
+{% if warnings %}
+<div class="alert mb-4" role="status" data-warnings>
+  {{ icon("circle-alert") }}
+  <h2>{{ t("Check these answers too") }}</h2>
+  <section>
+    <p>{{ t("The verdicts below still use them as given.") }}</p>
+    <ul class="list-disc pl-4">
+      {% for warning in warnings %}<li>{{ warning }}</li>{% endfor %}
+    </ul>
+  </section>
+</div>
+{% endif %}

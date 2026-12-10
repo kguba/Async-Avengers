@@ -15,7 +15,6 @@ from dataclasses import dataclass, field, replace
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
-from pydantic import ValidationError
 
 import i18n
 from pipeline import (
@@ -308,12 +307,12 @@ async def _start(
     if missing:
         return _alert(request, f"Set {' and '.join(missing)} in .env, then restart the server.")
     # Imported here: app.py includes this router, so a top-level import would be circular.
-    from app import parse_form
+    from app import InvalidAnswers, parse_form
 
     try:
         answers = parse_form(await request.form()).answers
-    except ValidationError as error:
-        return _alert(request, f"Fix the answers first: {error.errors()[0]['msg']}")
+    except InvalidAnswers as error:
+        return _alert(request, f"Fix the answers first: {i18n.problems(error.errors)[0]}")
 
     job_id, job = uuid.uuid4().hex, Job(step)
     JOBS[job_id] = job

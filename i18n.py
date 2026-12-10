@@ -109,6 +109,8 @@ ERRORS_DE = {
     "literal_error": "Bitte wählen Sie eine der Optionen.",
     "date_parsing": "Bitte geben Sie ein gültiges Datum ein.",
     "date_from_datetime_parsing": "Bitte geben Sie ein gültiges Datum ein.",
+    "negative": "Bitte geben Sie einen Betrag von 0 oder mehr ein.",
+    "share_range": "Bitte geben Sie einen Anteil zwischen 0 und 100 ein.",
 }
 
 
@@ -153,6 +155,8 @@ ERRORS_EN = {
     "literal_error": "Please pick one of the options.",
     "date_parsing": "Please enter a valid date.",
     "date_from_datetime_parsing": "Please enter a valid date.",
+    "negative": "Please enter an amount of 0 or more.",
+    "share_range": "Please enter a share between 0 and 100.",
 }
 
 
@@ -168,9 +172,13 @@ def problems(errors: list[dict], language: str = "") -> list[str]:
     fallback = "Bitte prüfen Sie diese Angabe." if german else "Please check this answer."
     lines = []
     for e in errors:
-        where = [fields.get(p, str(p)) if isinstance(p, str) else str(p + 1) for p in e["loc"]]
+        # The form has one order, so it needs no number.
+        loc = e["loc"][2:] if e["loc"][0] == "orders" else e["loc"]
+        where = [fields.get(p, str(p)) if isinstance(p, str) else str(p + 1) for p in loc]
         # An empty box arrives as "" and fails as "not a number"; it is simply not answered yet.
         kind = "missing" if e.get("input") == "" else e["type"]
+        if loc[-1] == "share_percent" and kind in ("less_than_equal", "greater_than_equal"):
+            kind = "share_range"
         step = STEP_OF.get(str(e["loc"][0]), 1)
         lines.append(f"{step}. {' '.join(where)}: {messages.get(kind, fallback)}")
     return lines
@@ -178,6 +186,12 @@ def problems(errors: list[dict], language: str = "") -> list[str]:
 
 DE = {
     # Shared
+    "Check these answers too": "Bitte prüfen Sie auch diese Angaben",
+    "The verdicts below still use them as given.": "Die Ergebnisse unten verwenden sie trotzdem so, wie sie sind.",
+    "2. The registration date is in the future.": "2. Das Datum der Anmeldung liegt in der Zukunft.",
+    "3. The founders' shares add up to {total} %, not 100 %.": "3. Die Anteile der Gesellschafter ergeben zusammen {total} %, nicht 100 %.",
+    "5. Salaries are higher than all costs; salaries are part of the costs.": "5. Die Gehälter sind höher als alle Kosten; Gehälter sind Teil der Kosten.",
+    "6. The signing date has passed, but the order is not marked as signed.": "6. Das Datum der Unterschrift ist vorbei, aber die Bestellung ist nicht als unterschrieben markiert.",
     "Should we apply?": "Lohnt sich der Antrag?",
     "Back to top": "Nach oben",
     "Language": "Sprache",
@@ -367,6 +381,8 @@ DE = {
     "To do first": "Zuerst erledigen",
     "{done} of {total} done": "{done} von {total} erledigt",
     "Fixes done": "Erledigte Punkte",
+    "Steps done": "Erledigte Schritte",
+    "Why?": "Warum?",
     "Ask them first": "Vorher nachfragen",
     "Calls page": "Ausschreibungsseite",
     "Copy": "Kopieren",
