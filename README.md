@@ -100,3 +100,7 @@ Folders appear as the code that needs them is added.
 ## License
 
 [MIT](LICENSE)
+
+---
+
+Made with ❤️ by **Team 5**, Async Avengers, at the Claude Impact Lab in Munich.
