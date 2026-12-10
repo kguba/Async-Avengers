@@ -2,9 +2,11 @@
 
 What we are building, for whom, and how we will know it works. If a change does not serve this, it does not belong in the repo today.
 
+**In one sentence:** before a small company applies for public funding, our agent shows which rule of the call would reject it, quoting the rule, and we measure how much it catches compared with a plain chatbot.
+
 ## The problem
 
-Applying for public funding is slow, and an application can be rejected on a single rule the applicant never noticed: the project already started, earlier funding is over the cap, the own share is not covered. Existing tools mostly match programmes and help write applications. We want to show, before anyone starts writing, which rule would reject the application, with the rule quoted as proof.
+A funding application can be rejected on a single rule the applicant never noticed: the project already started, earlier funding is over the cap, the own share is not covered. Existing tools mostly match programmes and help write applications. We want to show, before anyone starts writing, which rule would reject the application, with the rule quoted as proof.
 
 ## Who it helps
 
@@ -20,7 +22,7 @@ An agent that reads a funding call's rules, lists every requirement with the exa
 
 ## How we prove it: the tender test
 
-Our challenge is to try AI on one **finished** call and measure what it caught. We run the same call twice and compare both runs with an answer key:
+Our challenge is to try AI on one **finished tender** and measure what it caught. We read "tender" as a public funding call, and "finished" as a call that has closed, so its rules are final and public. We run the same call twice and compare both runs with an answer key:
 
 | Run | Found | Missed | Invented |
 |---|---|---|---|
@@ -29,7 +31,7 @@ Our challenge is to try AI on one **finished** call and measure what it caught. 
 
 - **Answer key:** the call's real requirements, listed by hand **before the first AI run** and not changed afterwards.
 - **Found / Missed:** requirements from the answer key the run did or did not list.
-- **Invented:** requirements the run listed that are not in the call's rules. A quote that does not appear in the document counts as invented.
+- **Invented:** requirements the run listed that are not in the call's rules. A person checks every listed requirement that matches nothing in the answer key. If the rule really is in the call, it is reported separately as "found, missing from the key" and the key stays as it was. For our agent, a quote that does not appear in the document counts as invented.
 
 We report the numbers as they come out, including if the plain chatbot wins on a column.
 
@@ -46,13 +48,13 @@ We report the numbers as they come out, including if the plain chatbot wins on a
 
 ## Goals
 
-- Every finding the agent shows has a quote and a page from the call's rules.
+- Every finding the agent shows has a quote and its place (page or section) in the call's rules.
 - The scorecard runs end to end on one finished call by 16:45, with a saved run as a fallback for the demo.
 
 ## Not doing
 
 - Submitting anything on someone's behalf. A person always reviews and submits.
-- Using real company documents or non-public calls. The repo is public.
+- Using real company documents or any non-public document. The repo is public.
 - Giving funding or legal advice. The agent shows what the rules say; the decision stays with the applicant.
 
 ## It fails, even if it runs, when
