@@ -33,12 +33,48 @@ Prompts are code. Keep them in their own files under `prompts/`, not buried in s
 
 ## Branches, commits and pull requests
 
-- Branch from `main`: `feature/<short-name>` or `fix/<short-name>`.
+`main` is the final version: it is what we demo and submit. All work happens on short-lived branches.
+
+- Branch from the latest `main`: `feature/<short-name>` or `fix/<short-name>`. One piece of work per branch, merged within about an hour, then deleted.
 - Commit subject: `<type>: <what changed>`, lowercase, under 60 characters. Types: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`.
   Example: `feat: compare findings against known issues`
 - One change per commit. Small pull requests, merged the same hour they are opened.
 - **No direct pushes to `main`.** Every change goes through a pull request and needs one approval from a teammate who ran it, not just read it. Never approve your own pull request.
-- Never force-push to `main`.
+- Merge with **Squash and merge**. The pull request title becomes the commit on `main`, so write it as a short, clear subject.
+- Never force-push to `main`. After a rebase you may force-push your own branch, with `git push --force-with-lease`.
+
+### Staying in sync
+
+Whenever something is merged into `main`, update your branch:
+
+```bash
+git fetch origin
+git rebase origin/main
+```
+
+## Working in parallel
+
+- **Shared shapes first.** The data types every step uses (requirement, verdict, company profile) live in `pipeline/models.py`. They change only in their own small pull request, announced to the team.
+- **One owner per area.** Agree the owners at the start of the day in the team channel, and stay inside your area:
+
+  | Area | Files |
+  |---|---|
+  | Requirement extraction | `pipeline/extract.py`, `prompts/extract.md` |
+  | Knockout check and verdicts | `pipeline/knockout.py`, `prompts/knockout.md` |
+  | Baseline and scoring | `pipeline/baseline.py`, `pipeline/score.py`, `tests/` |
+  | UI | routes in `app.py`, `templates/` |
+  | Data and answer keys | `data/` |
+
+- **Shared files.** Routes in `app.py` belong to the UI owner; the other areas expose plain functions for it to call. Dependency changes go in their own pull request. If `uv.lock` conflicts, fix `pyproject.toml` and run `uv lock` to regenerate it; never edit `uv.lock` by hand.
+
+## End of the day
+
+| Time | What happens |
+|---|---|
+| 15:45 | Feature freeze. Only fixes after this. |
+| 16:15 | A full run is saved to `results/` and merged, so the demo works offline. |
+| 16:30 | Final `main`. Everyone checks the demo on the demo laptop, and `main` is tagged `demo`. |
+| 16:45 | The repo link is submitted. |
 
 ## Before you push
 

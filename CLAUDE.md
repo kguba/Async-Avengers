@@ -9,4 +9,5 @@ Follow [CONTRIBUTING.md](CONTRIBUTING.md) for every change in this repo. The rul
 - This repo is public. Never write secrets, non-public tender documents, personal data or private conversations into any file, commit, test fixture or log. Secrets go in `.env` only.
 - Before saying a change works, run it and say what you ran.
 - Never push to `main`. Work on a branch and open a pull request; a teammate approves it before merge.
+- Rebase on `origin/main` before opening a pull request. Stay inside the branch's area; changes to `pipeline/models.py` or dependencies go in their own pull request.
 - Do not commit or push unless asked. Commit subjects: `<type>: <what changed>`, under 60 characters.
