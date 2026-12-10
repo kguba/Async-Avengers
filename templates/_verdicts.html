@@ -58,7 +58,11 @@
         <span>{{ t("Ask them first") }}</span>
         <div class="flex gap-1">
           <a class="btn" data-variant="ghost" data-size="xs" href="{{ result.programme_url }}" target="_blank" rel="noopener">{{ t("Calls page") }} {{ icon("external-link") }}</a>
-          <button type="button" class="btn" data-variant="ghost" data-size="xs" data-copy>{{ icon("copy") }} {{ t("Copy") }}</button>
+          {# Basecoat copies and marks the button data-copied for 2 seconds; the label shows it. #}
+          <button type="button" class="btn group" data-variant="ghost" data-size="xs" data-copy>
+            <span class="inline-flex items-center gap-1 group-data-[copied]:hidden">{{ icon("copy") }} {{ t("Copy") }}</span>
+            <span class="hidden items-center gap-1 text-foreground group-data-[copied]:inline-flex">{{ icon("check") }} {{ t("Copied") }}</span>
+          </button>
         </div>
       </header>
       <pre role="region" class="scrollbar" tabindex="0" aria-label="{{ t('Question to ask') }}" data-wrap><code>{{ result.question }}</code></pre>

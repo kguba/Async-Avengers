@@ -318,6 +318,7 @@ DE = {
     "Ask them first": "Vorher nachfragen",
     "Calls page": "Ausschreibungsseite",
     "Copy": "Kopieren",
+    "Copied": "Kopiert",
     "Question to ask": "Frage an das Programm",
     "Better option: {name}": "Bessere Option: {name}",
     "Programme page": "Programmseite",
