@@ -15,7 +15,9 @@
       <a href="{{ home }}#gap" class="btn max-md:hidden" data-variant="ghost" data-size="sm">{{ t("The gap") }}</a>
       <a href="{{ home }}#how" class="btn max-md:hidden" data-variant="ghost" data-size="sm">{{ t("How it works") }}</a>
       <a href="{{ home }}#team" class="btn max-md:hidden" data-variant="ghost" data-size="sm">{{ t("Team") }}</a>
-      <a href="{{ home }}#decide" class="btn ml-1" data-accent data-size="sm">{{ t("See it decide") }}</a>
+      <a href="{{ home }}#decide" class="btn ml-1 max-sm:hidden" data-variant="outline" data-size="sm">{{ t("See it decide") }}</a>
+      {# Plays the whole demo on its own (static/demo.js): Lena's page, live calls, then the scorecard. #}
+      <a href="/check?example=lena&demo=1" class="btn ml-1" data-accent data-size="sm">{{ icon("play", "size-4") }} {{ t("Start demo") }}</a>
       {% from "_lang.html" import lang_switch %}
       <span class="ml-1">{{ lang_switch(request) }}</span>
     </div>

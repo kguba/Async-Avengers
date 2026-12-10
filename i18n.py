@@ -383,6 +383,7 @@ DE = {
     "Fixes done": "Erledigte Punkte",
     "Steps done": "Erledigte Schritte",
     "Why?": "Warum?",
+    "Start demo": "Demo starten",
     "Ask them first": "Vorher nachfragen",
     "Calls page": "Ausschreibungsseite",
     "Copy": "Kopieren",
