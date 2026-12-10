@@ -68,6 +68,9 @@ class Answers(BaseModel):
     # 6. Signed and funded
     orders: list[Order]
     funding_approved: list[str]
+    # Anything else the founder wants considered, in their own words: what they plan, past
+    # funding details, team, numbers. The agents read it as the founder's statement, never as a rule.
+    context: str = ""
 
 
 class Check(BaseModel):

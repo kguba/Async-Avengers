@@ -26,6 +26,14 @@ def test_lena_answers_validate(lena):
     assert Answers.model_validate(lena.model_dump()) == lena
 
 
+def test_context_is_optional_and_kept(lena):
+    assert lena.context == ""
+    answers = Answers.model_validate(
+        {**lena.model_dump(), "context": "We plan to hire two developers."}
+    )
+    assert answers.context == "We plan to hire two developers."
+
+
 def test_founder_share_above_100_is_rejected():
     with pytest.raises(ValidationError):
         Founder(share_percent=101, role="CEO", full_time=True)
