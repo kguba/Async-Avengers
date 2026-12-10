@@ -5,6 +5,9 @@
 <style>
   /* Motion: short, ease-out, and off for anyone who asks for less. Numbers are always plain
      text; a changed number, badge or card crossfades or glides through the view transition. */
+  /* Basecoat's accordion clips its content for the open/close animation; an open answer must let
+     the date picker's popup show over the rows below (the card and section do the same in _screen). */
+  .accordion > details[open]::details-content { overflow: visible; }
   .chart-bar { transition: height 400ms ease-out; }
   .card[data-verdict] { transition: translate 200ms ease-out; }
   .card[data-verdict]:hover { translate: 0 -2px; }
@@ -59,6 +62,8 @@
   </div>
 
   <div class="max-sm:pt-4">{% include "_screen.html" %}</div>
+
+  {% include "_agents.html" %}
 
   <p class="mt-12 text-xs text-muted-foreground"><a class="underline underline-offset-2" href="/status">Claude connection</a></p>
 </main>
