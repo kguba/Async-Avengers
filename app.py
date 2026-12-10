@@ -60,7 +60,9 @@ def lang_url(request: Request, language: str) -> str:
 
 # The routers share base.html, so their template environments need the same helpers.
 for env in (templates.env, demo.templates.env, agents.templates.env):
-    env.globals.update(t=i18n.t, lang=i18n.lang.get, money=i18n.money, lang_url=lang_url)
+    env.globals.update(
+        t=i18n.t, lang=i18n.lang.get, money=i18n.money, day=i18n.day, lang_url=lang_url
+    )
 
 
 # The stage twist: an earlier registration as a GbR counts as the first registration.

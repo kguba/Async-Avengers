@@ -23,23 +23,52 @@
   <div class="alert" data-variant="destructive">{{ icon("circle-alert") }}<h2>Stopped</h2><section>{{ job.error }}</section></div>
 
   {% elif job.done and job.step == "find" %}
-  <p class="text-sm font-medium">{{ c.programmes | length }} programmes found</p>
-  <ul class="space-y-1 text-sm">
-    {% for p in c.programmes %}
-    <li><a class="underline underline-offset-2" href="{{ p.source_url }}" target="_blank" rel="noopener">{{ p.title }}</a>
-      <span class="text-muted-foreground">· {{ p.state or p.level }}{% if p.funding_rate %} · {{ p.funding_rate | truncate(80) }}{% endif %}</span></li>
-    {% endfor %}
-  </ul>
+  {% set ranked = c.ranked | selectattr("1") | list %}
+  <p class="text-sm font-medium">{{ t("{n} programmes found", n=c.ranked | length) }}{% if ranked %} · {{ t("best fit first") }}{% endif %}</p>
+  {% macro programme(rank, p, why) %}
+  <li class="flex gap-3 rounded-lg border border-border bg-card p-3 text-sm">
+    <span class="step-number shrink-0">{{ rank }}</span>
+    <div class="min-w-0 space-y-1">
+      <a class="font-semibold underline-offset-2 hover:underline" href="{{ p.source_url }}" target="_blank" rel="noopener">{{ p.title }}</a>
+      <p class="flex flex-wrap gap-1"><span class="badge" data-variant="outline">{{ p.state or p.level }}</span>
+        {% if p.funding_rate %}<span class="badge h-auto max-w-full whitespace-normal" data-variant="secondary">{{ p.funding_rate | truncate(60) }}</span>{% endif %}</p>
+      {% if why %}<p class="text-muted-foreground">{{ why }}</p>{% endif %}
+    </div>
+  </li>
+  {% endmacro %}
+  <ol class="grid gap-2 sm:grid-cols-2">
+    {% for p, why in (ranked or c.ranked) %}{{ programme(loop.index, p, why) }}{% endfor %}
+  </ol>
+  {% set rest = c.ranked | rejectattr("1") | list if ranked else [] %}
+  {% if rest %}
+  <details class="text-sm"><summary class="text-muted-foreground">{{ t("Other matches ({n})", n=rest | length) }}</summary>
+    <ol class="mt-2 grid gap-2 sm:grid-cols-2">{% for p, why in rest %}{{ programme(ranked | length + loop.index, p, why) }}{% endfor %}</ol>
+  </details>
+  {% endif %}
 
   {% elif job.done and job.step == "research" %}
-  {% for r in c.research %}
-  <article class="rounded-lg border border-border p-3 text-sm">
-    <h4 class="font-semibold"><a class="underline underline-offset-2" href="{{ r.source_url }}" target="_blank" rel="noopener">{{ r.name }}</a></h4>
-    <p class="text-muted-foreground">{{ r.kind }} · {{ r.amount }}{% if r.open_until %} · open until {{ r.open_until }}{% endif %}</p>
-    <p>{{ r.rules | length }} quoted rules · {{ r.facts | length }} facts · {{ r.experiences | length }} experiences from others · {{ r.unverified | length }} quotes left out as unverified</p>
-    {% if r.why_picked %}<p class="text-muted-foreground">Why: {{ r.why_picked }}</p>{% endif %}
-  </article>
-  {% else %}<p class="text-sm">Nothing saved.</p>{% endfor %}
+  <ol class="space-y-2">
+  {% for rank, r in c.research %}
+  <li class="flex gap-3 rounded-lg border border-border bg-card p-3 text-sm">
+    <span class="step-number shrink-0">{{ rank + 1 }}</span>
+    <div class="min-w-0 flex-1 space-y-2">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <a class="font-semibold underline-offset-2 hover:underline" href="{{ r.source_url }}" target="_blank" rel="noopener">{{ r.name }}</a>
+        {% if r.open_until %}<span class="text-xs text-muted-foreground">{{ t("open until {day}", day=day(r.open_until)) }}</span>{% endif %}
+      </div>
+      <p class="flex flex-wrap gap-1"><span class="badge" data-variant="outline">{{ r.kind }}</span>
+        {% if r.amount %}<span class="badge h-auto max-w-full whitespace-normal" data-variant="secondary">{{ r.amount | truncate(60) }}</span>{% endif %}</p>
+      {% if r.why_picked %}<p class="text-muted-foreground">{{ r.why_picked }}</p>{% endif %}
+      <dl class="grid grid-cols-3 gap-2 text-center">
+        <div class="rounded-md bg-muted/50 p-1.5"><dt class="text-xs text-muted-foreground">{{ t("Quoted rules") }}</dt><dd class="font-semibold">{{ r.rules | length }}</dd></div>
+        <div class="rounded-md bg-muted/50 p-1.5"><dt class="text-xs text-muted-foreground">{{ t("Facts") }}</dt><dd class="font-semibold">{{ r.facts | length }}</dd></div>
+        <div class="rounded-md bg-muted/50 p-1.5"><dt class="text-xs text-muted-foreground">{{ t("Experiences") }}</dt><dd class="font-semibold">{{ r.experiences | length }}</dd></div>
+      </dl>
+      {% if r.unverified %}<p class="text-xs text-muted-foreground">{{ t("{n} quotes left out as unverified", n=r.unverified | length) }}</p>{% endif %}
+    </div>
+  </li>
+  {% else %}<li class="text-sm">{{ t("Nothing saved.") }}</li>{% endfor %}
+  </ol>
 
   {% elif job.done and job.step == "knockout" %}
   <p class="flex flex-wrap gap-2 text-sm">
@@ -75,7 +104,9 @@
     {% if outcome.outcome == "fix" %}<p>Unlocks: {{ ([outcome.programme_id] + outcome.unlocks) | join(", ") }}</p>{% endif %}
     {% for q in outcome.questions %}<p>{{ icon("circle-help", "inline size-4") }} {{ q }}</p>{% endfor %}
     {% if outcome.prepare_application %}
-    <button type="button" class="btn" data-size="sm" disabled data-tooltip="Drafting the application is the next step, not built yet">{{ icon("file-text") }} Prepare application</button>
+    <button type="button" class="btn" data-accent data-size="sm" hx-post="/agents/draft" hx-include="#answers"
+            hx-vals='{"programme_id": "{{ outcome.programme_id }}"}' hx-target="#draft-decide-{{ outcome.programme_id }}" hx-disabled-elt="this">{{ icon("file-text") }} {{ t("Prepare application") }}</button>
+    <div id="draft-decide-{{ outcome.programme_id }}" aria-live="polite"></div>
     {% endif %}
   </article>
   {% endfor %}

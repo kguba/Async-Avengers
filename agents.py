@@ -146,9 +146,15 @@ async def find(request: Request):
 
     def run(job: Job, answers: Answers) -> None:
         job.log.append(f"Searching the Förderdatenbank for “{words}” in {state or 'all states'}…")
-        job.context["programmes"] = foerderdatenbank.search_programmes(
-            words, state=state, max_results=30
-        )
+        found = foerderdatenbank.search_programmes(words, state=state, max_results=30)
+        ranked = [(p, "") for p in found]
+        # Without a Claude key the list stays in the database's order.
+        if len(found) > 1 and os.environ.get("ANTHROPIC_API_KEY"):
+            job.log.append(f"Found {len(found)}. Ranking them by how well they fit you…")
+            ranked = research.rank_programmes(answers, found, min(10, len(found)))
+            picked = {id(p) for p, _ in ranked}
+            ranked += [(p, "") for p in found if id(p) not in picked]
+        job.context["ranked"] = ranked
 
     return await _start(request, "find", run, needs=["APIFY_TOKEN"])
 
@@ -176,6 +182,7 @@ async def deep_research(request: Request):
             jobs = {
                 pool.submit(research.research_programme, answers, p, why): p for p, why in picks
             }
+            rank = {id(p): i for i, (p, _) in enumerate(picks)}
             for finished in as_completed(jobs):
                 try:
                     result = finished.result()
@@ -184,7 +191,8 @@ async def deep_research(request: Request):
                     continue
                 path = knockout.RESEARCH_DIR / f"{result.programme_id}.json"
                 path.write_text(result.model_dump_json(indent=2))
-                done.append(result)
+                done.append((rank[id(jobs[finished])], result))
+                done.sort(key=lambda pair: pair[0])
                 job.log.append(f"Saved {result.name}: {len(result.rules)} quoted rules.")
         # New programmes make every earlier check incomplete.
         CHECKED.clear()

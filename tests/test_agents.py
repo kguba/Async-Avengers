@@ -88,6 +88,39 @@ def test_find_searches_the_state_from_the_answers(monkeypatch):
     assert "1 programmes found" in page and "Start?Zuschuss!" in page
 
 
+def test_find_ranks_the_programmes_best_first(monkeypatch):
+    other = Programme("Other", "Bund", "", "", "", "", "", "", "", "", "https://x/other.xml")
+    monkeypatch.setattr(
+        agents.foerderdatenbank, "search_programmes", lambda *a, **k: [other, PROGRAMME]
+    )
+    monkeypatch.setattr(
+        agents.research, "rank_programmes", lambda a, p, top: [(PROGRAMME, "Fits.")]
+    )
+    page = run("find", words="Gründung")
+    assert page.index("Start?Zuschuss!") < page.index("Fits.") < page.index("Other matches (1)")
+    assert page.index("Other matches (1)") < page.index(">Other<")
+
+
+def test_research_lists_results_in_the_ranked_order(monkeypatch, tmp_path):
+    second = Programme("Second", "Bund", "", "", "", "", "", "", "", "", "https://x/b.xml")
+    monkeypatch.setattr(
+        agents.foerderdatenbank, "search_programmes", lambda *a, **k: [PROGRAMME, second]
+    )
+    monkeypatch.setattr(
+        agents.research, "rank_programmes", lambda *a: [(PROGRAMME, "1st"), (second, "2nd")]
+    )
+
+    def slow_first(answers, p, why):
+        if p is PROGRAMME:
+            time.sleep(0.2)  # finishes last, still listed first
+        found = research(p.title.lower()[:5])
+        return found.model_copy(update={"name": p.title})
+
+    monkeypatch.setattr(agents.research, "research_programme", slow_first)
+    page = run("research", words="Gründung", top="1")
+    assert page.index(">Start?Zuschuss!<") < page.index(">Second<")
+
+
 def test_research_saves_each_programme(monkeypatch, tmp_path):
     monkeypatch.setattr(agents.foerderdatenbank, "search_programmes", lambda *a, **k: [PROGRAMME])
     monkeypatch.setattr(agents.research, "research_programme", lambda *a: research())
@@ -116,7 +149,8 @@ def test_decide_reuses_the_knockout_and_shows_the_range(monkeypatch):
     run("knockout")
     page = run("decide", hours="40", rate="50", chance_low="30", chance_high="60")
     assert len(checks) == 1  # the knockout result was reused
-    assert "13.000 € to 28.000 €" in page and "Prepare application" in page
+    assert "13.000 € to 28.000 €" in page
+    assert 'hx-post="/agents/draft"' in page and 'id="draft-decide-start"' in page
 
 
 def test_missing_key_is_named_before_anything_runs(monkeypatch):
