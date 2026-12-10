@@ -92,7 +92,7 @@
         <p class="mx-auto max-w-2xl text-lg text-muted-foreground text-pretty">Vorab reads the fine print before you spend weeks on an application. Six questions, and it tells you: apply, fix something first, or walk away. With the rule behind every answer.</p>
         <div class="flex flex-wrap justify-center gap-3">
           <a href="/check?example=lena" class="btn" data-accent data-size="lg">Try with Lena {{ icon("arrow-right") }}</a>
-          <a href="/check" class="btn" data-variant="outline" data-size="lg">Check my company</a>
+          <a href="/check/questions" class="btn" data-variant="outline" data-size="lg">Check my company</a>
         </div>
         <p class="text-sm text-muted-foreground">For start-ups and small companies in Germany</p>
       </div>
@@ -268,7 +268,7 @@
     <div class="space-y-3">
       <p class="text-lg font-extrabold tracking-tight">Vorab</p>
       <p class="text-sm text-muted-foreground">Should we apply? An honest answer for every funding programme, with the rule behind it.</p>
-      <a href="/check" class="btn" data-accent data-size="sm">Check my company</a>
+      <a href="/check/questions" class="btn" data-accent data-size="sm">Check my company</a>
     </div>
     {% for heading, links in [
       ("Product", [("How it works", "#how"), ("Try with Lena", "/check?example=lena"), ("Team", "#team")]),
