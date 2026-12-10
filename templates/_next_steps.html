@@ -13,7 +13,11 @@
      hx-trigger="change" hx-swap="innerHTML transition:true" hx-sync="#answers:replace">
   <header>
     <h2>{{ t("Next steps") }}</h2>
-    <p>{{ t("{done} of {total} done", done=steps | selectattr(0, "in", done) | list | length, total=steps | length) }}</p>
+    {% set ticked = steps | selectattr(0, "in", done) | list | length %}
+    <p class="tabular-nums">{{ t("{done} of {total} done", done=ticked, total=steps | length) }}</p>
+    <div class="progress mt-2 h-2" role="progressbar" aria-label="{{ t('Steps done') }}" aria-valuenow="{{ ticked }}" aria-valuemin="0" aria-valuemax="{{ steps | length }}">
+      <span style="width: {{ (ticked / steps | length * 100) | round if steps else 0 }}%"></span>
+    </div>
   </header>
   <section class="item-group gap-2">
     {% for id, result, text, note in steps %}
