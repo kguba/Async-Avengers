@@ -5,14 +5,14 @@
 {% macro question(n, title) %}
 <details name="question" class="border-b border-border last:border-b-0">
   {# Basecoat's accordion row, with a soft hover instead of its underline; its ring stays for keyboard focus. #}
-  <summary class="-mx-2 gap-3 rounded-lg px-2 py-3 hover:bg-muted hover:no-underline">
+  <summary class="my-1 items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-muted hover:no-underline">
     <span class="min-w-0">
       <span class="block text-xs font-normal text-muted-foreground">{{ n }}. {{ title }}</span>
       <span id="line-{{ n }}" class="block">{{ lines[n - 1] }}</span>
     </span>
     {{ icon("chevron-down") }}
   </summary>
-  <section class="space-y-3 pb-4">{{ caller() }}</section>
+  <section class="space-y-3 px-3 pt-1 pb-4">{{ caller() }}</section>
 </details>
 {% endmacro %}
 
@@ -22,14 +22,14 @@
     {# Every change re-checks; Enter is caught too, so the browser never posts the page itself. #}
     <form id="answers" class="card gap-4" hx-post="/check" hx-trigger="change, submit" hx-target="#verdicts"
           hx-swap="innerHTML transition:true" hx-indicator="#rechecking">
-      <header class="flex items-start justify-between gap-3">
-        <div>
-          <h2>Lena's answers</h2>
-          <p class="flex items-center gap-1.5">Open a line to change it.
-            <span id="rechecking" class="htmx-indicator">{{ icon("loader-circle", "size-3.5 animate-spin motion-reduce:animate-none") }}<span class="sr-only">Checking</span></span></p>
-        </div>
+      <header>
+        <h2>Lena's answers</h2>
+        <p class="flex items-center gap-1.5">Open a line to change it.
+          <span id="rechecking" class="htmx-indicator">{{ icon("loader-circle", "size-3.5 animate-spin motion-reduce:animate-none") }}<span class="sr-only">Checking</span></span></p>
         {# A boosted link reloads Lena's answers without a page flash, so nobody types on stage. #}
-        <a href="/" hx-boost="true" class="btn shrink-0" data-variant="outline" data-size="sm">{{ icon("rotate-ccw") }} Load Lena</a>
+        <div class="card-action">
+          <a href="/" hx-boost="true" class="btn" data-variant="outline" data-size="sm">{{ icon("rotate-ccw") }} Load Lena</a>
+        </div>
       </header>
       <section>
         <label class="flex items-center gap-3 rounded-lg bg-muted/50 p-3 text-sm">
@@ -112,7 +112,7 @@
               <label for="order_date">Signing date</label>
               <input id="order_date" name="order_date" type="date" class="input" value="{{ order.date if order }}">
             </div>
-            <label class="flex items-center gap-2 pb-2 text-sm">
+            <label class="flex h-8 items-center gap-2 text-sm">
               <input type="checkbox" class="input" name="order_signed" {{ "checked" if order and order.signed }}>
               Signed
             </label>
