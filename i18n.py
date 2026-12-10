@@ -198,7 +198,7 @@ DE = {
     "Toggle dark mode": "Dunkelmodus umschalten",
     "Switch to dark mode": "Zum Dunkelmodus wechseln",
     "Switch to light mode": "Zum hellen Modus wechseln",
-    "Try with Lena": "Mit Lena ausprobieren",
+    "See an example": "Beispiel ansehen",
     "Check my company": "Mein Unternehmen prüfen",
     "How it works": "So funktioniert es",
     "Team": "Team",

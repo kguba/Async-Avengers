@@ -40,7 +40,7 @@ def verdicts(html):
 def test_start_offers_lena_and_your_own_company():
     html = client.get("/check").text
 
-    assert 'href="/check?example=lena"' in html and "Try with Lena" in html
+    assert 'href="/check?example=lena"' in html and "See an example" in html
     assert 'href="/check/questions"' in html and "Check my company" in html
     assert "data-verdict" not in html
 

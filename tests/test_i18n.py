@@ -57,7 +57,7 @@ def test_choosing_german_sticks_until_english_is_chosen():
     "url, german, english",
     [
         ("/?lang=de", "Ein einziger Satz kann Ihre Förderung kosten.", "One sentence can kill"),
-        ("/?lang=de", "Mit Lena ausprobieren", "Try with Lena"),
+        ("/?lang=de", "Beispiel ansehen", "See an example"),
         ("/?lang=de", "Lohnt sich der Antrag?", "Should we apply?"),
         ("/check?example=lena&lang=de", "Lenas Antworten", "Lena's answers"),
         ("/check?example=lena&lang=de", "Erst nachbessern", "Fix first"),
