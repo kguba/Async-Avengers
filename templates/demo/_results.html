@@ -1,0 +1,81 @@
+{% set styles = {
+  "apply": ("Apply", "primary", "bg-emerald-500"),
+  "fix": ("Fix first", "secondary", "bg-amber-500"),
+  "skip": ("Skip", "outline", "bg-stone-300 dark:bg-stone-600"),
+} %}
+
+{% for card in cards %}
+<input type="hidden" form="facts" name="prev_{{ card.id }}" value="{{ card.verdict }}">
+{% endfor %}
+
+<div class="grid gap-4 sm:grid-cols-3">
+  <div class="card min-w-0">
+    <header>
+      <p>Worth applying now</p>
+      <h2 class="text-3xl tabular-nums">{{ worth | length }} <span class="text-base font-normal text-muted-foreground">of 6</span></h2>
+    </header>
+    <section class="truncate text-xs text-muted-foreground">{{ worth | map(attribute="name") | join(" · ") or "None" }}</section>
+  </div>
+  <div class="card min-w-0">
+    <header>
+      <p>Start?Zuschuss! grant</p>
+      {% if grant.verdict == "skip" %}
+      <h2 class="text-3xl tabular-nums text-muted-foreground line-through">€36,000</h2>
+      {% else %}
+      <h2 class="text-3xl tabular-nums">{{ grant.money }}</h2>
+      {% endif %}
+    </header>
+    <section class="text-xs text-muted-foreground">
+      {% if grant.verdict == "skip" %}Ruled out{% elif grant.verdict == "fix" %}€36,000 with the fix{% else %}Fix applied{% endif %}
+    </section>
+  </div>
+  <div class="card min-w-0">
+    <header><p>Verdicts</p></header>
+    <section class="flex flex-wrap gap-1.5">
+      {% for key in ["apply", "fix", "skip"] %}
+      <span class="badge" data-variant="{{ styles[key][1] }}">
+        {{ cards | selectattr("verdict", "equalto", key) | list | length }} {{ styles[key][0] }}
+      </span>
+      {% endfor %}
+    </section>
+  </div>
+</div>
+
+{% if connected %}
+<div class="alert rise mt-4">
+  <h2>How they connect</h2>
+  <section>The KfW loan could pay Lena's own half of Start?Zuschuss! The rules on combining public funding still need checking.</section>
+</div>
+{% endif %}
+
+<div class="mt-4 space-y-3">
+  {% for card in cards %}
+  {% set label, variant, dot = styles[card.verdict] %}
+  <article class="card {{ 'changed' if card.changed else 'rise' }}" style="animation-delay: {{ loop.index0 * 45 }}ms">
+    <header>
+      <h2 class="flex flex-wrap items-center gap-2">
+        <span class="size-2 rounded-full {{ dot }}"></span>{{ card.name }}
+        <span class="text-xs font-normal text-muted-foreground">{{ card.kind }}</span>
+        {% if card.changed %}<span class="badge" data-variant="destructive">Changed</span>{% endif %}
+      </h2>
+      <p>{{ card.headline }}</p>
+      <div class="card-action flex items-center gap-3">
+        {% if card.money and card.verdict != "skip" %}<span class="text-lg font-semibold tabular-nums">{{ card.money }}</span>{% endif %}
+        <span class="badge" data-variant="{{ variant }}">{{ label }}</span>
+      </div>
+    </header>
+    <section>
+      <details class="text-sm">
+        <summary class="cursor-pointer text-muted-foreground hover:text-foreground">Show the rule</summary>
+        <blockquote class="mt-2 border-l-2 border-border pl-3">
+          {{ card.rule }}
+          <footer class="mt-1 text-xs text-muted-foreground">Paraphrased from the story draft · official quote and page still to come</footer>
+        </blockquote>
+        {% if card.fix %}
+        <p class="mt-3 rounded-md bg-muted px-3 py-2"><span class="font-medium">The fix:</span> {{ card.fix }}</p>
+        {% endif %}
+      </details>
+    </section>
+  </article>
+  {% endfor %}
+</div>

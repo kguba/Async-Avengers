@@ -7,12 +7,15 @@ from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
+import demo
+
 load_dotenv()
 
 MODEL = "claude-opus-5-5"
 
 app = FastAPI()
 app.mount("/static", StaticFiles(directory="static"), name="static")
+app.include_router(demo.router)
 templates = Jinja2Templates(directory="templates")
 
 
