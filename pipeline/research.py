@@ -1,5 +1,6 @@
 """Deep research: pick the Förderdatenbank programmes that fit a company best, then read each
-one's official rules on the web and return every requirement with its exact quote.
+one's official rules on the web and return every requirement with its exact quote, plus what
+applicants report about it elsewhere (forums, Reddit, articles) as separate, unofficial context.
 
 Reading uses web fetch with citations, so quotes come from the fetched documents. Citations and
 structured output can't share a request, so a second call turns the cited report into typed
@@ -58,6 +59,13 @@ class Fact(BaseModel):
     place: str
 
 
+class Experience(BaseModel):
+    topic: Literal["approval", "processing_time", "effort", "payout", "pitfall", "other"]
+    summary: str
+    quote: str
+    source: str  # link to the post or article
+
+
 class Findings(BaseModel):
     name: str
     kind: Literal["grant", "loan", "guarantee", "equity", "other"]
@@ -66,6 +74,7 @@ class Findings(BaseModel):
     requirements: list[Requirement]
     facts: list[Fact]
     not_stated: list[str]
+    experiences: list[Experience]
 
 
 class Research(BaseModel):
@@ -79,7 +88,9 @@ class Research(BaseModel):
     rules: list[Rule]
     facts: list[Fact]
     not_stated: list[str]
-    unverified: list[str]  # quotes not found in the fetched sources, kept out of rules and facts
+    # Unofficial: what others report. Never a rule, so never the basis of a verdict.
+    experiences: list[Experience]
+    unverified: list[str]  # quotes not found in the cited sources, kept out of everything above
     fetched: list[str]
 
 
@@ -114,14 +125,28 @@ def rank_programmes(
 def research_programme(
     answers: Answers, programme: foerderdatenbank.Programme, why_picked: str = ""
 ) -> Research:
-    """Read the programme's official rules on the web and return them with exact quotes."""
-    report, quotes, fetched = _read_rules(answers, programme)
+    """Read the programme's official rules and others' experiences, with exact quotes."""
+    entry = (
+        f"Programme: {programme.title}\nLink: {programme.source_url}\n"
+        f"Level: {programme.level} {programme.state}\nSummary: {programme.summary}\n"
+        f"Who is funded: {programme.who_is_funded}"
+    )
+    rules_report, quotes, fetched = _cited_report(
+        "research", f"{entry}\n\nCompany:\n{answers.model_dump_json(indent=2)}"
+    )
+    experience_report, experience_quotes, _ = _cited_report("experiences", entry)
     response = _client().beta.messages.parse(
         model=MODEL,
         max_tokens=16000,
         output_config={"effort": "medium"},
         system=_prompt("structure"),
-        messages=[{"role": "user", "content": report}],
+        messages=[
+            {
+                "role": "user",
+                "content": f"# Official rules\n\n{rules_report}\n\n"
+                f"# Experiences from others\n\n{experience_report}",
+            }
+        ],
         output_format=Findings,
         **FALLBACK,
     )
@@ -129,10 +154,15 @@ def research_programme(
     findings = response.parsed_output
 
     programme_id = programme.source_url.rstrip("/").rsplit("/", 1)[-1].removesuffix(".xml")
+    # Each kind is checked only against its own search, so a forum post can't pass as a rule.
     unverified = [
         f"{item.quote} ({item.place})"
         for item in [*findings.requirements, *findings.facts]
         if not _is_quoted(item.quote, quotes)
+    ] + [
+        f"{e.quote} ({e.source})"
+        for e in findings.experiences
+        if not _is_quoted(e.quote, experience_quotes)
     ]
     rules = [
         Rule(id=f"{programme_id}-{n}", programme_id=programme_id, **r.model_dump())
@@ -149,24 +179,16 @@ def research_programme(
         rules=rules,
         facts=[f for f in findings.facts if _is_quoted(f.quote, quotes)],
         not_stated=findings.not_stated,
+        experiences=[e for e in findings.experiences if _is_quoted(e.quote, experience_quotes)],
         unverified=unverified,
         fetched=fetched,
     )
 
 
-def _read_rules(
-    answers: Answers, programme: foerderdatenbank.Programme
-) -> tuple[str, list[str], list[str]]:
-    """The cited report as plain text, every cited quote, and the URLs fetched."""
-    messages = [
-        {
-            "role": "user",
-            "content": f"Programme: {programme.title}\nLink: {programme.source_url}\n"
-            f"Level: {programme.level} {programme.state}\nSummary: {programme.summary}\n"
-            f"Who is funded: {programme.who_is_funded}\n\n"
-            f"Company:\n{answers.model_dump_json(indent=2)}",
-        }
-    ]
+def _cited_report(prompt: str, content: str) -> tuple[str, list[str], list[str]]:
+    """Run a web research prompt. Returns the report as plain text with each citation's quote
+    and place written in, every cited quote, and the URLs fetched."""
+    messages = [{"role": "user", "content": content}]
     blocks, container = [], {}
     # The server pauses long tool loops; resending the paused turn resumes it.
     for _ in range(6):
@@ -174,7 +196,7 @@ def _read_rules(
             model=MODEL,
             max_tokens=64000,
             output_config={"effort": "high"},
-            system=_prompt("research"),
+            system=_prompt(prompt),
             messages=messages,
             tools=WEB_TOOLS,
             **container,
@@ -190,7 +212,7 @@ def _read_rules(
             break
         messages.append({"role": "assistant", "content": response.content})
     else:
-        raise RuntimeError(f"Research on {programme.title} was still running after 6 turns.")
+        raise RuntimeError(f"The {prompt} research was still running after 6 turns.")
 
     report, quotes, fetched = [], [], []
     for block in blocks:
@@ -201,8 +223,14 @@ def _read_rules(
         report.append(block.text)
         for citation in block.citations or []:
             quotes.append(citation.cited_text)
+            # Search results cite a URL; fetched documents cite a title and, for PDFs, a page.
             where = getattr(citation, "start_page_number", None)
-            place = f"{citation.document_title or 'source'}" + (f", p. {where}" if where else "")
+            source = (
+                getattr(citation, "url", None)
+                or getattr(citation, "document_title", None)
+                or "source"
+            )
+            place = source + (f", p. {where}" if where else "")
             report.append(f' [quote: "{citation.cited_text}" ({place})]')
     return "".join(report), quotes, fetched
 
@@ -276,6 +304,7 @@ def main() -> None:
             path.write_text(research.model_dump_json(indent=2))
             print(
                 f"{research.name}: {len(research.rules)} rules, {len(research.facts)} facts, "
+                f"{len(research.experiences)} experiences, "
                 f"{len(research.unverified)} unverified -> {path}"
             )
 
