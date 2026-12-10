@@ -87,6 +87,17 @@ git rebase origin/main
 
 - **Shared files.** Routes in `app.py` belong to the UI owner; the other areas expose plain functions for it to call. Dependency changes go in their own pull request. If `uv.lock` conflicts, fix `pyproject.toml` and run `uv lock` to regenerate it; never edit `uv.lock` by hand.
 
+## Adding rules without code
+
+Collecting the rules is research, not coding. Anyone can do it, and the demo depends on it.
+
+1. Copy [`data/programmes/TEMPLATE.md`](data/programmes/TEMPLATE.md) into a doc, or straight into the team channel.
+2. Fill it in for one programme: the official source, then each rule **copied word for word** with its page or section, the question (1–6) it depends on, and what it means for Lena.
+3. Write Lena's expected verdict, with and without the GbR twist, **before anyone runs the AI**. These are the answer key.
+4. Post it in the team channel. A developer saves it as `data/programmes/<programme>.md` through a pull request, and a second person checks the quotes against the source.
+
+Only public sources. If a rule can't be quoted from an official page or document, it doesn't go in the demo.
+
 ## End of the day
 
 | Time | What happens |

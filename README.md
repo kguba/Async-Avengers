@@ -38,15 +38,44 @@ uv run pytest
 
 See [CONTRIBUTING.md](CONTRIBUTING.md#ui) for how to build pages with them.
 
+## How it works
+
+Two steps. Reading a programme's rules is slow, so it happens once, ahead of time. Checking a company against the saved rules is fast, so it runs live on every change, which is what makes the on-stage twist possible.
+
+```
+1. Ahead of time, once per programme
+   official rules (PDF or page) ──► pipeline/extract.py ──► data/rules/<programme>.json
+                                    Claude, citations on      each rule: text, exact quote,
+                                                              page, which question decides it
+
+2. Live, on every change in the form
+   six answers (form) ──► pipeline/knockout.py ──► verdict per programme ──► cards (HTMX)
+                          reads only the saved     Apply / Fix first / Skip,
+                          rules, never the PDF     with the deciding quote
+
+3. Proof for the jury
+   pipeline/baseline.py (plain chatbot) + pipeline/score.py ──► scorecard vs the answer keys
+```
+
+- **The form** asks the six questions in [INTENT.md](INTENT.md#the-six-questions). Their answers are the only input of the live check.
+- **The shared shapes** (programme, rule, answers, verdict) live in `pipeline/models.py`.
+- **Claude** is Opus 5.5 through the Anthropic SDK:
+  - Reading rules uses **citations**, so every rule comes back with its exact quote and page.
+  - Citations and structured output cannot be used in the same request, so getting typed JSON back is a **separate call**. Pass it the quotes as plain text, never the cited blocks.
+  - Check `stop_reason` before reading the answer, and handle a refusal.
+- **Saved runs** go to `results/`, so the demo works without the network.
+- **`demo.py`** is the UI prototype at `/demo`. Its verdicts are hard-coded example data. The pipeline replaces it; don't build on its data.
+
 ## Project layout
 
 ```
 app.py          FastAPI routes
+demo.py         UI prototype at /demo, example data only (to be replaced by the pipeline)
 templates/      HTML pages and the fragments HTMX swaps in
 static/vendor/  Basecoat, Tailwind and HTMX, pinned, with their licences
 pipeline/       one file per step: extract, knockout, baseline, score
 prompts/        prompts as their own files
-data/           public calls, made-up companies, answer keys
+data/           programme rules and quotes, made-up companies, answer keys
 results/        saved runs, so the demo works offline
 tests/          tests for routes and scoring
 ```

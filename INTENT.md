@@ -22,6 +22,27 @@ An agent that reads a funding call's rules, lists every requirement with the exa
 
 **Worth the time** is plain arithmetic: the grant amount comes from the call's rules; the hours, the hourly rate and the chance of approval are entered by the person. The tool calculates and shows the range. The AI never estimates approval chances: nobody has the data.
 
+## The demo story
+
+The demo follows one invented founder, **Lena**. Her company, Zweitschicht, is a Munich start-up whose software helps small companies keep employees who care for a parent. She has found six programmes that all sound made for her:
+
+Start?Zuschuss!, Sage Impact, KfW StartGeld, Women TechEU, Munich Impact Incubator and Nachhaltig wirken.
+
+She answers the six questions below, and the tool gives each programme a verdict with the rule behind it. One of them needs a fix first, and the tool shows how two of them connect. On stage, a juror's "what if" (an earlier registration as a GbR) flips a verdict live.
+
+Lena is invented; the rules must be real. Every verdict in the story is backed by a quote from the programme's official source, collected as described in [CONTRIBUTING.md](CONTRIBUTING.md#adding-rules-without-code). The story is the demo; the tender test below is the measurement.
+
+## The six questions
+
+Every verdict depends only on the answers to these questions. The form asks exactly these:
+
+1. **Place and legal form:** city; GmbH, UG, gGmbH, GbR or not founded yet.
+2. **First registration:** date of the first business registration, including as a GbR, or "not founded".
+3. **Owners and full-time:** for each founder, share in %, role, full-time yes or no.
+4. **Product and technology:** what you sell and to whom; whether it works and who uses it; technology you developed yourselves; benefit for people or the environment.
+5. **Costs and cash:** what you will really pay over 12 months, with salaries listed separately; cash left after planned orders.
+6. **Signed and funded:** orders and contracts signed or about to be signed, with dates; grants or loans already approved.
+
 ## How we prove it: the tender test
 
 Our challenge is to try AI on one **finished tender** and measure what it caught. We read "tender" as a public funding call, and "finished" as a call that has closed, so its rules are final and public.
@@ -54,12 +75,12 @@ We report the numbers as they come out, including where the plain chatbot wins.
 
 | Step | Today |
 |---|---|
-| Company context (made-up companies) | Build |
+| The six questions as a form, for Lena and the test companies | Build |
 | Read the rules, quote each requirement | Build first: both measurements depend on it |
 | Knockout check with Apply / Fix first / Skip, and check again | Build |
 | Worth the time: arithmetic on the person's own numbers | Build |
 | Both scorecards against their answer keys, plus the plain-chatbot baseline | Build |
-| Combine grants: which can run together, which block each other | Next steps: needs the rules of several programmes and the rules on combining them, which are usually not in the call |
+| Combine grants | Only the story's pair (the loan paying the own share), and only with a quoted rule allowing it. Combining in general is next steps: those rules are usually not in the call |
 | Search and rank programmes from the Förderdatenbank | Faked with a few hand-picked programmes |
 | Draft the application, review and submit | Next steps, shown in the demo only |
 
@@ -86,4 +107,8 @@ We report the numbers as they come out, including where the plain chatbot wins.
 
 - **The reading of "tender":** we read it as a funding call. Check with a mentor that the organisers did not mean a procurement tender.
 - **The finished call** we test on: one from the organisers or a mentor. It should fit the users we pitch to.
-- **The tech stack:** Python with Streamlit, or TypeScript with Next.js, depending on what the team can build in today.
+
+## Decided
+
+- **Stack:** Python with FastAPI, Basecoat, Tailwind and HTMX. See the [README](README.md#how-it-works).
+- **Programmes:** the six in the demo story. Combining grants is shown only for the two in the story, and only if the rules allow it with a quote.
