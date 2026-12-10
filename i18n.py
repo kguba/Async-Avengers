@@ -258,7 +258,7 @@ DE = {
     "Clear {label}": "{label} löschen",
     "Choose a date": "Datum auswählen",
     "State": "Bundesland",
-    "Pick a state": "Bundesland wählen",
+    "Pick a state": "Bitte wählen",
     "Bavaria": "Bayern",
     "Hesse": "Hessen",
     "Lower Saxony": "Niedersachsen",
