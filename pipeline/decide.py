@@ -14,10 +14,12 @@ import argparse
 import os
 import re
 import sys
+from collections.abc import Mapping
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
+from types import MappingProxyType
 
 from pipeline import combine, knockout
 from pipeline.knockout import CheckStopped, Result
@@ -120,6 +122,47 @@ def decide(result: Result, worth_: Worth | None, links: list[combine.Link] = ())
     return outcome
 
 
+Checked = tuple[Result, Research | None]
+
+
+def check_all(client, answers: Answers, ids: list[str]) -> list[tuple[str, Checked | CheckStopped]]:
+    """The knockout check for each programme, side by side; a stopped one keeps its reason."""
+
+    def run(programme_id: str) -> Checked:
+        rules, research = knockout.load_programme(programme_id)
+        return knockout.check_programme(client, answers, rules, date.today(), research), research
+
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        jobs = [(p, pool.submit(run, p)) for p in ids]
+        done = []
+        for programme_id, job in jobs:
+            try:
+                done.append((programme_id, job.result()))
+            except CheckStopped as error:
+                done.append((programme_id, error))
+        return done
+
+
+def decide_all(
+    client,
+    checked: list[Checked],
+    effort: Effort | None,
+    amounts: Mapping[str, float] = MappingProxyType({}),
+) -> tuple[list[tuple[Outcome, Result]], list[combine.Link]]:
+    links = combine.combine(
+        client, [research for result, research in checked if research and result.verdict != "skip"]
+    )
+    decided = []
+    for result, research in checked:
+        # A loan's amount is borrowed, not given, so only a grant's amount is read from its text.
+        amount = amounts.get(result.programme_id) or (
+            euros(result.amount) if research and research.kind == "grant" else None
+        )
+        worth_ = worth(amount, effort) if effort and amount else None
+        decided.append((decide(result, worth_, links), result))
+    return decided, links
+
+
 def _chance(text: str) -> tuple[float, float]:
     low, _, high = text.partition("-")
     low, high = float(low), float(high or low)
@@ -174,28 +217,15 @@ def main(argv: list[str] | None = None) -> None:
     amounts = dict(args.amount)
     client = anthropic.Anthropic()
 
-    def run(programme_id: str) -> tuple[Result, Research | None]:
-        rules, research = knockout.load_programme(programme_id)
-        return knockout.check_programme(client, answers, rules, date.today(), research), research
-
-    checked: list[tuple[Result, Research | None]] = []
-    with ThreadPoolExecutor(max_workers=5) as pool:
-        for programme_id, job in [(p, pool.submit(run, p)) for p in ids]:
-            try:
-                checked.append(job.result())
-            except CheckStopped as error:
-                print(f"{programme_id}: no verdict, {error}")
-
-    links = combine.combine(
-        client, [research for result, research in checked if research and result.verdict != "skip"]
-    )
-    for result, research in checked:
-        # A loan's amount is borrowed, not given, so only a grant's amount is read from its text.
-        amount = amounts.get(result.programme_id) or (
-            euros(result.amount) if research and research.kind == "grant" else None
-        )
-        worth_ = worth(amount, effort) if effort and amount else None
-        _print(decide(result, worth_, links), result)
+    checked = []
+    for programme_id, outcome in check_all(client, answers, ids):
+        if isinstance(outcome, CheckStopped):
+            print(f"{programme_id}: no verdict, {outcome}")
+        else:
+            checked.append(outcome)
+    decided, links = decide_all(client, checked, effort, amounts)
+    for outcome, result in decided:
+        _print(outcome, result)
 
     if links:
         print("\nCombining grants:")

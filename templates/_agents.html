@@ -1,0 +1,46 @@
+{# The real pipeline, one button per step. Each posts the answers form and every input here, and
+   shows the run's log until it is done. These steps make paid Apify and Claude calls. #}
+{% from "_icons.html" import icon %}
+
+{% macro step(n, title, text, url, label, inputs="") %}
+<article class="card gap-4" data-size="sm">
+  <header>
+    <h3 class="font-semibold">{{ n }}. {{ title }}</h3>
+    <p>{{ text }}</p>
+  </header>
+  <section class="space-y-3">
+    {% if inputs %}<div class="grid gap-3 sm:grid-cols-2">{{ inputs | safe }}</div>{% endif %}
+    <button type="button" class="btn" data-size="sm" hx-post="/agents/{{ url }}" hx-include="#answers, #agents input"
+            hx-target="#agent-{{ url }}" hx-indicator="#agent-{{ url }}-busy" hx-disabled-elt="this">
+      {{ label }} {{ icon("arrow-right") }}</button>
+    <span id="agent-{{ url }}-busy" class="htmx-indicator">{{ icon("loader-circle", "size-4 animate-spin motion-reduce:animate-none") }}</span>
+    <div id="agent-{{ url }}" aria-live="polite"></div>
+  </section>
+</article>
+{% endmacro %}
+
+{% macro field(name, label, value, type="text") %}
+<div class="grid gap-1.5">
+  <label class="label" for="agent-{{ name }}">{{ label }}</label>
+  <input class="input" id="agent-{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ value }}">
+</div>
+{% endmacro %}
+
+<section id="agents" class="mt-10 space-y-4">
+  <header>
+    <h2 class="text-lg font-semibold">Run the real agents</h2>
+    <p class="text-sm text-muted-foreground">On the answers above, step by step. These make paid Apify and Claude calls and can take a few minutes; keys come from <code>.env</code>.</p>
+  </header>
+
+  {{ step(1, "Find programmes", "Searches the Förderdatenbank, about 2,500 programmes, by region and your words.", "find", "Search the Förderdatenbank",
+          field("words", "Search words", "Gründung") ) }}
+
+  {{ step(2, "Deep research", "Picks the programmes that fit best, reads their official rules, quotes each requirement and collects others' experiences. Saved for the next steps.", "research", "Research the best matches",
+          field("top", "How many programmes", 3, "number")) }}
+
+  {{ step(3, "Knockout check", "Checks every saved programme rule by rule against your answers. Fixed rules decide, Claude explains.", "knockout", "Run the knockout check") }}
+
+  {{ step(4, "Worth applying? Combine grants", "Amount × your chance of approval − hours × hourly cost, as a range. You enter the chance: the AI never guesses it. Then which programmes run together, block each other or open the next.", "decide", "Decide",
+          field("hours", "Hours for the application", 40, "number") ~ field("rate", "Hourly cost in €", 60, "number")
+          ~ field("chance_low", "Chance of approval, low (%)", 30, "number") ~ field("chance_high", "Chance of approval, high (%)", 60, "number")) }}
+</section>
