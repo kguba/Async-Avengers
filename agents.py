@@ -10,15 +10,17 @@ import threading
 import uuid
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 from pydantic import ValidationError
 
-from pipeline import decide, foerderdatenbank, knockout, research
+import i18n
+from pipeline import combine, decide, fake_checker, foerderdatenbank, knockout, research
 from pipeline.models import Answers
+from pipeline.research import Research
 
 router = APIRouter(prefix="/agents")
 templates = Jinja2Templates(directory="templates")
@@ -47,8 +49,77 @@ class Job:
 
 
 JOBS: dict[str, Job] = {}
-# The last knockout results per set of answers, so the next step doesn't pay for them again.
+# The last knockout and decide results per set of answers: the cards read them, and the next
+# step doesn't pay for them again.
 CHECKED: dict[str, list[decide.Checked]] = {}
+DECIDED: dict[str, tuple[dict[str, decide.Outcome], list[combine.Link]]] = {}
+
+
+@dataclass
+class Card(fake_checker.Result):
+    """A result card from the real engine: the stand-in's card plus the quotes behind it."""
+
+    quotes: list[tuple[str, str]] = field(default_factory=list)
+    outcome: decide.Outcome | None = None
+
+
+def cards(answers: Answers, done: frozenset[str] = frozenset()) -> list[Card] | None:
+    """The cards for these answers, or None when the real check hasn't run on them yet."""
+    key = answers.model_dump_json()
+    if key not in CHECKED:
+        return None
+    outcomes = DECIDED.get(key, ({}, []))[0]
+    made = [card(r, research, done, outcomes.get(r.programme_id)) for r, research in CHECKED[key]]
+    return sorted(made, key=lambda c: knockout.VERDICTS.index(c.verdict))
+
+
+def card(
+    result: knockout.Result,
+    research: Research | None,
+    done: frozenset[str] = frozenset(),
+    outcome: decide.Outcome | None = None,
+) -> Card:
+    fixable = [f for f in result.findings if f.status == "fixable" and f.action]
+    if any(f.rule.id in done for f in fixable):
+        # A fix the founder ticked counts as met: the fixed order decides again, no Claude call.
+        findings = [
+            replace(f, status="ok") if f in fixable and f.rule.id in done else f
+            for f in result.findings
+        ]
+        again = knockout.verdict(result.programme_id, findings)
+        result = replace(result, verdict=again.verdict, deciding=again.deciding)
+    name = research.name if research else result.programme_id
+    url = research.source_url if research else ""
+    deciding = result.deciding
+    if result.closed:
+        reason, quotes = result.closed.fact, [(result.closed.quote, result.closed.place)]
+    elif deciding and result.verdict != "apply":
+        reason, quotes = deciding[0].reason, [(f.rule.quote, f.rule.place) for f in deciding]
+    else:
+        reason, quotes = i18n.text("You meet the rules we checked."), []
+    if result.closed:
+        deadline = i18n.text("Closed")
+    elif research and research.open_until:
+        deadline = i18n.day(research.open_until)
+    else:
+        deadline = i18n.text("No date in the rules")
+    # A loan's amount is borrowed, not given, so only a grant shows one.
+    amount = decide.euros(result.amount) if research and research.kind == "grant" else None
+    return Card(
+        id=result.programme_id,
+        programme=name,
+        verdict=result.verdict,
+        reason=reason,
+        deadline=deadline,
+        programme_url=url,
+        source_label=f"{name}, {deciding[0].rule.place}" if deciding else name,
+        source_url=url,
+        amount_eur=int(amount) if amount else None,
+        fixes=[fake_checker.Fix(f.rule.id, f.action, f.rule.id in done) for f in fixable],
+        question="\n\n".join(result.questions) if result.verdict == "ask_first" else "",
+        quotes=quotes,
+        outcome=outcome,
+    )
 
 
 def saved_ids() -> list[str]:
@@ -104,6 +175,9 @@ async def deep_research(request: Request):
                 path.write_text(result.model_dump_json(indent=2))
                 done.append(result)
                 job.log.append(f"Saved {result.name}: {len(result.rules)} quoted rules.")
+        # New programmes make every earlier check incomplete.
+        CHECKED.clear()
+        DECIDED.clear()
 
     return await _start(request, "research", run, needs=["APIFY_TOKEN", "ANTHROPIC_API_KEY"])
 
@@ -147,6 +221,7 @@ async def worth_it(request: Request):
             CHECKED[answers.model_dump_json()] = checked
         job.log.append("Working out what is worth it and which programmes combine…")
         decided, links = decide.decide_all(client, checked, effort)
+        DECIDED[answers.model_dump_json()] = ({o.programme_id: o for o, _ in decided}, links)
         job.context.update(decided=decided, links=links, effort=effort)
 
     return await _start(request, "decide", run, needs=["ANTHROPIC_API_KEY"])

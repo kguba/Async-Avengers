@@ -1,0 +1,15 @@
+{# Your own answers have no real check yet. On arrival it starts by itself; after a change the
+   person starts it, because every run makes paid Claude calls. The finished run reloads the cards. #}
+{% from "_icons.html" import icon %}
+<div class="card">
+  <header>
+    <h2>{{ t("Check with the real engine") }}</h2>
+    <p>{{ t("Every saved programme, rule by rule, against your answers. Fixed rules decide, Claude explains. This takes about a minute and makes paid Claude calls.") }}</p>
+  </header>
+  <section id="real-check" class="space-y-3">
+    <button type="button" class="btn" hx-post="/agents/knockout" hx-include="#answers" hx-target="#real-check-run"
+            hx-disabled-elt="this" {% if autostart %}hx-trigger="load, click"{% endif %}>
+      {{ t("Run the check") }} {{ icon("arrow-right") }}</button>
+    <div id="real-check-run" aria-live="polite"></div>
+  </section>
+</div>

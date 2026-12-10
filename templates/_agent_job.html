@@ -5,6 +5,10 @@
 {% macro money(value) %}{{ "{:,.0f} €".format(value).replace(",", ".") }}{% endmacro %}
 {% macro quote(text, place) %}<blockquote class="border-l-2 border-border pl-3 text-sm text-muted-foreground">“{{ text }}” ({{ place }})</blockquote>{% endmacro %}
 
+{# A finished check reloads the cards on the screen, which now read this run. #}
+{% if job.done and not job.error and job.step in ("knockout", "decide") %}
+<div hx-post="/check" hx-include="#answers" hx-trigger="load" hx-target="#verdicts" hx-swap="innerHTML transition:true"></div>
+{% endif %}
 <div class="space-y-3" {% if not job.done %}hx-get="/agents/jobs/{{ id }}" hx-trigger="every 2s" hx-swap="outerHTML"{% endif %}>
   {% if job.log %}
   <ul class="space-y-1 text-sm text-muted-foreground">
