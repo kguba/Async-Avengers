@@ -20,6 +20,18 @@ cp .env.example .env             # then put your key in .env
 uv run uvicorn app:app --reload  # open http://127.0.0.1:8000
 ```
 
+`/` is the Vorab landing page; the check itself is at `/check` (`/check?example=lena` loads Lena).
+
+### Landing page images
+
+Drop these into `static/img/`; until a file is there, the page shows a muted box of the same shape.
+
+| File | Size (px) | Shows |
+|---|---|---|
+| `hero.webp` | 1200 × 900 | A founder reading a programme's rules |
+| `story.webp` | 1200 × 800 | Lena at her desk late in the evening |
+| `team.webp` | 1600 × 900 | The team at the Claude Impact Lab |
+
 Before you push:
 
 ```bash
@@ -31,8 +43,8 @@ uv run pytest
 ## Stack
 
 - **Backend:** Python 3.12 with FastAPI, Jinja2 templates and the Anthropic SDK (Claude Opus 5.5).
-- **Frontend:** server-rendered HTML with three files, all served from `static/vendor/` so the app works offline. No npm, no build step.
-  - [Basecoat](https://basecoatui.com) 1.4.5: shadcn-style components (cards, buttons, switches, badges, alerts) as plain CSS classes.
+- **Frontend:** server-rendered HTML with a few pinned files, all served from `static/vendor/` so the app works offline. No npm, no build step.
+  - [Basecoat](https://basecoatui.com) 1.4.5, Nova style (as on its homepage): shadcn-style components (cards, buttons, switches, badges, alerts) as plain CSS classes, plus its runtime (theme switcher) and the code-block and tabs scripts. Icons are [Lucide](https://lucide.dev) SVGs copied into the templates, as in Basecoat's docs.
   - [Tailwind CSS](https://tailwindcss.com) 4.3.5 (browser build): utility classes for layout and spacing.
   - [HTMX](https://htmx.org) 2.0.11: live updates. A form or button asks the server for HTML and swaps it into the page.
 

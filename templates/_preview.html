@@ -1,0 +1,20 @@
+{# Lena's verdicts from the real checker, one row each, best first. #}
+{% from "_styles.html" import verdict_order, styles %}
+{% from "_icons.html" import icon %}
+<ul class="item-group">
+  {% for v in verdict_order %}
+  {% for result in results if result.verdict == v %}
+  <li>
+    <article class="item px-0" data-verdict="{{ result.verdict }}">
+      <section class="min-w-0">
+        <h3 class="{{ 'text-muted-foreground' if v == 'skip' }}">{{ result.programme }}</h3>
+        <p>{{ result.reason }}</p>
+      </section>
+      <div>
+        <span class="badge" {% if styles[v].badge != "primary" %}data-variant="{{ styles[v].badge }}"{% endif %}>{{ icon(styles[v].icon) }} {{ styles[v].label }}</span>
+      </div>
+    </article>
+  </li>
+  {% endfor %}
+  {% endfor %}
+</ul>

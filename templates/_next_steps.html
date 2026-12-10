@@ -1,0 +1,33 @@
+{# Every action from the cards as one checklist. The boxes belong to the answers form, so a tick
+   re-checks: with both of KfW's fixes ticked its card turns to Apply. #}
+{% from "_icons.html" import icon %}
+{% set ns = namespace(steps=[]) %}
+{% for result in results if result.verdict != "skip" %}
+  {% for fix in result.fixes %}{% set ns.steps = ns.steps + [(fix.id, result, fix.text, "To do first")] %}{% endfor %}
+  {% if result.question %}{% set ns.steps = ns.steps + [("ask-" ~ result.id, result, "Send them the question", "Answer needed by " ~ result.deadline)] %}{% endif %}
+  {% if result.verdict in ("apply", "apply_less") %}{% set ns.steps = ns.steps + [("apply-" ~ result.id, result, "Apply", "Deadline: " ~ result.deadline)] %}{% endif %}
+{% endfor %}
+{% set steps = ns.steps %}
+<div id="next-steps" class="card mt-4" hx-post="/check" hx-include="#answers" hx-target="#verdicts"
+     hx-trigger="change" hx-swap="innerHTML transition:true">
+  <header>
+    <h2>Next steps</h2>
+    <p>{{ steps | selectattr(0, "in", done) | list | length }} of {{ steps | length }} done</p>
+  </header>
+  <section class="item-group gap-2">
+    {% for id, result, text, note in steps %}
+    <label class="item" data-variant="outline" data-size="sm">
+      <figure><input type="checkbox" class="input" form="answers" name="done" value="{{ id }}" {{ "checked" if id in done }}></figure>
+      <section>
+        <h3>{{ result.programme }}: {{ text }}</h3>
+        <p>{{ note }}</p>
+      </section>
+      <div>
+        <a class="btn" data-variant="ghost" data-size="sm" href="{{ '#card-' ~ result.id if result.question else result.programme_url }}"
+           {% if not result.question %}target="_blank" rel="noopener"{% endif %}>
+          {{ "Question" if result.question else "Open" }} {{ icon("arrow-right" if result.question else "external-link") }}</a>
+      </div>
+    </label>
+    {% endfor %}
+  </section>
+</div>

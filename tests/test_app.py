@@ -1,19 +1,22 @@
+import re
+from datetime import date
+
 import pytest
 from fastapi.testclient import TestClient
 
-from app import app
+from app import app, parse_form
 
 client = TestClient(app)
 
 VENDOR_FILES = [
     "/static/vendor/htmx.min.js",
     "/static/vendor/tailwindcss-browser.js",
-    "/static/vendor/basecoat.cdn.min.css",
+    "/static/vendor/basecoat-nova.cdn.min.css",
 ]
 
 
 def test_index_uses_local_ui_files():
-    response = client.get("/")
+    response = client.get("/check?example=lena")
 
     assert response.status_code == 200
     assert "Should we apply?" in response.text
@@ -26,6 +29,11 @@ def test_ui_files_are_served_without_internet(path):
     assert client.get(path).status_code == 200
 
 
+def test_connection_check_lives_on_the_status_page():
+    assert "/connection" not in client.get("/check?example=lena").text
+    assert 'hx-post="/connection"' in client.get("/status").text
+
+
 def test_connection_without_key_explains_the_fix(monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
 
@@ -34,3 +42,230 @@ def test_connection_without_key_explains_the_fix(monkeypatch):
     assert response.status_code == 200
     assert "No API key found" in response.text
     assert 'data-variant="destructive"' in response.text
+
+
+def summary(html):
+    """The counts in words, as a reader sees them."""
+    start = html.index("data-summary>")
+    words = re.sub(r"<[^>]+>", " ", html[start + 13 : html.index("</p>", start)])
+    return " ".join(words.replace("·", " ").split())
+
+
+def verdict_order(html):
+    return re.findall(r'data-verdict="(\w+)"', html)
+
+
+def test_index_lists_lenas_verdicts_best_first_with_skips_folded_away():
+    html = client.get("/check?example=lena").text
+
+    assert summary(html) == "2 apply 1 fix 1 ask 2 skip"
+    assert verdict_order(html) == [
+        "apply",
+        "apply_less",
+        "fix_first",
+        "ask_first",
+        "skip",
+        "skip",
+    ]
+    skipped = html[html.index("data-skipped") :]
+    assert "Skipped (2)" in skipped
+    assert "Munich Impact Incubator" in skipped and "Nachhaltig wirken" in skipped
+    assert '<details class="group space-y-4" data-skipped>' in html
+    # Lena's six results: one of each verdict and two skips.
+    assert [v for v in verdict_order(html)].count("skip") == 2
+
+
+def test_index_cards_show_amount_deadline_fixes_and_question():
+    html = client.get("/check?example=lena").text
+
+    # Numbers are plain text, so they show even where motion doesn't run.
+    assert '<span style="view-transition-name: amount-start-zuschuss">€10,000</span>' in html
+    assert "0 of 2 done" in html
+    assert "Apply at your bank before you sign the €20,000 equipment order." in html
+    assert "All 3 owners agree to be liable." in html
+    assert ">Today</p>" in html
+    assert "<code>Hello, we are a Munich start-up founded in March 2025" in html
+    assert 'href="https://womentecheurope.eu/active-calls/"' in html
+    assert "You meet the rules we checked. A jury still decides." in html
+    assert "Better option: Social-Startup-Hub Bayern" in html
+    assert 'hx-boost="true"' in html and "Load Lena" in html
+    assert "data-copy" in html
+    assert "Eligibility check, by our own calculation." in html
+    assert 'href="https://www.kfw.de/067"' in html
+
+
+def test_index_folds_each_answer_into_one_line():
+    html = client.get("/check?example=lena").text
+
+    for line in [
+        "Munich · GmbH",
+        "Registered March 2025",
+        "3 founders, all full-time",
+        "Software, built on existing AI",
+        "€20,000 costs, no salaries",
+        "€20,000 equipment order, signing tomorrow",
+    ]:
+        assert f">{line}</span>" in html
+    assert '<details name="question"' in html
+
+
+def lena_form(**changes):
+    """Lena's answers as the browser posts them."""
+    form = {
+        "city": "Munich",
+        "legal_form": "GmbH",
+        "first_registered": "2025-03-01",
+        "founders-0-share": "40",
+        "founders-0-role": "CEO",
+        "founders-0-full_time": "on",
+        "founders-1-share": "30",
+        "founders-1-role": "CTO",
+        "founders-1-full_time": "on",
+        "founders-2-share": "30",
+        "founders-2-role": "COO",
+        "founders-2-full_time": "on",
+        "product": "Software that helps small companies keep employees who care for a parent",
+        "customers": "Small companies",
+        "in_use": "Works and is sold to four small companies",
+        "own_technology": "None: built on existing AI",
+        "benefit": "Carers keep their jobs",
+        "costs_12_months_eur": "20000",
+        "salaries_eur": "0",
+        "cash_after_orders_eur": "20000",
+        "order_description": "€20,000 equipment",
+        "order_date": "2026-12-11",
+        "funding_approved": "",
+    }
+    return form | changes
+
+
+def start_zuschuss_card(html):
+    start = html.index("Start?Zuschuss!</h2>")
+    return html[html.rindex("<article", 0, start) : html.index("</article>", start)]
+
+
+def test_index_form_is_prefilled_with_lena():
+    response = client.get("/check?example=lena")
+
+    assert 'name="city" class="input" value="Munich"' in response.text
+    assert 'value="2025-03-01"' in response.text
+    assert 'name="founders-2-role"' in response.text
+    assert 'name="founders-3-role"' not in response.text
+    assert 'name="traded_as_gbr" >' in response.text
+    assert "open" not in response.text.split('<details name="question"')[1].split(">")[0]
+
+
+def test_check_returns_lenas_verdicts():
+    response = client.post("/check", data=lena_form())
+
+    assert response.status_code == 200
+    assert summary(response.text) == "2 apply 1 fix 1 ask 2 skip"
+    assert "<form" not in response.text
+    # The phone summary bar and the folded answer lines sit outside the target.
+    assert '<div id="summary-bar" hx-swap-oob="innerHTML">' in response.text
+    assert 'id="line-1" class="block" hx-swap-oob="true">Munich · GmbH<' in response.text
+
+
+def test_gbr_twist_turns_start_zuschuss_into_skip():
+    response = client.post(
+        "/check", data=lena_form(traded_as_gbr="on", **{"prev_start-zuschuss": "apply_less"})
+    )
+
+    assert summary(response.text) == "1 apply 1 fix 1 ask 3 skip"
+    card = start_zuschuss_card(response.text)
+    assert 'data-verdict="skip"' in card
+    assert "on 1 Oct 2024" in card
+    assert "data-changed" in card  # highlighted once, because its verdict flipped
+    assert response.text.count("data-changed") == 1
+    assert "Better option: KfW StartGeld" in card
+    assert response.text.index("Start?Zuschuss!") > response.text.index("data-skipped")
+
+
+def test_founder_rows_parse():
+    form = lena_form(**{"founders-1-full_time": ""})
+    del form["founders-1-full_time"]
+
+    founders = parse_form(form).answers.founders
+
+    assert [(f.share_percent, f.role, f.full_time) for f in founders] == [
+        (40, "CEO", True),
+        (30, "CTO", False),
+        (30, "COO", True),
+    ]
+
+
+def test_gbr_twist_keeps_the_typed_registration_date():
+    state = parse_form(lena_form(traded_as_gbr="on"))
+
+    assert state.registered == date(2025, 3, 1)
+    assert state.answers.first_registered == date(2024, 10, 1)
+
+
+def test_add_founder_returns_the_rows_and_refreshes_the_verdicts():
+    response = client.post("/founders", data=lena_form(founders_action="add"))
+
+    assert 'name="founders-3-role"' in response.text
+    # Only the rows are swapped, so the open question stays open.
+    assert "<details" not in response.text.split('hx-swap-oob="innerHTML:#verdicts"')[0]
+    assert "All 4 owners agree to be liable." in response.text
+    assert 'id="line-3" class="block" hx-swap-oob="true">4 founders, all full-time<' in (
+        response.text
+    )
+
+
+def test_remove_founder_renumbers_the_rows():
+    response = client.post("/founders", data=lena_form(founders_action="remove-0"))
+
+    assert 'name="founders-2-role"' not in response.text
+    assert 'name="founders-0-role" class="input" placeholder="Role"' in response.text
+    assert "All 2 owners agree to be liable." in response.text
+
+
+def test_invalid_answer_is_explained_instead_of_failing():
+    response = client.post("/check", data=lena_form(costs_12_months_eur=""))
+
+    assert response.status_code == 200
+    assert "Check these answers" in response.text
+    assert "costs_12_months_eur" in response.text
+
+
+def test_landing_leads_to_lenas_check_and_an_empty_one():
+    html = client.get("/").text
+
+    assert "One sentence can kill your grant." in html
+    assert '<span class="type"><span>We find it first.</span></span>' in html
+    assert 'href="/check?example=lena"' in html and 'href="/check/questions"' in html
+    assert "Not every no is a no." in html
+    assert "/connection" not in html
+
+
+def test_check_page_still_loads_lena():
+    assert 'name="city" class="input" value="Munich"' in client.get("/check?example=lena").text
+
+
+def test_landing_shows_a_muted_box_until_an_image_arrives():
+    html = client.get("/").text
+
+    assert 'role="img" aria-label="A founder reading' in html
+    assert "hero.webp · 1200×900" in html
+
+
+def test_landing_example_runs_the_real_checker():
+    html = client.get("/").text
+    assert verdict_order(html[html.index('id="preview"') :]) == [
+        "apply",
+        "apply_less",
+        "fix_first",
+        "ask_first",
+        "skip",
+        "skip",
+    ]
+
+    signed = client.post("/preview", data={"order_signed": "on"}).text
+    kfw = signed[signed.index("KfW StartGeld") :]
+    assert "An order is signed" in kfw
+    assert verdict_order(signed).count("skip") == 3
+
+    gbr = client.post("/preview", data={"traded_as_gbr": "on"}).text
+    start = gbr[gbr.index("Start?Zuschuss!") :]
+    assert "is before 11 Jan 2025" in start
