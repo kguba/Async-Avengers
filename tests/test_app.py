@@ -52,9 +52,11 @@ def summary(html):
 
 
 def summary_rows(html):
-    """The summary's rows: each verdict with the programmes it links to, best first."""
-    rows = re.findall(r'data-row="(\w+)"(.*?)</li>', html, re.S)
-    return {v: re.findall(r'href="#card-[^"]+"[^>]*>([^<]+)</a>', row) for v, row in rows}
+    """The summary's chips by verdict: the programmes each verdict links to, best first."""
+    rows: dict[str, list[str]] = {}
+    for v, name in re.findall(r'data-row="(\w+)"[^>]*>.*?</svg>\s*([^<]+?)\s*</a>', html, re.S):
+        rows.setdefault(v, []).append(name)
+    return rows
 
 
 def verdict_order(html):

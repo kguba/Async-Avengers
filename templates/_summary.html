@@ -1,27 +1,22 @@
-{# What to do with each programme: one row per verdict that has any, best first, each name a link to its card.
-   The phone bar keeps only the counts in words. `where` keeps view-transition names unique. #}
+{# What to do with each programme, each chip a link to its card. The phone bar keeps only the counts in
+   words. `where` keeps view-transition names unique. #}
 {% from "_styles.html" import verdict_order, styles %}
 {% from "_icons.html" import icon %}
 {% from "_words.html" import words %}
 {% if where == "bar" %}
 <p class="text-sm font-medium tabular-nums" data-summary>{{ words(results, where) }}</p>
 {% else %}
-<ul class="grid grid-cols-[auto_1fr] items-start gap-x-4 gap-y-3">
+{# One chip per programme, best first, in its verdict's tone with the verdict's icon; the counts above
+   name the verdicts, and each chip says its own on hover and to screen readers. #}
+<ul class="flex flex-wrap gap-2">
   {% for v in verdict_order %}
-  {% set rows = results | selectattr("verdict", "equalto", v) | list %}
-  {% if rows %}
-  {% set style = styles[v] %}
-  <li class="col-span-2 flex flex-wrap items-center gap-x-4 gap-y-2 lg:grid lg:grid-cols-subgrid lg:items-start" data-row="{{ v }}" style="view-transition-name: {{ where }}-row-{{ v }}">
-    <span class="badge" data-tone="{{ v }}">{{ icon(style.icon) }} {{ t(style.label) }}</span>
-    <span class="flex min-w-0 flex-wrap gap-x-4 gap-y-1 text-sm font-medium {{ 'text-muted-foreground' if v == 'skip' }}">
-      {% for result in rows %}
-      {# A skipped card sits in the closed "Skipped" group; the browser opens it on the way to the card. #}
-      <a href="#card-{{ result.id }}" class="underline decoration-muted-foreground/40 underline-offset-4 hover:text-foreground hover:decoration-foreground"
-         style="view-transition-name: {{ where }}-name-{{ result.id }}">{{ result.programme }}</a>
-      {% endfor %}
-    </span>
+  {% for result in results | selectattr("verdict", "equalto", v) %}
+  {# A skipped card sits in the closed "Skipped" group; the browser opens it on the way to the card. #}
+  <li style="view-transition-name: {{ where }}-name-{{ result.id }}">
+    <a href="#card-{{ result.id }}" class="badge px-2.5 py-1 text-sm font-medium transition-[border-color] hover:border-current" data-tone="{{ v }}" data-row="{{ v }}"
+       title="{{ t(styles[v].label) }}" aria-label="{{ result.programme }}: {{ t(styles[v].label) }}">{{ icon(styles[v].icon) }} {{ result.programme }}</a>
   </li>
-  {% endif %}
+  {% endfor %}
   {% endfor %}
 </ul>
 {% endif %}
