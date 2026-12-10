@@ -56,17 +56,19 @@
 {% endmacro %}
 
 {% block body %}
-<header class="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur">
-  <nav class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6" aria-label="Main">
-    <a href="/" class="flex items-baseline gap-2">
+{# A floating pill that stays in view: translucent, blurred, with Basecoat buttons as links. #}
+<header class="sticky top-3 z-20 px-3 sm:top-4">
+  <nav class="mx-auto flex max-w-4xl items-center justify-between gap-4 rounded-full border border-border bg-background/75 py-1.5 pr-1.5 pl-2 shadow-sm backdrop-blur-md" aria-label="Main">
+    <a href="/" class="flex items-center gap-2">
+      <span class="grid size-7 place-items-center rounded-full bg-primary text-primary-foreground" aria-hidden="true">{{ icon("stamp", "size-4") }}</span>
       <span class="text-lg font-extrabold tracking-tight">Vorab</span>
       <span class="text-sm text-muted-foreground max-sm:hidden">Should we apply?</span>
     </a>
     <div class="flex items-center gap-1">
-      <a href="#gap" class="btn max-md:hidden" data-variant="ghost" data-size="sm">The gap</a>
-      <a href="#how" class="btn max-md:hidden" data-variant="ghost" data-size="sm">How it works</a>
-      <a href="#team" class="btn max-md:hidden" data-variant="ghost" data-size="sm">Team</a>
-      <a href="#decide" class="btn ml-2" data-accent data-size="sm">See it decide</a>
+      <a href="#gap" class="btn rounded-full max-md:hidden" data-variant="ghost" data-size="sm">The gap</a>
+      <a href="#how" class="btn rounded-full max-md:hidden" data-variant="ghost" data-size="sm">How it works</a>
+      <a href="#team" class="btn rounded-full max-md:hidden" data-variant="ghost" data-size="sm">Team</a>
+      <a href="#decide" class="btn ml-1 rounded-full" data-accent data-size="sm">See it decide</a>
     </div>
   </nav>
 </header>
@@ -103,7 +105,7 @@
   </section>
 
   {# The gap: Lena's story #}
-  <section id="gap" class="scroll-mt-16 border-t border-border">
+  <section id="gap" class="scroll-mt-24 border-t border-border">
     <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 md:grid-cols-2 md:py-24">
       {{ slot("story.webp", 1200, 800, "Lena at her desk late in the evening", "md:order-last") }}
       <div class="space-y-4">
@@ -150,7 +152,7 @@
   </section>
 
   {# The five verdicts #}
-  <section id="how" class="scroll-mt-16 border-t border-border">
+  <section id="how" class="scroll-mt-24 border-t border-border">
     <div class="mx-auto max-w-6xl space-y-10 px-4 py-16 sm:px-6 md:py-24">
       <div class="max-w-2xl space-y-4">
         <p class="text-sm font-medium text-muted-foreground">How it works</p>
@@ -177,7 +179,7 @@
   </section>
 
   {# The live example: the real checker, through HTMX #}
-  <section id="decide" class="scroll-mt-16 border-t border-border bg-muted/40">
+  <section id="decide" class="scroll-mt-24 border-t border-border bg-muted/40">
     <div class="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-5 md:py-24">
       <div class="space-y-6 md:col-span-2">
         <h2 class="text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">Change Lena's mind. Watch the answer change.</h2>
@@ -226,7 +228,7 @@
   </section>
 
   {# Team #}
-  <section id="team" class="scroll-mt-16 border-t border-border">
+  <section id="team" class="scroll-mt-24 border-t border-border">
     <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 md:grid-cols-2 md:py-24">
       <div class="space-y-6">
         <p class="text-sm font-medium text-muted-foreground">Team</p>
