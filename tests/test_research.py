@@ -2,6 +2,8 @@ from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
 from pipeline import research
 from pipeline.foerderdatenbank import Programme
 from pipeline.models import Answers
@@ -161,3 +163,16 @@ def test_cited_report_writes_each_quote_and_its_place(monkeypatch):
     )
     assert quotes == [RULE_QUOTE, FORUM_QUOTE]
     assert fetched == ["https://example.org/r.pdf"]
+
+
+def test_rules_search_without_citations_saves_nothing(monkeypatch, lena):
+    monkeypatch.setattr(
+        research, "_cited_report", lambda prompt, content: ("report", [], ["https://x.org"])
+    )
+
+    with pytest.raises(RuntimeError, match="no citations"):
+        research.research_programme(lena, PROGRAMME)
+
+
+def test_web_tools_are_called_directly_so_results_can_be_cited():
+    assert all(tool["allowed_callers"] == ["direct"] for tool in research.WEB_TOOLS)
