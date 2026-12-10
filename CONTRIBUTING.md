@@ -31,6 +31,26 @@ Comments explain **how something works or why it is done this way**, never what 
 
 Prompts are code. Keep them in their own files under `prompts/`, not buried in strings, so the team can read and review them. A prompt change goes through the same review as any other change.
 
+## UI
+
+Pages are HTML rendered by FastAPI with Jinja2. Every page extends `templates/base.html`, which loads the three UI files from `static/vendor/`.
+
+- **Components come from [Basecoat](https://basecoatui.com/components)**, with its own class names and variants:
+
+  | Need | Markup |
+  |---|---|
+  | Card | `<div class="card"><header><h2>…</h2><p>…</p></header><section>…</section></div>` |
+  | Button | `<button class="btn">`, variants `data-variant="outline"`, `"secondary"`, `"ghost"`, `"destructive"`, sizes `data-size="sm"` |
+  | Badge | `<span class="badge">`, same variants |
+  | Switch | `<input type="checkbox" role="switch" class="input">` |
+  | Select | `<select class="select">` |
+  | Alert | `<div class="alert"><h2>…</h2><section>…</section></div>`, `data-variant="destructive"` for errors |
+
+- **Tailwind is for layout only:** grid, flex, spacing, widths. For colours, use Basecoat's tokens (`bg-background`, `bg-muted`, `text-muted-foreground`, `border-border`, `bg-primary`) so dark mode keeps working. Avoid fixed colours like `bg-white`.
+- **Live updates go through HTMX:** the server returns an HTML fragment, and HTMX swaps it in. Fragments are templates whose names start with `_`, such as `_connection.html`. No custom JavaScript unless HTMX cannot do it.
+- **Dark mode** is a `dark` class on `<html>`; Basecoat restyles everything from it.
+- **Updating a UI file:** download the new pinned version into `static/vendor/`, update its version in `README.md` and its licence in `static/vendor/LICENSES.md`, and do it in its own pull request.
+
 ## Branches, commits and pull requests
 
 `main` is the final version: it is what we demo and submit. All work happens on short-lived branches.
