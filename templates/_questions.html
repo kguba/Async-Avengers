@@ -22,7 +22,7 @@
 </div>
 {% endif %}
 
-<form id="questions" class="questionnaire card overflow-visible" method="post" action="/check/results">
+<form id="questions" class="questionnaire card overflow-visible" novalidate method="post" action="/check/results">
   {# Enter in a field would submit from any step; a disabled first submit button stops that. #}
   <button type="submit" disabled hidden aria-hidden="true"></button>
   {% for title in titles %}

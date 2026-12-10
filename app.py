@@ -109,8 +109,8 @@ async def check_answers(request: Request):
     form = await request.form()
     try:
         state = parse_form(form)
-    except ValidationError as e:
-        return _invalid(request, e)
+    except InvalidAnswers as e:
+        return _invalid(request, e.errors)
     return _screen(request, "_checked.html", state, form)
 
 
@@ -119,9 +119,9 @@ async def change_founders(request: Request):
     form = await request.form()
     try:
         state = parse_form(form)
-    except ValidationError as e:
+    except InvalidAnswers as e:
         # Keep the form as typed and show the problem where the verdicts go.
-        return _invalid(request, e, headers={"HX-Retarget": "#verdicts"})
+        return _invalid(request, e.errors, headers={"HX-Retarget": "#verdicts"})
     founders = state.answers.founders
     action = form.get("founders_action", "")
     if action == "add":
@@ -152,8 +152,8 @@ async def results(request: Request):
     form = await request.form()
     try:
         state = parse_form(form)
-    except ValidationError as e:
-        errors = e.errors()
+    except InvalidAnswers as e:
+        errors = e.errors
         return _questions(request, draft(form), i18n.problems(errors), i18n.first_step(errors))
     return _screen(request, "index.html", state, form, example=False)
 
@@ -258,11 +258,42 @@ def place(form: Mapping[str, str]) -> str:
     return f"Elsewhere in {form['state']}" if form.get("state") else ""
 
 
+class InvalidAnswers(ValueError):
+    """Every problem in the posted answers at once, as pydantic-style error dicts."""
+
+    def __init__(self, errors: list[dict]):
+        super().__init__(errors)
+        self.errors = errors
+
+
+REQUIRED_TEXT = ["product", "customers", "in_use", "own_technology", "benefit"]
+MONEY = ["costs_12_months_eur", "salaries_eur", "cash_after_orders_eur"]
+
+
+def _problem(loc: tuple, kind: str, value: str) -> dict:
+    return {"loc": loc, "type": kind, "input": value}
+
+
 def parse_form(form: Mapping[str, str]) -> FormState:
-    """Turns the posted form into Answers; pydantic converts and checks the values."""
-    registered = (
-        date.fromisoformat(form["first_registered"]) if form.get("first_registered") else None
-    )
+    """Turns the posted form into Answers; pydantic converts and checks the values, and this adds
+    what it cannot see: answers left empty, negative amounts, an order without a description."""
+    errors = []
+    if not form.get("state") and "in_munich" not in form:
+        errors.append(_problem(("city",), "missing", ""))
+    errors += [_problem((n,), "missing", "") for n in REQUIRED_TEXT if not form.get(n, "").strip()]
+    for name in MONEY:
+        try:
+            negative = int(form.get(name) or 0) < 0
+        except ValueError:
+            negative = False  # pydantic names it as not a whole number
+        if negative:
+            errors.append(_problem((name,), "negative", form[name]))
+    registered = None
+    if form.get("first_registered"):
+        try:
+            registered = date.fromisoformat(form["first_registered"])
+        except ValueError:
+            errors.append(_problem(("first_registered",), "date_parsing", form["first_registered"]))
     traded_as_gbr = "traded_as_gbr" in form
     first_registered = registered
     if traded_as_gbr:
@@ -271,41 +302,72 @@ def parse_form(form: Mapping[str, str]) -> FormState:
     while f"founders-{len(founders)}-share" in form:
         prefix = f"founders-{len(founders)}-"
         founders.append(
-            Founder(
-                share_percent=form[prefix + "share"],
-                role=form.get(prefix + "role", ""),
-                full_time=prefix + "full_time" in form,
-            )
+            {
+                "share_percent": form[prefix + "share"],
+                "role": form.get(prefix + "role", "").strip(),
+                "full_time": prefix + "full_time" in form,
+            }
         )
+    if not founders:
+        errors.append(_problem(("founders",), "missing", ""))
+    errors += [
+        _problem(("founders", i, "role"), "missing", "")
+        for i, f in enumerate(founders)
+        if not f["role"]
+    ]
     orders = []
     if form.get("order_description"):
         orders.append(
-            Order(
-                description=form["order_description"],
-                date=form.get("order_date", ""),
-                signed="order_signed" in form,
-            )
+            {
+                "description": form["order_description"],
+                "date": form.get("order_date", ""),
+                "signed": "order_signed" in form,
+            }
         )
-    answers = Answers(
-        city=place(form),
-        legal_form=form.get("legal_form", ""),
-        first_registered=first_registered,
-        founders=founders,
-        product=form.get("product", ""),
-        customers=form.get("customers", ""),
-        in_use=form.get("in_use", ""),
-        own_technology=form.get("own_technology", ""),
-        benefit=form.get("benefit", ""),
-        costs_12_months_eur=form.get("costs_12_months_eur", ""),
-        salaries_eur=form.get("salaries_eur", ""),
-        cash_after_orders_eur=form.get("cash_after_orders_eur") or None,
-        orders=orders,
-        funding_approved=[
-            line.strip() for line in form.get("funding_approved", "").splitlines() if line.strip()
-        ],
-        context=form.get("context", "").strip(),
-    )
+    elif form.get("order_date") or "order_signed" in form:
+        # A date or a tick without the order itself would otherwise be dropped without a word.
+        errors.append(_problem(("orders", 0, "description"), "missing", ""))
+    try:
+        answers = Answers(
+            city=place(form),
+            legal_form=form.get("legal_form", ""),
+            first_registered=first_registered,
+            founders=founders,
+            **{name: form.get(name, "").strip() for name in REQUIRED_TEXT},
+            costs_12_months_eur=form.get("costs_12_months_eur", ""),
+            salaries_eur=form.get("salaries_eur", ""),
+            cash_after_orders_eur=form.get("cash_after_orders_eur") or None,
+            orders=orders,
+            funding_approved=[
+                line.strip()
+                for line in form.get("funding_approved", "").splitlines()
+                if line.strip()
+            ],
+            context=form.get("context", "").strip(),
+        )
+    except ValidationError as e:
+        errors += e.errors()
+    if errors:
+        raise InvalidAnswers(errors)
     return FormState(answers, registered, traded_as_gbr)
+
+
+def warnings(state: FormState) -> list[str]:
+    """Answers that are allowed but look wrong: shown above the verdicts, never blocking them."""
+    a, text = state.answers, i18n.text
+    found = []
+    if state.registered and state.registered > DEMO_TODAY:
+        found.append(text("2. The registration date is in the future."))
+    total = sum(f.share_percent for f in a.founders)
+    if round(total, 2) != 100:
+        found.append(
+            text("3. The founders' shares add up to {total} %, not 100 %.", total=f"{total:g}")
+        )
+    if a.salaries_eur > a.costs_12_months_eur:
+        found.append(text("5. Salaries are higher than all costs; salaries are part of the costs."))
+    if any(o.date < DEMO_TODAY and not o.signed for o in a.orders):
+        found.append(text("6. The signing date has passed, but the order is not marked as signed."))
+    return found
 
 
 def answer_lines(state: FormState) -> list[str]:
@@ -385,6 +447,7 @@ def _screen(
         # Asked for by "Save and run the check"; arriving runs nothing, so context comes first.
         "autostart": "run" in form,
         "lines": answer_lines(state),
+        "warnings": warnings(state),
         "previous": previous,
         "done": done,
         "example": example,
@@ -392,9 +455,9 @@ def _screen(
     return templates.TemplateResponse(request, template, context)
 
 
-def _invalid(request: Request, error: ValidationError, headers: dict[str, str] | None = None):
+def _invalid(request: Request, errors: list[dict], headers: dict[str, str] | None = None):
     return templates.TemplateResponse(
-        request, "_invalid.html", {"problems": i18n.problems(error.errors())}, headers=headers
+        request, "_invalid.html", {"problems": i18n.problems(errors)}, headers=headers
     )
 
 
