@@ -1,13 +1,43 @@
 {# The fields of the six questions from INTENT.md, shared by the answers panel and the questionnaire. #}
+{% from "_icons.html" import icon %}
 {% set titles = ["Place and legal form", "First registration", "Owners and full-time", "Product and technology", "Costs and cash, next 12 months", "Signed and funded"] %}
+
+{# Basecoat's date picker, input version (Flatpickr underneath): type a date or pick one from the
+   calendar. The hidden date input posts YYYY-MM-DD and fires a bubbling change, so the form
+   re-checks as with any other field. The X clears it the way Basecoat documents: empty value, change. #}
+{% macro date_field(name, label, value, placeholder="Pick a date", side="bottom") %}
+<div class="date-picker field">
+  <label for="{{ name }}-text">{{ label }}</label>
+  <input type="date" name="{{ name }}" id="{{ name }}" value="{{ value or '' }}" hidden>
+  <div class="input-group">
+    <input type="text" id="{{ name }}-text" data-date-format="j M Y" placeholder="{{ placeholder }}">
+    <button type="button" class="btn" data-variant="ghost" data-size="icon-xs" aria-label="Clear {{ label | lower }}" data-clear-date
+            onclick="const f = document.getElementById('{{ name }}'); f.value = ''; f.dispatchEvent(new Event('change', {bubbles: true}))">{{ icon("x", "size-4") }}</button>
+    <div class="popover" data-align="end">
+      <button type="button" class="btn" data-variant="ghost" data-size="icon-xs" id="{{ name }}-trigger" aria-label="Choose a date"
+              aria-haspopup="dialog" aria-controls="{{ name }}-popup" aria-expanded="false">{{ icon("calendar", "size-4") }}</button>
+      <div id="{{ name }}-popup" data-popover data-side="{{ side }}" data-align="end" role="dialog" aria-label="{{ label }}" aria-hidden="true" class="w-max max-w-[min(90vw,40rem)] p-0">
+        <div class="calendar"></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endmacro %}
 
 {% macro fields(n) %}
 {% set a = state.answers %}
 {% if n == 1 %}
+{% set in_munich = a.city == "Munich" %}
+{% set state_name = "Bavaria" if in_munich else a.city.removeprefix("Elsewhere in ") %}
 <div class="grid grid-cols-2 gap-3">
   <div role="group" class="field">
-    <label for="city">City</label>
-    <input id="city" name="city" class="input" value="{{ a.city }}">
+    <label for="state">State</label>
+    <select id="state" name="state" class="select w-full">
+      <option value="" {{ "selected" if not state_name }}>Pick a state</option>
+      {% for s in ["Baden-Württemberg", "Bavaria", "Berlin", "Brandenburg", "Bremen", "Hamburg", "Hesse", "Lower Saxony", "Mecklenburg-Vorpommern", "North Rhine-Westphalia", "Rhineland-Palatinate", "Saarland", "Saxony", "Saxony-Anhalt", "Schleswig-Holstein", "Thuringia"] %}
+      <option {{ "selected" if s == state_name }}>{{ s }}</option>
+      {% endfor %}
+    </select>
   </div>
   <div role="group" class="field">
     <label for="legal_form">Legal form</label>
@@ -18,13 +48,12 @@
     </select>
   </div>
 </div>
+<label class="flex items-center gap-3 text-sm">
+  <input type="checkbox" role="switch" class="input" name="in_munich" {{ "checked" if in_munich }}>
+  Based in Munich
+</label>
 {% elif n == 2 %}
-<div role="group" class="field">
-  <label for="first_registered">Company registered on</label>
-  <input id="first_registered" name="first_registered" type="date" class="input"
-         value="{{ state.registered or '' }}">
-  <p>Leave empty if not founded yet.</p>
-</div>
+{{ date_field("first_registered", "Company registered on", state.registered, placeholder="Empty if not founded yet") }}
 {% elif n == 3 %}
 <div id="founders" class="space-y-3">{% include "_founders.html" %}</div>
 {% elif n == 4 %}
@@ -63,10 +92,8 @@
          value="{{ order.description if order }}">
 </div>
 <div class="flex items-end gap-3">
-  <div role="group" class="field flex-1">
-    <label for="order_date">Signing date</label>
-    <input id="order_date" name="order_date" type="date" class="input" value="{{ order.date if order }}">
-  </div>
+  {# Last field in the panel: open upwards, so the panel's own scroll area doesn't cut it off. #}
+  <div class="min-w-0 flex-1">{{ date_field("order_date", "Signing date", order.date if order, side="top") }}</div>
   <label class="flex h-8 items-center gap-2 text-sm">
     <input type="checkbox" class="input" name="order_signed" {{ "checked" if order and order.signed }}>
     Signed

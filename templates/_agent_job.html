@@ -1,0 +1,80 @@
+{# One run of an agent step: its log while it works (polled every two seconds), then its result. #}
+{% from "_icons.html" import icon %}
+{% from "_styles.html" import styles %}
+{% set c = job.context %}
+{% macro money(value) %}{{ "{:,.0f} €".format(value).replace(",", ".") }}{% endmacro %}
+{% macro quote(text, place) %}<blockquote class="border-l-2 border-border pl-3 text-sm text-muted-foreground">“{{ text }}” ({{ place }})</blockquote>{% endmacro %}
+
+<div class="space-y-3" {% if not job.done %}hx-get="/agents/jobs/{{ id }}" hx-trigger="every 2s" hx-swap="outerHTML"{% endif %}>
+  {% if job.log %}
+  <ul class="space-y-1 text-sm text-muted-foreground">
+    {% for line in job.log %}<li>{{ line }}</li>{% endfor %}
+    {% if not job.done %}<li class="flex items-center gap-2">{{ icon("loader-circle", "size-4 animate-spin motion-reduce:animate-none") }} Working…</li>{% endif %}
+  </ul>
+  {% endif %}
+
+  {% if job.error %}
+  <div class="alert" data-variant="destructive">{{ icon("circle-alert") }}<h2>Stopped</h2><section>{{ job.error }}</section></div>
+
+  {% elif job.done and job.step == "find" %}
+  <p class="text-sm font-medium">{{ c.programmes | length }} programmes found</p>
+  <ul class="space-y-1 text-sm">
+    {% for p in c.programmes %}
+    <li><a class="underline underline-offset-2" href="{{ p.source_url }}" target="_blank" rel="noopener">{{ p.title }}</a>
+      <span class="text-muted-foreground">· {{ p.state or p.level }}{% if p.funding_rate %} · {{ p.funding_rate | truncate(120) }}{% endif %}</span></li>
+    {% endfor %}
+  </ul>
+
+  {% elif job.done and job.step == "research" %}
+  {% for r in c.research %}
+  <article class="rounded-lg border border-border p-3 text-sm">
+    <h4 class="font-semibold"><a class="underline underline-offset-2" href="{{ r.source_url }}" target="_blank" rel="noopener">{{ r.name }}</a></h4>
+    <p class="text-muted-foreground">{{ r.kind }} · {{ r.amount }}{% if r.open_until %} · open until {{ r.open_until }}{% endif %}</p>
+    <p>{{ r.rules | length }} quoted rules · {{ r.facts | length }} facts · {{ r.experiences | length }} experiences from others · {{ r.unverified | length }} quotes left out as unverified</p>
+    {% if r.why_picked %}<p class="text-muted-foreground">Why: {{ r.why_picked }}</p>{% endif %}
+  </article>
+  {% else %}<p class="text-sm">Nothing saved.</p>{% endfor %}
+
+  {% elif job.done and job.step == "knockout" %}
+  {% for result, research in c.checked %}
+  {% set style = styles[result.verdict] %}
+  <article class="space-y-2 rounded-lg border border-border p-3 text-sm">
+    <span class="badge" {% if style.badge != "primary" %}data-variant="{{ style.badge }}"{% endif %}>{{ icon(style.icon) }} {{ style.label }}</span>
+    <h4 class="font-semibold">{{ research.name if research else result.programme_id }}</h4>
+    {% if result.closed %}<p>Closed.</p>{{ quote(result.closed.quote, result.closed.place) }}{% endif %}
+    {% for f in result.deciding %}<p>{{ f.reason }}</p>{{ quote(f.rule.quote, f.rule.place) }}{% endfor %}
+    {% for item in result.fixes %}<p>{{ icon("wrench", "inline size-4") }} {{ item }}</p>{% endfor %}
+    {% for item in result.questions %}<p>{{ icon("circle-help", "inline size-4") }} {{ item }}</p>{% endfor %}
+    {% for item in result.to_check %}<p class="text-muted-foreground">Check yourself: {{ item }}</p>{% endfor %}
+  </article>
+  {% endfor %}
+  {% for programme_id, reason in c.stopped %}<p class="text-sm text-muted-foreground">{{ programme_id }}: no verdict, {{ reason }}</p>{% endfor %}
+  {% if not c.checked and not c.stopped %}<p class="text-sm">No saved programmes yet: run the deep research first.</p>{% endif %}
+
+  {% elif job.done and job.step == "decide" %}
+  {% set titles = {"apply": "Apply", "fix": "Fix this to get this", "not_worth": "Not worth it", "ask": "Ask first"} %}
+  {% for outcome, result in c.decided %}
+  <article class="space-y-2 rounded-lg border border-border p-3 text-sm" {% if outcome.outcome == "not_worth" %}data-variant="destructive"{% endif %}>
+    <span class="badge" {% if outcome.outcome != "apply" %}data-variant="{{ 'destructive' if outcome.outcome == 'not_worth' else 'outline' }}"{% endif %}>{{ titles[outcome.outcome] }}</span>
+    <h4 class="font-semibold">{{ outcome.programme_id }} <span class="font-normal text-muted-foreground">{{ result.amount }}</span></h4>
+    {% if outcome.worth %}{% set w = outcome.worth %}
+    <p>{{ icon("euro", "inline size-4") }} Worth {{ money(w.low) }} to {{ money(w.high) }}: {{ money(w.amount) }} × your chance − {{ money(w.cost) }} of your time.</p>
+    {% else %}<p class="text-muted-foreground">No euro amount in the rules (or a loan), so no worth range.</p>{% endif %}
+    {% for text, place in outcome.rejected_by %}<p>Rejected by:</p>{{ quote(text, place) }}{% endfor %}
+    {% for gap in outcome.gaps %}<p>Gap: {{ gap.requirement }}</p>{{ quote(gap.quote, gap.place) }}<p>{{ icon("wrench", "inline size-4") }} Fix: {{ gap.fix }}</p>{% endfor %}
+    {% if outcome.outcome == "fix" %}<p>Unlocks: {{ ([outcome.programme_id] + outcome.unlocks) | join(", ") }}</p>{% endif %}
+    {% for q in outcome.questions %}<p>{{ icon("circle-help", "inline size-4") }} {{ q }}</p>{% endfor %}
+    {% if outcome.prepare_application %}
+    <button type="button" class="btn" data-size="sm" disabled data-tooltip="Drafting the application is the next step, not built yet">{{ icon("file-text") }} Prepare application</button>
+    {% endif %}
+  </article>
+  {% endfor %}
+  {% if c.links %}
+  <h4 class="pt-2 font-semibold">Combining grants</h4>
+  {% for link in c.links %}
+  <p class="text-sm"><strong>{{ link.first }}</strong> {{ {"together": "runs together with", "blocks": "blocks", "opens": "opens", "unclear": "unclear with"}[link.relation] }} <strong>{{ link.second }}</strong>: {{ link.reason }}</p>
+  {% for text, place in link.quotes %}{{ quote(text, place) }}{% endfor %}
+  {% endfor %}
+  {% elif c.decided %}<p class="text-sm text-muted-foreground">No quoted rule on combining these programmes, so no combination is shown.</p>{% endif %}
+  {% endif %}
+</div>
