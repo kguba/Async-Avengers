@@ -71,10 +71,10 @@
       <span class="text-sm text-muted-foreground max-sm:hidden">Should we apply?</span>
     </a>
     <div class="flex items-center gap-1">
-      <a href="#gap" class="btn rounded-full max-md:hidden" data-variant="ghost" data-size="sm">The gap</a>
-      <a href="#how" class="btn rounded-full max-md:hidden" data-variant="ghost" data-size="sm">How it works</a>
-      <a href="#team" class="btn rounded-full max-md:hidden" data-variant="ghost" data-size="sm">Team</a>
-      <a href="#decide" class="btn ml-1 rounded-full" data-accent data-size="sm">See it decide</a>
+      <a href="#gap" class="btn max-md:hidden" data-variant="ghost" data-size="sm">The gap</a>
+      <a href="#how" class="btn max-md:hidden" data-variant="ghost" data-size="sm">How it works</a>
+      <a href="#team" class="btn max-md:hidden" data-variant="ghost" data-size="sm">Team</a>
+      <a href="#decide" class="btn ml-1" data-accent data-size="sm">See it decide</a>
     </div>
   </nav>
 </header>
@@ -124,7 +124,7 @@
   </section>
 
   {# The gap: Lena's story #}
-  <section id="gap" class="scroll-mt-24 border-t border-border">
+  <section id="gap" class="scroll-mt-24">
     <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 md:grid-cols-2 md:py-24">
       {{ slot("story.webp", 1200, 800, "Lena at her desk late in the evening", "md:order-last") }}
       <div class="space-y-4">
@@ -138,7 +138,7 @@
   </section>
 
   {# 74% and the missing no #}
-  <section class="border-t border-border bg-muted/40">
+  <section class="band">
     <div class="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-2 md:py-24">
       <div class="space-y-4">
         <p class="text-7xl font-extrabold tracking-tight tabular-nums sm:text-8xl">74%</p>
@@ -171,7 +171,7 @@
   </section>
 
   {# The five verdicts #}
-  <section id="how" class="scroll-mt-24 border-t border-border">
+  <section id="how" class="scroll-mt-24">
     <div class="mx-auto max-w-6xl space-y-10 px-4 py-16 sm:px-6 md:py-24">
       <div class="max-w-2xl space-y-4">
         <p class="text-sm font-medium text-muted-foreground">How it works</p>
@@ -198,7 +198,7 @@
   </section>
 
   {# The live example: the real checker, through HTMX #}
-  <section id="decide" class="scroll-mt-24 border-t border-border bg-muted/40">
+  <section id="decide" class="band scroll-mt-24">
     <div class="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-5 md:py-24">
       <div class="space-y-6 md:col-span-2">
         <h2 class="text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">Change Lena's mind. Watch the answer change.</h2>
@@ -226,7 +226,7 @@
   </section>
 
   {# Why the no can be trusted #}
-  <section class="border-t border-border">
+  <section>
     <div class="mx-auto max-w-6xl space-y-10 px-4 py-16 sm:px-6 md:py-24">
       <h2 class="text-3xl font-extrabold tracking-tight sm:text-4xl">Why you can believe the no</h2>
       <div class="grid gap-4 md:grid-cols-3">
@@ -247,7 +247,7 @@
   </section>
 
   {# Team #}
-  <section id="team" class="scroll-mt-24 border-t border-border">
+  <section id="team" class="scroll-mt-24">
     <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 md:grid-cols-2 md:py-24">
       <div class="space-y-6">
         <p class="text-sm font-medium text-muted-foreground">Team</p>
@@ -276,7 +276,7 @@
   </section>
 
   {# Closing band #}
-  <section class="border-t border-border bg-muted/40">
+  <section class="band">
     <div class="mx-auto flex max-w-6xl flex-col items-start gap-6 px-4 py-16 sm:px-6 md:flex-row md:items-center md:justify-between">
       <h2 class="max-w-2xl text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">Every grant tool tells you what exists. Ours tells you what's worth it.</h2>
       <a href="/check?example=lena" class="btn shrink-0" data-accent data-size="lg">Try with Lena {{ icon("arrow-right") }}</a>
