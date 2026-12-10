@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
+{% from "_questions_dialog.html" import open_questions, questions_dialog %}
 
 {% block content %}
 <section class="empty rounded-xl border border-dashed px-6 py-12">
@@ -11,9 +12,10 @@
   <footer>
     <div class="flex flex-wrap justify-center gap-2">
       <a href="/check?example=lena" class="btn">Try with Lena {{ icon("arrow-right") }}</a>
-      <a href="/check/questions" class="btn" data-variant="outline">Check my company</a>
+      <a href="/check/questions" {{ open_questions() }} class="btn" data-variant="outline">Check my company</a>
     </div>
     <p class="text-sm text-muted-foreground">Lena is an invented founder with a Munich start-up.</p>
   </footer>
 </section>
+{{ questions_dialog() }}
 {% endblock %}

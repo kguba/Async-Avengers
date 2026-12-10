@@ -1,13 +1,12 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
 {% from "_styles.html" import styles %}
+{% from "_questions_dialog.html" import open_questions, questions_dialog %}
 
 {% block title %}Vorab · Should we apply?{% endblock %}
 
 {% block head %}
 <style>
-  /* The one accent colour, for primary buttons only; everything else stays monochrome. */
-  .btn[data-accent] { --color-primary: #b4532a; --color-primary-foreground: #fff; }
   html { scroll-behavior: smooth; }
   /* Typewriter: the line is revealed one step per character and the caret follows it,
      then blinks a few times and goes. Screen readers get the whole line at once. */
@@ -62,22 +61,7 @@
 {% endmacro %}
 
 {% block body %}
-{# A floating pill that stays in view: translucent, blurred, with Basecoat buttons as links. #}
-<header class="sticky top-3 z-20 px-3 sm:top-4">
-  <nav class="mx-auto flex max-w-4xl items-center justify-between gap-4 rounded-full border border-border bg-background/75 py-1.5 pr-1.5 pl-2 shadow-sm backdrop-blur-md" aria-label="Main">
-    <a href="/" class="flex items-center gap-2">
-      <span class="grid size-7 place-items-center rounded-full bg-primary text-primary-foreground" aria-hidden="true">{{ icon("stamp", "size-4") }}</span>
-      <span class="text-lg font-extrabold tracking-tight">Vorab</span>
-      <span class="text-sm text-muted-foreground max-sm:hidden">Should we apply?</span>
-    </a>
-    <div class="flex items-center gap-1">
-      <a href="#gap" class="btn max-md:hidden" data-variant="ghost" data-size="sm">The gap</a>
-      <a href="#how" class="btn max-md:hidden" data-variant="ghost" data-size="sm">How it works</a>
-      <a href="#team" class="btn max-md:hidden" data-variant="ghost" data-size="sm">Team</a>
-      <a href="#decide" class="btn ml-1" data-accent data-size="sm">See it decide</a>
-    </div>
-  </nav>
-</header>
+{% include "_nav.html" %}
 
 <main>
   {# Hero #}
@@ -112,7 +96,7 @@
         <p class="mx-auto max-w-2xl text-lg text-muted-foreground text-pretty">Vorab reads the fine print before you spend weeks on an application. Six questions, and it tells you: apply, fix something first, or walk away. With the rule behind every answer.</p>
         <div class="flex flex-wrap justify-center gap-3">
           <a href="/check?example=lena" class="btn" data-accent data-size="lg">Try with Lena {{ icon("arrow-right") }}</a>
-          <a href="/check/questions" class="btn" data-variant="outline" data-size="lg">Check my company</a>
+          <a href="/check/questions" {{ open_questions() }} class="btn" data-variant="outline" data-size="lg">Check my company</a>
         </div>
         <p class="text-sm text-muted-foreground">For start-ups and small companies in Germany</p>
       </div>
@@ -289,7 +273,7 @@
     <div class="space-y-3">
       <p class="text-lg font-extrabold tracking-tight">Vorab</p>
       <p class="text-sm text-muted-foreground">Should we apply? An honest answer for every funding programme, with the rule behind it.</p>
-      <a href="/check/questions" class="btn" data-accent data-size="sm">Check my company</a>
+      <a href="/check/questions" {{ open_questions() }} class="btn" data-accent data-size="sm">Check my company</a>
     </div>
     {% for heading, links in [
       ("Product", [("How it works", "#how"), ("Try with Lena", "/check?example=lena"), ("Team", "#team")]),
@@ -337,4 +321,5 @@
     </div>
   </div>
 </footer>
+{{ questions_dialog() }}
 {% endblock %}

@@ -1,0 +1,23 @@
+{% from "_icons.html" import icon %}
+{# "Check my company" opens the six questions over the page (Basecoat's dialog); without JavaScript
+   its link goes to /check/questions. The questions load the first time the dialog shows, so answers
+   survive closing and reopening. Escape, the X and a click outside close it. #}
+{% macro open_questions() %}onclick="event.preventDefault(); document.getElementById('questions-dialog').showModal()"{% endmacro %}
+
+{% macro questions_dialog() %}
+<dialog id="questions-dialog" class="dialog" aria-labelledby="questions-dialog-title" onclick="if (event.target === this) this.close()">
+  <div class="sm:max-w-xl max-sm:h-dvh max-sm:max-h-none max-sm:max-w-none max-sm:rounded-none max-sm:border-0">
+    <header>
+      <h2 id="questions-dialog-title">Check my company</h2>
+      <p>Six questions. Every verdict comes with the rule behind it.</p>
+    </header>
+    <section class="-m-1 overflow-y-auto p-1">
+      <div hx-get="/check/questions?fragment=1" hx-trigger="intersect once" hx-swap="outerHTML"
+           class="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground">
+        {{ icon("loader-circle", "size-4 animate-spin") }} Loading the questions
+      </div>
+    </section>
+    <button type="button" aria-label="Close" onclick="this.closest('dialog').close()">{{ icon("x") }}</button>
+  </div>
+</dialog>
+{% endmacro %}

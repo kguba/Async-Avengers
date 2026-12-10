@@ -62,6 +62,8 @@
     @layer base {
       *, ::before, ::after { border-color: var(--border); }
     }
+    /* The one accent colour, for primary buttons only; everything else stays monochrome. */
+    .btn[data-accent] { --color-primary: #b4532a; --color-primary-foreground: #fff; }
     /* A date field's X shows only while there is a date to clear. */
     .input-group:has(> input:placeholder-shown) > [data-clear-date] { display: none; }
     /* Back to top fades in over the first screen of scrolling; browsers without scroll timelines
@@ -75,6 +77,7 @@
 </head>
 <body class="min-h-screen bg-background text-foreground antialiased">
   {% block body %}
+  {% include "_nav.html" %}
   <main class="mx-auto max-w-3xl px-6 py-16">
     {% block content %}{% endblock %}
   </main>
