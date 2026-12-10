@@ -1,11 +1,12 @@
 {% from "_icons.html" import icon %}
 {% set a = state.answers %}
-{# One row per founder: share, role and full-time side by side under their headings. #}
-<div class="grid grid-cols-[5rem_minmax(0,1fr)_3.5rem_2rem] gap-x-2 text-xs text-muted-foreground">
-  <span>{{ t("Share") }}</span><span>{{ t("Role") }}</span><span class="text-center">{{ t("Full-time") }}</span>
+{# One row per founder: share, role and full-time side by side under their headings; the switch
+   sits at the right of its column, next to the remove button. #}
+<div class="grid grid-cols-[5rem_minmax(0,1fr)_3.5rem_1.75rem] gap-x-2 text-xs text-muted-foreground">
+  <span>{{ t("Share") }}</span><span>{{ t("Role") }}</span><span class="text-right">{{ t("Full-time") }}</span>
 </div>
 {% for founder in a.founders %}
-<div class="grid grid-cols-[5rem_minmax(0,1fr)_3.5rem_2rem] items-center gap-x-2">
+<div class="grid grid-cols-[5rem_minmax(0,1fr)_3.5rem_1.75rem] items-center gap-x-2">
   <div class="input-group">
     <input name="founders-{{ loop.index0 }}-share" type="number" min="0" max="100" step="any"
            aria-label="{{ t('Share in % of founder {n}', n=loop.index) }}" value="{{ '%g' % founder.share_percent }}">
@@ -13,7 +14,7 @@
   </div>
   <input name="founders-{{ loop.index0 }}-role" class="input" placeholder="{{ t('Role') }}"
          aria-label="{{ t('Role of founder {n}', n=loop.index) }}" value="{{ founder.role }}">
-  <input type="checkbox" role="switch" class="input justify-self-center" name="founders-{{ loop.index0 }}-full_time"
+  <input type="checkbox" role="switch" class="input justify-self-end" name="founders-{{ loop.index0 }}-full_time"
          aria-label="{{ t('Founder {n} works full-time', n=loop.index) }}" {{ "checked" if founder.full_time }}>
   {% if a.founders | length > 1 %}
   <button type="button" class="btn" data-variant="ghost" data-size="icon-sm"
