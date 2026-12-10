@@ -28,6 +28,18 @@
 </div>
 {% endmacro %}
 
+{% set verdict_labels = {"skip": ("skip", "x", "Skip"), "fix_first": ("fix_first", "wrench", "Fix first"),
+   "ask_first": ("ask_first", "circle-help", "Ask first"), "apply": ("apply", "check", "Apply"),
+   "apply_reduced": ("apply_less", "contrast", "Expect less")} %}
+{# Right answers wear their verdict's tone; a wrong one is plain, and a costly one (apply where the
+   answer was skip or fix first) is red. #}
+{% macro answer(given, expected) %}
+{% set tone, verdict_icon, label = verdict_labels.get(given, ("", "info", given or "None")) %}
+{% if given == expected %}<span class="badge" data-tone="{{ tone }}">{{ icon(verdict_icon) }} {{ label }}</span>
+{% elif given in ("apply", "apply_reduced") and expected in ("skip", "fix_first") %}<span class="badge" data-variant="destructive">{{ icon("circle-alert") }} {{ label }}</span>
+{% else %}<span class="badge" data-variant="outline">{{ label }}</span>{% endif %}
+{% endmacro %}
+
 {% set ours, chatbot = card.systems.ours, card.systems.baseline %}
 {% set systems = [("ours", ours), ("baseline", chatbot)] %}
 
@@ -40,7 +52,7 @@
   {{ run_at.strftime("%-d %b %Y, %H:%M") }} UTC.
 </p>
 
-<div class="mt-8 grid gap-4 sm:grid-cols-3" data-scorecard-headline>
+<div class="mt-8 grid gap-4 sm:grid-cols-2" data-scorecard-headline>
   {% for id, system in systems %}
   <section class="card gap-2 py-5">
     <section class="space-y-1">
@@ -65,18 +77,54 @@
     </section>
   </section>
   {% endif %}
+  {% if not stand_in %}
+  <section class="card gap-2 py-5">
+    <section class="space-y-1">
+      <p class="flex items-center gap-2 text-sm text-muted-foreground"><span class="badge" data-variant="destructive">{{ icon("circle-alert") }} Apply</span> when it should say Skip or Fix first</p>
+      <p class="text-4xl font-bold tabular-nums">{{ costly.ours[0] }} <span class="text-lg font-medium text-muted-foreground">of {{ costly.ours[1] }}</span></p>
+      <p class="text-xs text-muted-foreground">By our agent · plain chatbot: {{ costly.baseline[0] }} of {{ costly.baseline[1] }} answers</p>
+    </section>
+  </section>
+  {% endif %}
 </div>
 
-{% set verdict_labels = {"skip": ("skip", "x", "Skip: a dead end"), "fix_first": ("fix_first", "wrench", "Fix first"),
-   "ask_first": ("ask_first", "circle-help", "Ask first"), "apply": ("apply", "check", "Apply"),
-   "apply_reduced": ("apply_less", "contrast", "Apply, but expect less")} %}
+<section class="card mt-6">
+  <header>
+    <h2>Lena, side by side</h2>
+    <p>The demo story's own case. Red: told to apply where that costs weeks or the money.</p>
+  </header>
+  <section>
+    <div class="overflow-x-auto">
+      <table class="table" data-scorecard-story>
+        <thead>
+          <tr>
+            <th>Programme</th>
+            <th>Right answer</th>
+            <th>Plain chatbot ({{ chatbot.runs | length }} runs)</th>
+            <th>Our agent</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for programme_id, expected, said in story %}
+          <tr>
+            <td class="whitespace-normal">{{ names.get(programme_id, programme_id) }}</td>
+            <td>{{ answer(expected, expected) }}</td>
+            <td><span class="flex flex-wrap gap-1">{% for given in said.baseline %}{{ answer(given, expected) }}{% endfor %}</span></td>
+            <td><span class="flex flex-wrap gap-1">{% for given in said.ours %}{{ answer(given, expected) }}{% endfor %}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</section>
 <section class="card mt-6">
   <header>
     <h2>By verdict</h2>
     <p>Right out of the cases whose correct answer is each verdict.</p>
   </header>
   <section class="space-y-3">
-    {% for verdict, (tone, verdict_icon, label) in verdict_labels.items() if verdict in by_verdict.ours %}
+    {% for verdict, (tone, verdict_icon, label) in verdict_labels.items() if verdict in by_verdict.ours %}{% set label = "Skip: a dead end" if verdict == "skip" else label %}
     <div class="grid items-center gap-x-4 gap-y-1 sm:grid-cols-[13rem_minmax(0,1fr)_7rem]">
       <span><span class="badge" data-tone="{{ tone }}">{{ icon(verdict_icon) }} {{ label }}</span></span>
       <div class="space-y-1.5">

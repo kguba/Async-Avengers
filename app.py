@@ -258,6 +258,39 @@ def verdict_scores(key: dict, system: dict) -> dict[str, tuple[int, int, int]]:
     }
 
 
+def costly_applies(key: dict, system: dict) -> tuple[int, int]:
+    """How often a system said apply where the right answer was skip or fix first, out of how
+    many such answers over all runs: the mistake that costs a founder weeks or the money."""
+    said = [
+        run["verdicts"].get(case["id"], {}).get(programme_id) in ("apply", "apply_reduced")
+        for run in system["runs"]
+        for case in key["cases"]
+        for programme_id, expected in case["expected"].items()
+        if expected in ("skip", "fix_first")
+    ]
+    return sum(said), len(said)
+
+
+def story_answers(key: dict, systems: dict) -> list[tuple[str, str, dict[str, list[str]]]]:
+    """The demo story's case (the answer key's first): each programme's right verdict and what
+    every run of each system said."""
+    case = key["cases"][0]
+    return [
+        (
+            programme_id,
+            expected,
+            {
+                name: [
+                    run["verdicts"].get(case["id"], {}).get(programme_id, "")
+                    for run in system["runs"]
+                ]
+                for name, system in systems.items()
+            },
+        )
+        for programme_id, expected in case["expected"].items()
+    ]
+
+
 def case_hits(key: dict, system: dict) -> list[int]:
     """For every case and programme in the answer key, how many runs got its verdict right,
     best first: the page draws one square per case."""
@@ -284,6 +317,17 @@ def scorecard(request: Request):
         # Our side is scored on the stand-in checker until the knockout engine is merged.
         "stand_in": "fake checker" in card["systems"]["ours"]["label"],
         "hits": {name: case_hits(key, system) for name, system in card["systems"].items()},
+        "costly": {name: costly_applies(key, system) for name, system in card["systems"].items()},
+        # The chatbot's costly answers first: they are the point of the comparison.
+        "story": sorted(
+            story_answers(key, card["systems"]),
+            key=lambda row: (
+                -sum(
+                    given in ("apply", "apply_reduced") and row[1] in ("skip", "fix_first")
+                    for given in row[2]["baseline"]
+                )
+            ),
+        ),
         "by_verdict": {
             name: verdict_scores(key, system) for name, system in card["systems"].items()
         },

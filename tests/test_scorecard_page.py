@@ -48,6 +48,13 @@ def test_scorecard_leads_with_dead_ends_and_scores_each_verdict(tmp_path, monkey
     assert "2 right in all 3 runs, 3 only in some" in text
     # One square per case for each side.
     assert html.count("aspect-square") == 2 * 16
+    # The costly mistake: apply where the answer was skip or fix first.
+    assert "when it should say Skip or Fix first 0 of 9" in text
+    assert "plain chatbot: 11 of 27 answers" in text
+    # Lena's own case, the chatbot's costly answers first: the incubator she can't get.
+    story = visible_text(html[html.index("data-scorecard-story") : html.index("</table>")])
+    assert story.index("Munich Impact Incubator") < story.index("Sage Impact")
+    assert html.count('data-variant="destructive"') >= 1 + 6  # the tile, then 3 + 3 red answers
     # The demo tour's last step zooms in on this table.
     assert '<table class="table">' in html
 
