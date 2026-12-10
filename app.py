@@ -12,6 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import ValidationError
 
+import agents
 import demo
 from pipeline.fake_checker import DEMO_TODAY, check
 from pipeline.models import Answers, Founder, Order
@@ -23,6 +24,7 @@ MODEL = "claude-opus-5-5"
 app = FastAPI()
 app.mount("/static", StaticFiles(directory="static"), name="static")
 app.include_router(demo.router)
+app.include_router(agents.router)
 templates = Jinja2Templates(directory="templates")
 
 
