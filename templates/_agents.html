@@ -1,5 +1,6 @@
-{# The real pipeline, one button per step. Each posts the answers form and every input here, and
-   shows the run's log until it is done. These steps make paid Apify and Claude calls. #}
+{# The real pipeline, one button per step. Each posts the answers form and every agent input, and
+   shows the run's log until it is done. These steps make paid Apify and Claude calls. The company
+   page imports the macros and lays the steps out itself. #}
 {% from "_icons.html" import icon %}
 
 {% macro step(n, title, text, url, label, inputs="") %}
@@ -10,7 +11,7 @@
   </header>
   <section class="space-y-3">
     {% if inputs %}<div class="grid gap-3 sm:grid-cols-2">{{ inputs | safe }}</div>{% endif %}
-    <button type="button" class="btn" data-accent data-size="sm" hx-post="/agents/{{ url }}" hx-include="#answers, #agents input"
+    <button type="button" class="btn" data-accent data-size="sm" hx-post="/agents/{{ url }}" hx-include="#answers, [data-agent-input]"
             hx-target="#agent-{{ url }}" hx-indicator="#agent-{{ url }}-busy" hx-disabled-elt="this">
       {{ t(label) }} {{ icon("arrow-right") }}</button>
     <span id="agent-{{ url }}-busy" class="htmx-indicator">{{ icon("loader-circle", "size-4 animate-spin motion-reduce:animate-none") }}</span>
@@ -22,7 +23,7 @@
 {% macro field(name, label, value, type="text") %}
 <div class="grid gap-1.5">
   <label class="label" for="agent-{{ name }}">{{ t(label) }}</label>
-  <input class="input" id="agent-{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ value }}">
+  <input class="input" id="agent-{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ value }}" data-agent-input>
 </div>
 {% endmacro %}
 

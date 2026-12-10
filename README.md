@@ -22,6 +22,8 @@ uv run uvicorn app:app --reload  # open http://127.0.0.1:8000
 
 `/` is the Vorab landing page; the check itself is at `/check` (`/check?example=lena` loads Lena).
 
+"Prepare application" fills online forms in your own Google Chrome. Without Chrome, run `uv run playwright install chromium` once. It opens a visible window, fills only what the draft answers, and never sends the form.
+
 ### Landing page images
 
 Drop these into `static/img/`; until a file is there, the page shows a muted box of the same shape.

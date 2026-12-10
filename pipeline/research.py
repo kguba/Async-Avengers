@@ -32,7 +32,7 @@ SEARCHES = {
     "research": {"effort": "medium", "searches": 3, "fetches": 4},
     "experiences": {"effort": "low", "searches": 3, "fetches": 2},
 }
-# Set to {"speed": "fast"} by --fast: faster output at twice the price per token.
+# Set to {"speed": "fast"} by --fast or FAST_MODE=1: faster output at twice the price per token.
 SPEED: dict = {}
 
 
@@ -331,7 +331,7 @@ def main() -> None:
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    with ThreadPoolExecutor(max_workers=5) as pool:
+    with ThreadPoolExecutor(max_workers=10) as pool:
         jobs = [(p, pool.submit(research_programme, answers, p, why)) for p, why in picks]
         for programme, job in jobs:
             try:

@@ -63,7 +63,8 @@
 
   <div class="max-sm:pt-4">{% include "_screen.html" %}</div>
 
-  {% include "_agents.html" %}
+  {# Your own company has these steps in its flow beside the answers. #}
+  {% if example %}{% include "_agents.html" %}{% endif %}
 
   <p class="mt-12 text-xs text-muted-foreground"><a class="underline underline-offset-2" href="/status">{{ t("Claude connection") }}</a></p>
 </main>

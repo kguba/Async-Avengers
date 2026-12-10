@@ -132,7 +132,7 @@ def check_all(client, answers: Answers, ids: list[str]) -> list[tuple[str, Check
         rules, research = knockout.load_programme(programme_id)
         return knockout.check_programme(client, answers, rules, date.today(), research), research
 
-    with ThreadPoolExecutor(max_workers=5) as pool:
+    with ThreadPoolExecutor(max_workers=10) as pool:
         jobs = [(p, pool.submit(run, p)) for p in ids]
         done = []
         for programme_id, job in jobs:

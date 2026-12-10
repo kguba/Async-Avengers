@@ -27,7 +27,7 @@ import anthropic
 from pydantic import BaseModel, TypeAdapter
 
 from pipeline.models import Answers, Rule
-from pipeline.research import Experience, Fact, Research
+from pipeline.research import SPEED, Experience, Fact, Research
 
 MODEL = "claude-opus-5-5"
 # On a refusal, the API re-runs the request on the fallback model it picks for that category.
@@ -153,8 +153,10 @@ def judge_rules(
         max_tokens=16000,
         betas=[FALLBACK_BETA],
         fallbacks="default",
-        output_config={"effort": "medium"},
+        # Each rule is a short judgement against a quote; low effort answers much sooner.
+        output_config={"effort": "low"},
         output_format=RuleChecks,
+        **SPEED,
         system=PROMPT.read_text(),
         messages=[
             {
@@ -231,7 +233,7 @@ def main(argv: list[str] | None = None) -> None:
         rules, research = load_programme(programme_id)
         return check_programme(client, answers, rules, date.today(), research)
 
-    with ThreadPoolExecutor(max_workers=5) as pool:
+    with ThreadPoolExecutor(max_workers=10) as pool:
         for programme_id, job in [(p, pool.submit(run, p)) for p in ids]:
             try:
                 result = job.result()
