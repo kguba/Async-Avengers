@@ -112,6 +112,8 @@ def test_ticking_both_kfw_fixes_turns_kfw_to_apply():
     kfw = html[html.index('id="card-kfw-startgeld"') :]
     assert kfw.index('data-verdict="apply"') < kfw.index("</article>")
     assert "2 of 6 done" in next_steps(html)
+    assert re.findall(r'data-row="apply"(.*?)</li>', html, re.S)[0].count("KfW StartGeld") == 1
+    assert 'data-row="fix_first"' not in html
 
 
 def test_check_my_company_opens_the_questions_in_a_dialog():

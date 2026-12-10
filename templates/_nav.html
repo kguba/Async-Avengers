@@ -1,9 +1,10 @@
 {% from "_icons.html" import icon %}
 {# A floating pill that stays in view: translucent, blurred, with Basecoat buttons as links. Off the
    landing page the links lead back to its sections; on a phone it scrolls away there, so it never
-   covers the results page's own sticky summary. #}
+   covers the results page's own sticky summary. There its top margin matches the sticky offset, so the
+   pill never slides onto the page below. #}
 {% set home = "" if request.url.path == "/" else "/" %}
-<header class="{{ 'sticky' if not home else 'sm:sticky' }} top-3 z-20 px-3 sm:top-4 {{ 'pt-3 sm:pt-4' if home }}">
+<header class="{{ 'sticky' if not home else 'sm:sticky' }} top-3 z-20 px-3 sm:top-4 {{ 'mt-3 mb-5 sm:mt-4 sm:mb-8' if home }}">
   <nav class="mx-auto flex max-w-4xl items-center justify-between gap-4 rounded-full border border-border bg-background/75 py-1.5 pr-1.5 pl-2 shadow-sm backdrop-blur-md" aria-label="{{ t('Main') }}">
     <a href="/" class="flex items-center gap-2">
       <span class="grid size-7 place-items-center rounded-full bg-primary text-primary-foreground" aria-hidden="true">{{ icon("stamp", "size-4") }}</span>

@@ -28,17 +28,20 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 app.include_router(demo.router)
 app.include_router(agents.router)
 templates = Jinja2Templates(directory="templates")
+# Cookies are shared by every port on a host, so a name of our own and no expiry: German lasts
+# only while this browser stays open, and an old year-long "lang" cookie no longer applies.
+LANG_COOKIE = "vorab_lang"
 
 
 @app.middleware("http")
 async def language(request: Request, call_next):
-    """English unless ?lang=de or the lang cookie says German; ?lang= also sets the cookie."""
+    """English unless ?lang=de or the language cookie says German; ?lang= also sets the cookie."""
     chosen = request.query_params.get("lang")
-    saved = request.cookies.get("lang")
+    saved = request.cookies.get(LANG_COOKIE)
     i18n.lang.set(chosen if chosen in i18n.LANGS else saved if saved in i18n.LANGS else "en")
     response = await call_next(request)
     if chosen in i18n.LANGS:
-        response.set_cookie("lang", chosen, max_age=60 * 60 * 24 * 365, samesite="lax")
+        response.set_cookie(LANG_COOKIE, chosen, samesite="lax")
     return response
 
 
