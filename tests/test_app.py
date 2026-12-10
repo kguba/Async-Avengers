@@ -232,7 +232,8 @@ def test_invalid_answer_is_explained_instead_of_failing():
 def test_landing_leads_to_lenas_check_and_an_empty_one():
     html = client.get("/").text
 
-    assert "One sentence can kill your grant. We find it first." in html
+    assert "One sentence can kill your grant." in html
+    assert '<span class="type"><span>We find it first.</span></span>' in html
     assert 'href="/check?example=lena"' in html and 'href="/check"' in html
     assert "Not every no is a no." in html
     assert "/connection" not in html
