@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Status · Should we apply?{% endblock %}
+
+{% block content %}
+<a class="text-sm text-muted-foreground underline underline-offset-2" href="/">Back to the check</a>
+<section class="card mt-6">
+  <header>
+    <h2>Claude connection</h2>
+    <p>Sends one short request to check the API key in <code>.env</code>.</p>
+  </header>
+  <section class="space-y-4">
+    <div class="flex items-center gap-4">
+      <button class="btn" hx-post="/connection" hx-target="#connection" hx-indicator="#checking">
+        Check the Claude connection
+      </button>
+      <span id="checking" class="htmx-indicator text-sm text-muted-foreground">Checking…</span>
+    </div>
+    <div id="connection"></div>
+  </section>
+</section>
+{% endblock %}

@@ -1,18 +1,34 @@
 {% extends "base.html" %}
 
 {% block body %}
-<main class="mx-auto max-w-6xl px-6 py-10">
-  <h1 class="text-3xl font-semibold tracking-tight">Should we apply?</h1>
-  <p class="mt-2 text-muted-foreground">Answer six questions and see, for each funding programme, whether it is worth applying and the rule behind it.</p>
+<header class="border-b border-border">
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-4 sm:px-6">
+    <div>
+      <h1 class="text-lg font-semibold tracking-tight">Should we apply?</h1>
+      <p class="text-sm text-muted-foreground">Lena · Zweitschicht, Munich</p>
+    </div>
+    <span class="badge" data-variant="outline">Example data</span>
+  </div>
+</header>
 
-  <div id="screen" class="mt-8">{% include "_screen.html" %}</div>
+{# The phone tabs are radio buttons: CSS shows one panel at a time, no script needed. #}
+<main class="group/view mx-auto max-w-6xl px-4 pb-10 sm:px-6 sm:pt-6">
+  <div class="sticky top-0 z-10 -mx-4 border-b border-border bg-background px-4 py-3 sm:hidden">
+    <div id="summary-bar">{% include "_summary.html" %}</div>
+    <div class="tabs mt-3">
+      <div role="tablist" aria-orientation="horizontal" class="w-full">
+        <label role="tab" class="has-checked:bg-background has-checked:text-foreground has-checked:shadow-sm dark:has-checked:bg-muted-foreground/25">
+          <input type="radio" name="view" id="view-results" class="sr-only" checked>Results
+        </label>
+        <label role="tab" class="has-checked:bg-background has-checked:text-foreground has-checked:shadow-sm dark:has-checked:bg-muted-foreground/25">
+          <input type="radio" name="view" id="view-answers" class="sr-only">Answers
+        </label>
+      </div>
+    </div>
+  </div>
 
-  <section class="mt-16 flex flex-wrap items-center gap-4 border-t border-border pt-6 text-sm text-muted-foreground">
-    <span>Claude connection</span>
-    <button class="btn" data-variant="outline" data-size="sm" hx-post="/connection" hx-target="#connection"
-            hx-indicator="#checking">Check</button>
-    <span id="checking" class="htmx-indicator">Checking…</span>
-    <div id="connection" class="w-full empty:hidden"></div>
-  </section>
+  <div class="max-sm:pt-4">{% include "_screen.html" %}</div>
+
+  <p class="mt-12 text-xs text-muted-foreground"><a class="underline underline-offset-2" href="/status">Claude connection</a></p>
 </main>
 {% endblock %}

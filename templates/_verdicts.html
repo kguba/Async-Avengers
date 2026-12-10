@@ -1,53 +1,70 @@
-{# label, badge variant, accent colour per verdict #}
-{% set styles = {
-  "skip": ("Skip", "destructive", "border-l-stone-400 dark:border-l-stone-500"),
-  "ask_first": ("Ask first", "outline", "border-l-violet-500"),
-  "fix_first": ("Fix first", "secondary", "border-l-amber-500"),
-  "apply_less": ("Apply, but expect less", "secondary", "border-l-sky-500"),
-  "apply": ("Apply", "primary", "border-l-emerald-500"),
-} %}
-{% set counts = [
-  (results | selectattr("verdict", "in", ["apply", "apply_less"]) | list | length, "apply"),
-  (results | selectattr("verdict", "equalto", "fix_first") | list | length, "fix"),
-  (results | selectattr("verdict", "equalto", "ask_first") | list | length, "ask"),
-  (results | selectattr("verdict", "equalto", "skip") | list | length, "skip"),
-] %}
+{% from "_styles.html" import styles %}
 
-<p class="text-lg font-medium tabular-nums">
-  {% for count, word in counts %}{{ count }} {{ word }}{{ " · " if not loop.last }}{% endfor %}
-</p>
-<p class="mt-1 text-xs text-muted-foreground">Example results while the rule checker is built.</p>
-
-<div class="mt-4 space-y-3">
-  {% for result in results %}
-  {% set label, variant, accent = styles[result.verdict] %}
-  <article class="card border-l-4 {{ accent }}" data-verdict="{{ result.verdict }}">
-    <header>
-      <h2 {% if result.verdict == "skip" %}class="text-muted-foreground"{% endif %}>{{ result.programme }}</h2>
-      <p>{{ result.reason }}</p>
-      <div class="card-action">
-        <span class="badge" data-variant="{{ variant }}">{{ label }}</span>
+{% macro card(result) %}
+{% set style = styles[result.verdict] %}
+<article class="card border-l-4 {{ style.edge }}" data-verdict="{{ result.verdict }}">
+  <header>
+    <p class="text-base font-semibold {{ style.text }}">{{ style.label }}</p>
+    <h2 class="text-xl">{{ result.programme }}</h2>
+    <p>{{ result.reason }}</p>
+  </header>
+  <section class="space-y-4">
+    <dl class="grid gap-4 {{ 'grid-cols-2' if result.amount }}">
+      {% if result.amount %}
+      <div>
+        <dt class="text-xs text-muted-foreground">Amount</dt>
+        <dd class="text-2xl font-semibold tabular-nums">{{ result.amount }}</dd>
       </div>
-    </header>
-    <section class="space-y-3">
-      {% if result.fixes %}
-      <ul class="list-disc space-y-1 pl-5">
-        {% for fix in result.fixes %}<li>{{ fix }}</li>{% endfor %}
-      </ul>
       {% endif %}
-      <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        {% if result.amount %}<span class="text-base font-semibold tabular-nums">{{ result.amount }}</span>{% endif %}
-        <span class="text-muted-foreground">{{ result.deadline }}</span>
+      <div>
+        <dt class="text-xs text-muted-foreground">Deadline</dt>
+        <dd class="text-2xl font-semibold">{{ result.deadline }}</dd>
+        {% if result.deadline_note %}<dd class="text-xs text-muted-foreground">{{ result.deadline_note }}</dd>{% endif %}
       </div>
-      <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs">
-        {% if result.programme_url != result.source_url %}
-        <a class="underline underline-offset-2 hover:text-muted-foreground" href="{{ result.programme_url }}"
-           target="_blank" rel="noopener">Programme page</a>
-        {% endif %}
-        <a class="text-muted-foreground underline underline-offset-2 hover:text-foreground"
-           href="{{ result.source_url }}" target="_blank" rel="noopener">Source: {{ result.source_label }}</a>
-      </div>
-    </section>
-  </article>
-  {% endfor %}
+    </dl>
+    {% if result.fixes %}
+    <div class="rounded-lg bg-muted p-3">
+      <p class="flex justify-between gap-2 font-medium">To do first <span class="text-muted-foreground">0 of {{ result.fixes | length }} done</span></p>
+      <ul class="mt-2 space-y-1.5">
+        {% for fix in result.fixes %}
+        <li class="flex gap-2"><span class="mt-0.5 size-4 shrink-0 rounded border border-border bg-background"></span>{{ fix }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+    {% if result.question %}
+    <div class="rounded-lg bg-muted p-3">
+      <p class="text-xs text-muted-foreground">Ask them</p>
+      <p class="mt-1 font-medium">“{{ result.question }}”</p>
+    </div>
+    {% endif %}
+    <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs">
+      {% if result.programme_url != result.source_url %}
+      <a class="underline underline-offset-2" href="{{ result.programme_url }}" target="_blank" rel="noopener">Programme page</a>
+      {% endif %}
+      <a class="text-muted-foreground underline underline-offset-2 hover:text-foreground" href="{{ result.source_url }}"
+         target="_blank" rel="noopener">Source: {{ result.source_label }}</a>
+    </div>
+  </section>
+</article>
+{% endmacro %}
+
+{% set skipped = results | selectattr("verdict", "equalto", "skip") | list %}
+
+<div class="mb-4 max-sm:hidden">{% include "_summary.html" %}</div>
+
+<div class="space-y-4">
+  {% for result in results if result.verdict != "skip" %}{{ card(result) }}{% endfor %}
+
+  {% if skipped %}
+  <details class="group rounded-xl border border-border" data-skipped>
+    <summary class="flex cursor-pointer items-center justify-between px-4 py-3 text-sm font-medium text-muted-foreground hover:text-foreground">
+      Skipped ({{ skipped | length }})
+      <span class="min-w-0 truncate pl-4 text-xs font-normal">{{ skipped | map(attribute="programme") | join(" · ") }}</span>
+    </summary>
+    <div class="space-y-4 p-4 pt-0">
+      {% for result in skipped %}{{ card(result) }}{% endfor %}
+    </div>
+  </details>
+  {% endif %}
 </div>

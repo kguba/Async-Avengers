@@ -49,7 +49,7 @@ async def check_answers(request: Request):
         state = parse_form(await request.form())
     except ValidationError as e:
         return _invalid(request, e)
-    return templates.TemplateResponse(request, "_verdicts.html", {"results": check(state.answers)})
+    return _screen(request, "_checked.html", state)
 
 
 @app.post("/founders", response_class=HTMLResponse)
@@ -66,7 +66,12 @@ async def change_founders(request: Request):
         founders.append(Founder(share_percent=0, role="", full_time=True))
     elif action.startswith("remove-"):
         founders.pop(int(action.removeprefix("remove-")))
-    return _screen(request, "_screen.html", state)
+    return _screen(request, "_founders_changed.html", state)
+
+
+@app.get("/status", response_class=HTMLResponse)
+def status(request: Request):
+    return templates.TemplateResponse(request, "status.html")
 
 
 def parse_form(form: Mapping[str, str]) -> FormState:
@@ -118,8 +123,38 @@ def parse_form(form: Mapping[str, str]) -> FormState:
     return FormState(answers, registered, traded_as_gbr)
 
 
+def answer_lines(state: FormState) -> list[str]:
+    """One short line per question, shown while its fields are folded away."""
+    a = state.answers
+    registered = f"Registered {state.registered:%B %Y}" if state.registered else "Not founded yet"
+    full_time = sum(f.full_time for f in a.founders)
+    founders = f"{len(a.founders)} founder{'' if len(a.founders) == 1 else 's'}, " + (
+        "all full-time" if full_time == len(a.founders) else f"{full_time} full-time"
+    )
+    product = a.product.split(" that ")[0]
+    if a.own_technology:
+        product += f", {a.own_technology[0].lower()}{a.own_technology[1:]}"
+    salaries = f"€{a.salaries_eur:,} salaries" if a.salaries_eur else "no salaries"
+    signed = "no orders"
+    if a.orders:
+        order = a.orders[0]
+        days = (order.date - date.today()).days
+        when = {0: "today", 1: "tomorrow"}.get(days, f"on {order.date.day} {order.date:%b %Y}")
+        signed = f"{order.description} order, " + ("signed" if order.signed else f"signing {when}")
+    if a.funding_approved:
+        signed += f", {len(a.funding_approved)} funding approved"
+    return [
+        f"{a.city} · {a.legal_form}",
+        registered,
+        founders,
+        product,
+        f"€{a.costs_12_months_eur:,} costs, {salaries}",
+        signed[0].upper() + signed[1:],
+    ]
+
+
 def _screen(request: Request, template: str, state: FormState):
-    context = {"state": state, "results": check(state.answers)}
+    context = {"state": state, "results": check(state.answers), "lines": answer_lines(state)}
     return templates.TemplateResponse(request, template, context)
 
 
@@ -144,7 +179,7 @@ def lena() -> Answers:
         product="Software that helps small companies keep employees who care for a parent",
         customers="Small companies",
         in_use="Works and is sold to four small companies",
-        own_technology="None: built on existing AI",
+        own_technology="Built on existing AI",
         benefit="Carers keep their jobs",
         costs_12_months_eur=20_000,
         salaries_eur=0,

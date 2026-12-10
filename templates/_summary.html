@@ -1,0 +1,13 @@
+{% from "_styles.html" import verdict_order, styles, groups %}
+<div class="flex h-3 w-full overflow-hidden rounded-full bg-muted" role="img"
+     aria-label="{% for v in verdict_order if results | selectattr('verdict', 'equalto', v) | list %}{{ results | selectattr('verdict', 'equalto', v) | list | length }} {{ styles[v].label }}{{ ', ' if not loop.last }}{% endfor %}">
+  {% for v in verdict_order %}
+  {% set n = results | selectattr("verdict", "equalto", v) | list | length %}
+  {% if n %}<div class="{{ styles[v].bar }} border-r-2 border-background last:border-r-0" style="width: {{ n / results | length * 100 }}%"></div>{% endif %}
+  {% endfor %}
+</div>
+<p class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium tabular-nums" data-summary>
+  {% for verdicts, word, dot in groups %}
+  <span class="flex items-center gap-1.5"><span class="size-2 rounded-full {{ dot }}"></span>{{ results | selectattr("verdict", "in", verdicts) | list | length }} {{ word }}</span>
+  {% endfor %}
+</p>
