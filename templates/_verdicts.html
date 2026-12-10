@@ -15,7 +15,7 @@
 <article id="card-{{ result.id }}" class="card" data-verdict="{{ result.verdict }}" {{ "data-changed" if changed }}
          style="view-transition-name: card-{{ result.id }}">
   <header>
-    <span class="badge" {% if style.badge != "primary" %}data-variant="{{ style.badge }}"{% endif %}
+    <span class="badge mb-1" {% if style.badge != "primary" %}data-variant="{{ style.badge }}"{% endif %}
           style="view-transition-name: badge-{{ result.id }}">{{ icon(style.icon) }} {{ style.label }}</span>
     <h2 class="text-lg {{ 'text-muted-foreground' if result.verdict == 'skip' }}">{{ result.programme }}</h2>
     <p>{{ result.reason }}{% if result.decides %} {{ result.decides }}{% endif %}</p>
@@ -72,13 +72,13 @@
     </a>
     {% endif %}
   </section>
-  <footer class="flex flex-wrap gap-2">
+  <footer class="flex flex-wrap items-center gap-x-4 gap-y-2">
     {% if result.programme_url != result.source_url %}
     <a class="btn" data-variant="outline" data-size="sm" href="{{ result.programme_url }}" target="_blank" rel="noopener">Programme page {{ icon("external-link") }}</a>
     {% endif %}
-    <a class="btn max-w-full" data-variant="ghost" data-size="sm" href="{{ result.source_url }}" target="_blank" rel="noopener">
-      <span class="truncate">Source: {{ result.source_label }}</span>
-    </a>
+    {# A plain link, as Basecoat's map says for sources, so its text lines up with the card. #}
+    <a class="min-w-0 truncate text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+       href="{{ result.source_url }}" target="_blank" rel="noopener">Source: {{ result.source_label }}</a>
   </footer>
 </article>
 {% endmacro %}
@@ -99,17 +99,16 @@
   {% for result in results if result.verdict != "skip" %}{{ card(result) }}{% endfor %}
 
   {% if skipped %}
-  <details class="card group gap-0 py-0" data-skipped>
-    <summary class="btn w-full justify-between rounded-xl px-6 py-6" data-variant="ghost">
+  {# Basecoat's collapsible: the skipped cards open below at full width, like the others. #}
+  <details class="group space-y-4" data-skipped>
+    <summary class="btn h-auto w-full justify-between rounded-xl px-4 py-3" data-variant="outline">
       <span class="marker">{{ icon("x") }}<span>Skipped ({{ skipped | length }})</span></span>
       <span class="flex min-w-0 items-center gap-2 text-xs font-normal text-muted-foreground">
         <span class="min-w-0 truncate max-sm:hidden">{{ skipped | map(attribute="programme") | join(" · ") }}</span>
         {{ icon("chevron-down", "transition-transform group-open:rotate-180 motion-reduce:transition-none") }}
       </span>
     </summary>
-    <div class="space-y-4 px-6 pb-6">
-      {% for result in skipped %}{{ card(result) }}{% endfor %}
-    </div>
+    {% for result in skipped %}{{ card(result) }}{% endfor %}
   </details>
   {% endif %}
 </div>

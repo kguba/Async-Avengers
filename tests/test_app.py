@@ -70,7 +70,7 @@ def test_index_lists_lenas_verdicts_best_first_with_skips_folded_away():
     skipped = html[html.index("data-skipped") :]
     assert "Skipped (2)" in skipped
     assert "Munich Impact Incubator" in skipped and "Nachhaltig wirken" in skipped
-    assert '<details class="card group gap-0 py-0" data-skipped>' in html
+    assert '<details class="group space-y-4" data-skipped>' in html
     # Lena's six results: one of each verdict and two skips.
     assert [v for v in verdict_order(html)].count("skip") == 2
 
