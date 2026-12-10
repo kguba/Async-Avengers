@@ -5,16 +5,16 @@
 {# Basecoat's date picker, input version (Flatpickr underneath): type a date or pick one from the
    calendar. The hidden date input posts YYYY-MM-DD and fires a bubbling change, so the form
    re-checks as with any other field. The X clears it the way Basecoat documents: empty value, change. #}
-{% macro date_field(name, label, value, placeholder="Pick a date", side="bottom") %}
+{% macro date_field(name, label, value, placeholder="", side="bottom") %}
 <div class="date-picker field">
   <label for="{{ name }}-text">{{ label }}</label>
   <input type="date" name="{{ name }}" id="{{ name }}" value="{{ value or '' }}" hidden>
   <div class="input-group">
-    <input type="text" id="{{ name }}-text" data-date-format="j M Y" placeholder="{{ placeholder }}">
-    <button type="button" class="btn" data-variant="ghost" data-size="icon-xs" aria-label="Clear {{ label | lower }}" data-clear-date
+    <input type="text" id="{{ name }}-text" data-date-format="{{ 'd.m.Y' if lang() == 'de' else 'j M Y' }}" placeholder="{{ placeholder or t('Pick a date') }}">
+    <button type="button" class="btn" data-variant="ghost" data-size="icon-xs" aria-label="{{ t('Clear {label}', label=label if lang() == 'de' else label | lower) }}" data-clear-date
             onclick="const f = document.getElementById('{{ name }}'); f.value = ''; f.dispatchEvent(new Event('change', {bubbles: true}))">{{ icon("x", "size-4") }}</button>
     <div class="popover" data-align="end">
-      <button type="button" class="btn" data-variant="ghost" data-size="icon-xs" id="{{ name }}-trigger" aria-label="Choose a date"
+      <button type="button" class="btn" data-variant="ghost" data-size="icon-xs" id="{{ name }}-trigger" aria-label="{{ t('Choose a date') }}"
               aria-haspopup="dialog" aria-controls="{{ name }}-popup" aria-expanded="false">{{ icon("calendar", "size-4") }}</button>
       <div id="{{ name }}-popup" data-popover data-side="{{ side }}" data-align="end" role="dialog" aria-label="{{ label }}" aria-hidden="true" class="w-max max-w-[min(90vw,40rem)] p-0">
         <div class="calendar"></div>
@@ -31,29 +31,32 @@
 {% set state_name = "Bavaria" if in_munich else a.city.removeprefix("Elsewhere in ") %}
 <div class="grid grid-cols-2 gap-3">
   <div role="group" class="field">
-    <label for="state">State</label>
+    <label for="state">{{ t("State") }}</label>
     <select id="state" name="state" class="select w-full">
-      <option value="" {{ "selected" if not state_name }}>Pick a state</option>
-      {% for s in ["Baden-Württemberg", "Bavaria", "Berlin", "Brandenburg", "Bremen", "Hamburg", "Hesse", "Lower Saxony", "Mecklenburg-Vorpommern", "North Rhine-Westphalia", "Rhineland-Palatinate", "Saarland", "Saxony", "Saxony-Anhalt", "Schleswig-Holstein", "Thuringia"] %}
-      <option {{ "selected" if s == state_name }}>{{ s }}</option>
+      <option value="" {{ "selected" if not state_name }}>{{ t("Pick a state") }}</option>
+      {# The value stays English, as the rules read it; the list is sorted by the name shown. #}
+      {% set options = [] %}
+      {% for s in ["Baden-Württemberg", "Bavaria", "Berlin", "Brandenburg", "Bremen", "Hamburg", "Hesse", "Lower Saxony", "Mecklenburg-Vorpommern", "North Rhine-Westphalia", "Rhineland-Palatinate", "Saarland", "Saxony", "Saxony-Anhalt", "Schleswig-Holstein", "Thuringia"] %}{% set _ = options.append((t(s), s)) %}{% endfor %}
+      {% for shown, s in options | sort %}
+      <option value="{{ s }}" {{ "selected" if s == state_name }}>{{ shown }}</option>
       {% endfor %}
     </select>
   </div>
   <div role="group" class="field">
-    <label for="legal_form">Legal form</label>
+    <label for="legal_form">{{ t("Legal form") }}</label>
     <select id="legal_form" name="legal_form" class="select w-full">
       {% for form in ["GmbH", "UG", "gGmbH", "GbR", "not founded"] %}
-      <option {{ "selected" if a.legal_form == form }}>{{ form }}</option>
+      <option value="{{ form }}" {{ "selected" if a.legal_form == form }}>{{ t(form) }}</option>
       {% endfor %}
     </select>
   </div>
 </div>
 <label class="flex items-center gap-3 text-sm">
   <input type="checkbox" role="switch" class="input" name="in_munich" {{ "checked" if in_munich }}>
-  Based in Munich
+  {{ t("Based in Munich") }}
 </label>
 {% elif n == 2 %}
-{{ date_field("first_registered", "Company registered on", state.registered, placeholder="Empty if not founded yet") }}
+{{ date_field("first_registered", t("Company registered on"), state.registered, placeholder=t("Empty if not founded yet")) }}
 {% elif n == 3 %}
 <div id="founders" class="space-y-3">{% include "_founders.html" %}</div>
 {% elif n == 4 %}
@@ -65,7 +68,7 @@
   ("benefit", "Benefit for people or the environment", a.benefit),
 ] %}
 <div role="group" class="field">
-  <label for="{{ name }}">{{ label }}</label>
+  <label for="{{ name }}">{{ t(label) }}</label>
   <input id="{{ name }}" name="{{ name }}" class="input" value="{{ value }}">
 </div>
 {% endfor %}
@@ -76,7 +79,7 @@
   ("cash_after_orders_eur", "Cash left after planned orders", a.cash_after_orders_eur),
 ] %}
 <div role="group" class="field">
-  <label for="{{ name }}">{{ label }}</label>
+  <label for="{{ name }}">{{ t(label) }}</label>
   <div class="input-group">
     <input id="{{ name }}" name="{{ name }}" type="number" min="0" step="1"
            value="{{ value if value is not none }}">
@@ -87,22 +90,22 @@
 {% elif n == 6 %}
 {% set order = a.orders[0] if a.orders %}
 <div role="group" class="field">
-  <label for="order_description">Order or contract</label>
-  <input id="order_description" name="order_description" class="input" placeholder="None"
+  <label for="order_description">{{ t("Order or contract") }}</label>
+  <input id="order_description" name="order_description" class="input" placeholder="{{ t('None') }}"
          value="{{ order.description if order }}">
 </div>
 <div class="flex items-end gap-3">
   {# Last field in the panel: open upwards, so the panel's own scroll area doesn't cut it off. #}
-  <div class="min-w-0 flex-1">{{ date_field("order_date", "Signing date", order.date if order, side="top") }}</div>
+  <div class="min-w-0 flex-1">{{ date_field("order_date", t("Signing date"), order.date if order, side="top") }}</div>
   <label class="flex h-8 items-center gap-2 text-sm">
     <input type="checkbox" class="input" name="order_signed" {{ "checked" if order and order.signed }}>
-    Signed
+    {{ t("Signed") }}
   </label>
 </div>
 <div role="group" class="field">
-  <label for="funding_approved">Grants or loans already approved</label>
+  <label for="funding_approved">{{ t("Grants or loans already approved") }}</label>
   <textarea id="funding_approved" name="funding_approved" class="textarea" rows="2"
-            placeholder="None. One per line.">{{ a.funding_approved | join("\n") }}</textarea>
+            placeholder="{{ t('None. One per line.') }}">{{ a.funding_approved | join("\n") }}</textarea>
 </div>
 {% endif %}
 {% endmacro %}

@@ -28,7 +28,6 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 app.include_router(demo.router)
 app.include_router(agents.router)
 templates = Jinja2Templates(directory="templates")
-templates.env.globals.update(t=i18n.t, lang=i18n.lang.get, money=i18n.money)
 
 
 @app.middleware("http")
@@ -51,7 +50,9 @@ def lang_url(request: Request, language: str) -> str:
     return f"{url.path}?{url.query}"
 
 
-templates.env.globals["lang_url"] = lang_url
+# The routers share base.html, so their template environments need the same helpers.
+for env in (templates.env, demo.templates.env, agents.templates.env):
+    env.globals.update(t=i18n.t, lang=i18n.lang.get, money=i18n.money, lang_url=lang_url)
 
 
 # The stage twist: an earlier registration as a GbR counts as the first registration.

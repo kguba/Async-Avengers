@@ -3,7 +3,7 @@
 {% from "_styles.html" import styles %}
 {% from "_questions_dialog.html" import open_questions, questions_dialog %}
 
-{% block title %}Vorab · Should we apply?{% endblock %}
+{% block title %}Vorab · {{ t("Should we apply?") }}{% endblock %}
 
 {% block head %}
 <style>
@@ -11,11 +11,11 @@
   /* Typewriter: the line is revealed one step per character and the caret follows it,
      then blinks a few times and goes. Screen readers get the whole line at once. */
   .type { position: relative; display: inline-block; }
-  .type > span { clip-path: inset(0 100% 0 0); animation: type 1.4s steps(17, end) .6s forwards; }
+  .type > span { clip-path: inset(0 100% 0 0); animation: type 1.4s steps(var(--chars), end) .6s forwards; }
   .type::after {
     content: ""; position: absolute; top: .12em; bottom: .12em; left: 0; width: .06em; margin-left: .04em;
     background: currentColor;
-    animation: caret-move 1.4s steps(17, end) .6s forwards, caret-blink .9s step-end 2s 4 forwards;
+    animation: caret-move 1.4s steps(var(--chars), end) .6s forwards, caret-blink .9s step-end 2s 4 forwards;
   }
   @keyframes type { to { clip-path: inset(0); } }
   @keyframes caret-move { to { left: 100%; } }
@@ -51,10 +51,10 @@
 
 {% macro theme_switch() %}
 {# Basecoat's theme switcher: its runtime toggles and remembers the mode. #}
-<button type="button" data-tooltip="Toggle dark mode" data-side="top" data-align="end" onclick="window.basecoat.theme.toggle()"
+<button type="button" data-tooltip="{{ t('Toggle dark mode') }}" data-side="top" data-align="end" onclick="window.basecoat.theme.toggle()"
         class="btn" data-variant="outline" data-size="icon-sm">
-  <span class="sr-only dark:hidden">Switch to dark mode</span>
-  <span class="sr-only hidden dark:inline">Switch to light mode</span>
+  <span class="sr-only dark:hidden">{{ t("Switch to dark mode") }}</span>
+  <span class="sr-only hidden dark:inline">{{ t("Switch to light mode") }}</span>
   <span class="hidden dark:block">{{ icon("sun") }}</span>
   <span class="block dark:hidden">{{ icon("moon") }}</span>
 </button>
@@ -77,7 +77,7 @@
         ("apply_less", "top-[98%] left-[13%]", 38),
       ] %}
       <span class="drift badge absolute {{ place }} opacity-30 max-md:hidden" {% if styles[v].badge != "primary" %}data-variant="{{ styles[v].badge }}"{% endif %}
-            style="animation-duration: {{ seconds }}s" aria-hidden="true">{{ icon(styles[v].icon) }} {{ styles[v].label }}</span>
+            style="animation-duration: {{ seconds }}s" aria-hidden="true">{{ icon(styles[v].icon) }} {{ t(styles[v].label) }}</span>
       {% endfor %}
       <div class="relative mx-auto max-w-3xl space-y-8 text-center">
         {# Faint icons drift in the margins beside the text, never over it; wide screens only. #}
@@ -90,19 +90,20 @@
               style="animation-duration: {{ seconds }}s" aria-hidden="true">{{ icon(name, "size-10") }}</span>
         {% endfor %}
         <h1 class="text-4xl font-extrabold tracking-tight text-balance sm:text-6xl lg:text-7xl">
-          One sentence can kill your grant.
-          <span class="block"><span class="type"><span>We find it first.</span></span></span>
+          {{ t("One sentence can kill your grant.") }}
+          {% set line = t("We find it first.") %}
+          <span class="block"><span class="type" style="--chars: {{ line | length }}"><span>{{ line }}</span></span></span>
         </h1>
-        <p class="mx-auto max-w-2xl text-lg text-muted-foreground text-pretty">Vorab reads the fine print before you spend weeks on an application. Six questions, and it tells you: apply, fix something first, or walk away. With the rule behind every answer.</p>
+        <p class="mx-auto max-w-2xl text-lg text-muted-foreground text-pretty">{{ t("Vorab reads the fine print before you spend weeks on an application. Six questions, and it tells you: apply, fix something first, or walk away. With the rule behind every answer.") }}</p>
         <div class="flex flex-wrap justify-center gap-3">
-          <a href="/check?example=lena" class="btn" data-accent data-size="lg">Try with Lena {{ icon("arrow-right") }}</a>
-          <a href="/check/questions" {{ open_questions() }} class="btn" data-variant="outline" data-size="lg">Check my company</a>
+          <a href="/check?example=lena" class="btn" data-accent data-size="lg">{{ t("Try with Lena") }} {{ icon("arrow-right") }}</a>
+          <a href="/check/questions" {{ open_questions() }} class="btn" data-variant="outline" data-size="lg">{{ t("Check my company") }}</a>
         </div>
-        <p class="text-sm text-muted-foreground">For start-ups and small companies in Germany</p>
+        <p class="text-sm text-muted-foreground">{{ t("For start-ups and small companies in Germany") }}</p>
       </div>
       </div>
       <div class="mx-auto mt-16 max-w-4xl">
-        {{ slot("hero.webp", 1200, 900, "A founder reading a funding programme's rules") }}
+        {{ slot("hero.webp", 1200, 900, t("A founder reading a funding programme's rules")) }}
       </div>
     </div>
   </section>
@@ -110,13 +111,13 @@
   {# The gap: Lena's story #}
   <section id="gap" class="scroll-mt-24">
     <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 md:grid-cols-2 md:py-24">
-      {{ slot("story.webp", 1200, 800, "Lena at her desk late in the evening", "md:order-last") }}
+      {{ slot("story.webp", 1200, 800, t("Lena at her desk late in the evening"), "md:order-last") }}
       <div class="space-y-4">
-        <p class="text-sm font-medium text-muted-foreground">The gap</p>
-        <h2 class="text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">Late on a Thursday, Lena finds six grants. All six sound made for her.</h2>
-        <p class="text-muted-foreground">Her software helps people keep their job while they care for a parent.</p>
-        <p class="text-muted-foreground">She has €40,000 left and pays herself no salary.</p>
-        <p class="text-muted-foreground">Two of the six are closed. One probably wants technology she doesn't have. And tomorrow she signs an order that could cost her a fourth. It's all written down somewhere. She just doesn't know which page.</p>
+        <p class="text-sm font-medium text-muted-foreground">{{ t("The gap") }}</p>
+        <h2 class="text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">{{ t("Late on a Thursday, Lena finds six grants. All six sound made for her.") }}</h2>
+        <p class="text-muted-foreground">{{ t("Her software helps people keep their job while they care for a parent.") }}</p>
+        <p class="text-muted-foreground">{{ t("She has €40,000 left and pays herself no salary.") }}</p>
+        <p class="text-muted-foreground">{{ t("Two of the six are closed. One probably wants technology she doesn't have. And tomorrow she signs an order that could cost her a fourth. It's all written down somewhere. She just doesn't know which page.") }}</p>
       </div>
     </div>
   </section>
@@ -125,14 +126,14 @@
   <section class="band">
     <div class="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-2 md:py-24">
       <div class="space-y-4">
-        <p class="text-7xl font-extrabold tracking-tight tabular-nums sm:text-8xl">74%</p>
-        <p class="text-lg text-pretty">of social enterprises surveyed in Berlin gave poor fit as a reason they had never used the city's funding. More than half didn't know the programmes.</p>
+        <p class="text-7xl font-extrabold tracking-tight tabular-nums sm:text-8xl">{{ t("74%") }}</p>
+        <p class="text-lg text-pretty">{{ t("of social enterprises surveyed in Berlin gave poor fit as a reason they had never used the city's funding. More than half didn't know the programmes.") }}</p>
         <a class="inline-flex items-center gap-1 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
            href="https://www.berlin.de/sen/wirtschaft/vielfalt-in-der-wirtschaft/soziale-oekonomie/2026_abschlussbericht_soziale-unternehmen-in-berlin.pdf"
-           target="_blank" rel="noopener">Berlin Senate study, 2026, section 3.4 {{ icon("external-link", "size-3.5") }}</a>
+           target="_blank" rel="noopener">{{ t("Berlin Senate study, 2026, section 3.4") }} {{ icon("external-link", "size-3.5") }}</a>
       </div>
       <div class="space-y-4">
-        <h2 class="text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">Plenty of tools say yes. What's missing is an honest no.</h2>
+        <h2 class="text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">{{ t("Plenty of tools say yes. What's missing is an honest no.") }}</h2>
         <ul class="item-group">
           {% for question, answer, ours in [
             ("Which grants exist?", "Databases answer that.", false),
@@ -142,8 +143,8 @@
           <li>
             <article class="item {{ 'bg-background' if ours }}" data-variant="{{ 'outline' if ours else 'default' }}">
               <section>
-                <h3 class="{{ 'font-semibold' if ours }}">{{ question }}</h3>
-                <p>{{ answer }}</p>
+                <h3 class="{{ 'font-semibold' if ours }}">{{ t(question) }}</h3>
+                <p>{{ t(answer) }}</p>
               </section>
               {% if ours %}<div>{{ icon("check", "size-4") }}</div>{% endif %}
             </article>
@@ -158,9 +159,9 @@
   <section id="how" class="scroll-mt-24">
     <div class="mx-auto max-w-6xl space-y-10 px-4 py-16 sm:px-6 md:py-24">
       <div class="max-w-2xl space-y-4">
-        <p class="text-sm font-medium text-muted-foreground">How it works</p>
-        <h2 class="text-3xl font-extrabold tracking-tight sm:text-4xl">Not every no is a no.</h2>
-        <p class="text-muted-foreground">Six questions about your company. Every programme gets one of five answers, each with the official rule behind it.</p>
+        <p class="text-sm font-medium text-muted-foreground">{{ t("How it works") }}</p>
+        <h2 class="text-3xl font-extrabold tracking-tight sm:text-4xl">{{ t("Not every no is a no.") }}</h2>
+        <p class="text-muted-foreground">{{ t("Six questions about your company. Every programme gets one of five answers, each with the official rule behind it.") }}</p>
       </div>
       <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {% for v, line in [
@@ -172,8 +173,8 @@
         ] %}
         <li class="card gap-3 py-5">
           <section class="space-y-3 px-5">
-            <span class="badge" {% if styles[v].badge != "primary" %}data-variant="{{ styles[v].badge }}"{% endif %}>{{ icon(styles[v].icon) }} {{ styles[v].label }}</span>
-            <p class="text-sm text-muted-foreground">{{ line }}</p>
+            <span class="badge" {% if styles[v].badge != "primary" %}data-variant="{{ styles[v].badge }}"{% endif %}>{{ icon(styles[v].icon) }} {{ t(styles[v].label) }}</span>
+            <p class="text-sm text-muted-foreground">{{ t(line) }}</p>
           </section>
         </li>
         {% endfor %}
@@ -185,24 +186,24 @@
   <section id="decide" class="band scroll-mt-24">
     <div class="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-5 md:py-24">
       <div class="space-y-6 md:col-span-2">
-        <h2 class="text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">Change Lena's mind. Watch the answer change.</h2>
-        <p class="text-muted-foreground">These are Lena's real results, from the same rules the check uses. Flip one answer.</p>
+        <h2 class="text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">{{ t("Change Lena's mind. Watch the answer change.") }}</h2>
+        <p class="text-muted-foreground">{{ t("These are Lena's real results, from the same rules the check uses. Flip one answer.") }}</p>
         <form hx-post="/preview" hx-trigger="change" hx-target="#preview" class="space-y-4">
           <label class="label gap-3">
             <input type="checkbox" role="switch" class="input" name="order_signed">
-            She signs the equipment order today
+            {{ t("She signs the equipment order today") }}
           </label>
           <label class="label gap-3">
             <input type="checkbox" role="switch" class="input" name="traded_as_gbr">
-            She traded as a GbR since October 2024
+            {{ t("She traded as a GbR since October 2024") }}
           </label>
         </form>
-        <a href="/check?example=lena" class="btn" data-accent>Open Lena's full check {{ icon("arrow-right") }}</a>
+        <a href="/check?example=lena" class="btn" data-accent>{{ t("Open Lena's full check") }} {{ icon("arrow-right") }}</a>
       </div>
       <div class="card md:col-span-3">
         <header>
-          <h2>Lena · six programmes</h2>
-          <p>Munich, GmbH, registered March 2025</p>
+          <h2>{{ t("Lena · six programmes") }}</h2>
+          <p>{{ t("Munich, GmbH, registered March 2025") }}</p>
         </header>
         <section id="preview" aria-live="polite">{% include "_preview.html" %}</section>
       </div>
@@ -212,7 +213,7 @@
   {# Why the no can be trusted #}
   <section>
     <div class="mx-auto max-w-6xl space-y-10 px-4 py-16 sm:px-6 md:py-24">
-      <h2 class="text-3xl font-extrabold tracking-tight sm:text-4xl">Why you can believe the no</h2>
+      <h2 class="text-3xl font-extrabold tracking-tight sm:text-4xl">{{ t("Why you can believe the no") }}</h2>
       <div class="grid gap-4 md:grid-cols-3">
         {% for title, text in [
           ("Fixed rules decide, Claude explains", "Each programme's rules are read once and saved. The verdict comes from those rules, never from a guess. Claude writes the explanation."),
@@ -221,8 +222,8 @@
         ] %}
         <div class="card">
           <header>
-            <h3 class="font-semibold">{{ title }}</h3>
-            <p>{{ text }}</p>
+            <h3 class="font-semibold">{{ t(title) }}</h3>
+            <p>{{ t(text) }}</p>
           </header>
         </div>
         {% endfor %}
@@ -234,8 +235,8 @@
   <section id="team" class="scroll-mt-24">
     <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 md:grid-cols-2 md:py-24">
       <div class="space-y-6">
-        <p class="text-sm font-medium text-muted-foreground">Team</p>
-        <h2 class="text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">Built in one day by team Async Avengers at the Claude Impact Lab in Munich, 10 December 2026.</h2>
+        <p class="text-sm font-medium text-muted-foreground">{{ t("Team") }}</p>
+        <h2 class="text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">{{ t("Built in one day by team Async Avengers at the Claude Impact Lab in Munich, 10 December 2026.") }}</h2>
         <ul class="item-group grid gap-2 sm:grid-cols-2">
           {% for name, role in [
             ("Soňa", "Story, rules and research"),
@@ -248,22 +249,22 @@
               <figure><span class="avatar" role="img" aria-label="{{ name }}"><span aria-hidden="true">{{ name[0] }}</span></span></figure>
               <section>
                 <h3>{{ name }}</h3>
-                <p>{{ role }}</p>
+                <p>{{ t(role) }}</p>
               </section>
             </article>
           </li>
           {% endfor %}
         </ul>
       </div>
-      {{ slot("team.webp", 1600, 900, "Team Async Avengers at the Claude Impact Lab in Munich") }}
+      {{ slot("team.webp", 1600, 900, t("Team Async Avengers at the Claude Impact Lab in Munich")) }}
     </div>
   </section>
 
   {# Closing band #}
   <section class="band">
     <div class="mx-auto flex max-w-6xl flex-col items-start gap-6 px-4 py-16 sm:px-6 md:flex-row md:items-center md:justify-between">
-      <h2 class="max-w-2xl text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">Every grant tool tells you what exists. Ours tells you what's worth it.</h2>
-      <a href="/check?example=lena" class="btn shrink-0" data-accent data-size="lg">Try with Lena {{ icon("arrow-right") }}</a>
+      <h2 class="max-w-2xl text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">{{ t("Every grant tool tells you what exists. Ours tells you what's worth it.") }}</h2>
+      <a href="/check?example=lena" class="btn shrink-0" data-accent data-size="lg">{{ t("Try with Lena") }} {{ icon("arrow-right") }}</a>
     </div>
   </section>
 </main>
@@ -272,8 +273,8 @@
   <div class="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
     <div class="space-y-3">
       <p class="text-lg font-extrabold tracking-tight">Vorab</p>
-      <p class="text-sm text-muted-foreground">Should we apply? An honest answer for every funding programme, with the rule behind it.</p>
-      <a href="/check/questions" {{ open_questions() }} class="btn" data-accent data-size="sm">Check my company</a>
+      <p class="text-sm text-muted-foreground">{{ t("Should we apply?") }} {{ t("An honest answer for every funding programme, with the rule behind it.") }}</p>
+      <a href="/check/questions" {{ open_questions() }} class="btn" data-accent data-size="sm">{{ t("Check my company") }}</a>
     </div>
     {% for heading, links in [
       ("Product", [("How it works", "#how"), ("Try with Lena", "/check?example=lena"), ("Team", "#team")]),
@@ -292,16 +293,16 @@
         ("Claude Impact Lab", ""),
       ]),
     ] %}
-    <nav class="space-y-3" aria-label="{{ heading }}">
-      <h2 class="text-sm font-semibold">{{ heading }}</h2>
+    <nav class="space-y-3" aria-label="{{ t(heading) }}">
+      <h2 class="text-sm font-semibold">{{ t(heading) }}</h2>
       <ul class="space-y-2 text-sm">
         {% for label, href in links %}
         <li>
-          {% if not href %}<span class="text-muted-foreground">{{ label }}</span>
+          {% if not href %}<span class="text-muted-foreground">{{ t(label) }}</span>
           {% elif href.startswith("http") %}
-          <a class="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground hover:underline underline-offset-4" href="{{ href }}" target="_blank" rel="noopener">{{ label }} {{ icon("external-link", "size-3") }}</a>
+          <a class="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground hover:underline underline-offset-4" href="{{ href }}" target="_blank" rel="noopener">{{ t(label) }} {{ icon("external-link", "size-3") }}</a>
           {% else %}
-          <a class="text-muted-foreground hover:text-foreground hover:underline underline-offset-4" href="{{ href }}">{{ label }}</a>
+          <a class="text-muted-foreground hover:text-foreground hover:underline underline-offset-4" href="{{ href }}">{{ t(label) }}</a>
           {% endif %}
         </li>
         {% endfor %}
@@ -313,9 +314,9 @@
     {# Extra room at the bottom so the fixed back-to-top button never covers the theme switch. #}
     <div class="mx-auto flex max-w-6xl flex-col gap-4 px-4 pt-6 pb-20 text-xs text-muted-foreground sm:px-6 md:flex-row md:items-center md:justify-between">
       <div class="space-y-1">
-        <p>Built in one day by Async Avengers · Munich, 10 Dec 2026</p>
-        <p>Lena is invented. The rules are real, checked on 10 December 2026.</p>
-        <p>A prototype, not legal or funding advice. A jury or bank always decides.</p>
+        <p>{{ t("Built in one day by Async Avengers · Munich, 10 Dec 2026") }}</p>
+        <p>{{ t("Lena is invented. The rules are real, checked on 10 December 2026.") }}</p>
+        <p>{{ t("A prototype, not legal or funding advice. A jury or bank always decides.") }}</p>
       </div>
       {{ theme_switch() }}
     </div>

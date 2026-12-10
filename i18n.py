@@ -5,7 +5,7 @@ missing from DE simply stays English (a test checks that none is missing)."""
 from contextvars import ContextVar
 from datetime import date
 
-from markupsafe import Markup, escape
+from markupsafe import Markup
 
 LANGS = ("en", "de")
 
@@ -49,9 +49,9 @@ def text(key: str, language: str = "", **values) -> str:
 
 
 def t(key: str, **values) -> Markup:
-    """For templates: values are escaped, unless they are Markup already."""
+    """For templates: the text is ours and trusted; values are escaped unless already Markup."""
     found = DE.get(key, key) if lang.get() == "de" else key
-    return escape(found).format(**values)
+    return Markup(found).format(**values)
 
 
 def day(d: date, language: str = "") -> str:
@@ -359,4 +359,31 @@ DE = {
     "Cannot reach the Claude API. Check the network.": "Die Claude-API ist nicht erreichbar. Bitte prüfen Sie die Netzwerkverbindung.",
     "Claude API error {code}: {message}": "Fehler der Claude-API {code}: {message}",
     "Connected to {model}: {reply}": "Verbunden mit {model}: {reply}",
+    "Connected": "Verbunden",
+    "Not connected": "Nicht verbunden",
+    # Agents
+    "Run the real agents": "Die echten Agenten ausführen",
+    "On the answers above, step by step. These make paid Apify and Claude calls and can take a few minutes; keys come from {file}.": "Auf Basis der Antworten oben, Schritt für Schritt. Dabei entstehen kostenpflichtige Aufrufe bei Apify und Claude, und es kann einige Minuten dauern; die Schlüssel stammen aus {file}.",
+    "Find programmes": "Programme finden",
+    "Searches the Förderdatenbank, about 2,500 programmes, by region and your words.": "Durchsucht die Förderdatenbank mit rund 2.500 Programmen nach Region und Ihren Suchbegriffen.",
+    "Search the Förderdatenbank": "Förderdatenbank durchsuchen",
+    "Search words": "Suchbegriffe",
+    "Deep research": "Gründliche Recherche",
+    "Picks the programmes that fit best, reads their official rules, quotes each requirement and collects others' experiences. Saved for the next steps.": "Wählt die am besten passenden Programme, liest ihre offiziellen Regeln, zitiert jede Anforderung und sammelt Erfahrungen anderer. Wird für die nächsten Schritte gespeichert.",
+    "Research the best matches": "Beste Treffer recherchieren",
+    "How many programmes": "Wie viele Programme",
+    "Knockout check": "Ausschlussprüfung",
+    "Checks every saved programme rule by rule against your answers. Fixed rules decide, Claude explains.": "Prüft jedes gespeicherte Programm Regel für Regel anhand Ihrer Antworten. Feste Regeln entscheiden, Claude erklärt.",
+    "Run the knockout check": "Ausschlussprüfung starten",
+    "Worth applying? Combine grants": "Lohnt sich der Antrag? Förderungen kombinieren",
+    "Amount × your chance of approval − hours × hourly cost, as a range. You enter the chance: the AI never guesses it. Then which programmes run together, block each other or open the next.": "Betrag × Ihre Bewilligungschance − Stunden × Stundensatz, als Spanne. Die Chance geben Sie ein: Die KI schätzt sie nie. Danach: welche Programme sich kombinieren lassen, sich gegenseitig ausschließen oder das nächste eröffnen.",
+    "Decide": "Entscheiden",
+    "Hours for the application": "Stunden für den Antrag",
+    "Hourly cost in €": "Stundensatz in €",
+    "Chance of approval, low (%)": "Bewilligungschance, niedrig (%)",
+    "Chance of approval, high (%)": "Bewilligungschance, hoch (%)",
+    # Questions dialog
+    "Six questions. Every verdict comes with the rule behind it.": "Sechs Fragen. Zu jedem Ergebnis zeigen wir die Regel dahinter.",
+    "Loading the questions": "Die Fragen werden geladen",
+    "Close": "Schließen",
 }

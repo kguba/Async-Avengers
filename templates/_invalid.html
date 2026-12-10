@@ -1,7 +1,7 @@
 {% from "_icons.html" import icon %}
 <div class="alert" data-variant="destructive">
   {{ icon("circle-alert") }}
-  <h2>Check these answers</h2>
+  <h2>{{ t("Check these answers") }}</h2>
   <section>
     <ul class="list-disc pl-4">
       {% for problem in problems %}<li>{{ problem }}</li>{% endfor %}

@@ -13,7 +13,7 @@
 {% if problems %}
 <div class="alert mb-4" data-variant="destructive">
   {{ icon("circle-alert") }}
-  <h2>Check these answers</h2>
+  <h2>{{ t("Check these answers") }}</h2>
   <section>
     <ul class="list-disc pl-4">
       {% for problem in problems %}<li>{{ problem }}</li>{% endfor %}
@@ -28,9 +28,9 @@
   {% for title in titles %}
   {% set n = loop.index %}
   <fieldset id="step-{{ n }}" class="space-y-3 px-6">
-    <legend>{{ title }}</legend>
+    <legend>{{ t(title) }}</legend>
     <div role="group" class="field">
-      <p class="flex text-sm text-muted-foreground"><span id="progress-label-{{ n }}">Question {{ n }} of {{ titles | length }}</span></p>
+      <p class="flex text-sm text-muted-foreground"><span id="progress-label-{{ n }}">{{ t("Question {n} of {total}", n=n, total=titles | length) }}</span></p>
       <div class="progress" role="progressbar" aria-labelledby="progress-label-{{ n }}" aria-valuenow="{{ n }}" aria-valuemin="0" aria-valuemax="{{ titles | length }}">
         <span style="width: {{ (n / titles | length * 100) | round }}%"></span>
       </div>
@@ -39,14 +39,14 @@
   </fieldset>
   <footer class="gap-2 px-6">
     {% if n == 1 and in_dialog %}
-    <button type="button" class="btn" data-variant="outline" onclick="this.closest('dialog').close()">{{ icon("arrow-left") }} Back</button>
+    <button type="button" class="btn" data-variant="outline" onclick="this.closest('dialog').close()">{{ icon("arrow-left") }} {{ t("Back") }}</button>
     {% else %}
-    <a class="btn" data-variant="outline" href="{{ '#step-%d' % (n - 1) if n > 1 else '/check' }}">{{ icon("arrow-left") }} Back</a>
+    <a class="btn" data-variant="outline" href="{{ '#step-%d' % (n - 1) if n > 1 else '/check' }}">{{ icon("arrow-left") }} {{ t("Back") }}</a>
     {% endif %}
     {% if loop.last %}
-    <button type="submit" class="btn ms-auto">Show results {{ icon("arrow-right") }}</button>
+    <button type="submit" class="btn ms-auto">{{ t("Show results") }} {{ icon("arrow-right") }}</button>
     {% else %}
-    <a class="btn ms-auto" href="#step-{{ n + 1 }}">Next {{ icon("arrow-right") }}</a>
+    <a class="btn ms-auto" href="#step-{{ n + 1 }}">{{ t("Next") }} {{ icon("arrow-right") }}</a>
     {% endif %}
   </footer>
   {% endfor %}

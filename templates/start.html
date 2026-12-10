@@ -6,15 +6,15 @@
 <section class="empty rounded-xl border border-dashed px-6 py-12">
   <header>
     <figure>{{ icon("circle-help", "size-6") }}</figure>
-    <h2>Should we apply?</h2>
-    <p>Answer six questions about your company. For each funding programme you get a verdict, with the rule and source behind it.</p>
+    <h2>{{ t("Should we apply?") }}</h2>
+    <p>{{ t("Answer six questions about your company. For each funding programme you get a verdict, with the rule and source behind it.") }}</p>
   </header>
   <footer>
     <div class="flex flex-wrap justify-center gap-2">
-      <a href="/check?example=lena" class="btn">Try with Lena {{ icon("arrow-right") }}</a>
-      <a href="/check/questions" {{ open_questions() }} class="btn" data-variant="outline">Check my company</a>
+      <a href="/check?example=lena" class="btn">{{ t("Try with Lena") }} {{ icon("arrow-right") }}</a>
+      <a href="/check/questions" {{ open_questions() }} class="btn" data-variant="outline">{{ t("Check my company") }}</a>
     </div>
-    <p class="text-sm text-muted-foreground">Lena is an invented founder with a Munich start-up.</p>
+    <p class="text-sm text-muted-foreground">{{ t("Lena is an invented founder with a Munich start-up.") }}</p>
   </footer>
 </section>
 {{ questions_dialog() }}

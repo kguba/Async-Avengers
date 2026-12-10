@@ -11,7 +11,7 @@
         <p>{{ result.reason }}</p>
       </section>
       <div>
-        <span class="badge" {% if styles[v].badge != "primary" %}data-variant="{{ styles[v].badge }}"{% endif %}>{{ icon(styles[v].icon) }} {{ styles[v].label }}</span>
+        <span class="badge" {% if styles[v].badge != "primary" %}data-variant="{{ styles[v].badge }}"{% endif %}>{{ icon(styles[v].icon) }} {{ t(styles[v].label) }}</span>
       </div>
     </article>
   </li>
