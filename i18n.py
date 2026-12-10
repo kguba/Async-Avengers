@@ -220,10 +220,9 @@ DE = {
     "One sentence can kill your grant.": "Ein einziger Satz kann Ihre Förderung kosten.",
     # Short enough to type out on one line on a phone: the reveal breaks if it wraps.
     "We find it first.": "Wir finden ihn.",
-    "Vorab reads the fine print before you spend weeks on an application. Six questions, and it "
-    "tells you: apply, fix something first, or walk away. With the rule behind every answer.": "Vorab liest das Kleingedruckte, bevor Sie Wochen in einen Antrag stecken. Sechs Fragen, "
-    "und Sie wissen: beantragen, erst etwas nachbessern oder es lassen. Mit der Regel hinter "
-    "jeder Antwort.",
+    "Six questions, and Vorab checks the fine print for you: apply, fix first, ask first, or "
+    "skip. Each answer shows its rule.": "Sechs Fragen, und Vorab prüft das Kleingedruckte für "
+    "Sie: beantragen, erst nachbessern, erst nachfragen oder lassen. Jede Antwort zeigt ihre Regel.",
     "For start-ups and small companies in Germany": "Für Start-ups und kleine Unternehmen in Deutschland",
     "Pages of fine print, one line lit up": "Seiten voller Kleingedrucktem, eine Zeile leuchtet",
     "Late on a Thursday, Lena finds six grants. All six sound made for her.": "Donnerstag, spätabends: Lena findet sechs Förderprogramme. Alle sechs klingen, als wären "
