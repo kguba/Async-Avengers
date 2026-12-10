@@ -1,8 +1,8 @@
-{# The counts in words, e.g. "2 apply · 1 fix · 1 ask · 2 skip". #}
-{% from "_styles.html" import groups %}
+{# The counts in words, one per verdict that has programmes, e.g. "1 apply · 1 expect less · 2 skip". #}
+{% from "_styles.html" import verdict_order, styles %}
 {% macro words(results, where) -%}
-{%- for verdicts, word in groups -%}
-<span style="view-transition-name: {{ where }}-count-{{ word }}">{{ results | selectattr("verdict", "in", verdicts) | list | length }} {{ t(word) }}</span>
-{%- if not loop.last %}<span aria-hidden="true"> · </span>{% endif -%}
+{%- for v in verdict_order if results | selectattr("verdict", "equalto", v) | list -%}
+{%- if not loop.first %}<span aria-hidden="true"> · </span>{% endif -%}
+<span class="whitespace-nowrap" style="view-transition-name: {{ where }}-count-{{ v }}">{{ results | selectattr("verdict", "equalto", v) | list | length }} {{ t(styles[v].word) }}</span>
 {%- endfor -%}
 {%- endmacro %}

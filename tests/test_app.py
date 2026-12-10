@@ -51,6 +51,12 @@ def summary(html):
     return " ".join(words.replace("·", " ").split())
 
 
+def summary_rows(html):
+    """The summary's rows: each verdict with the programmes it links to, best first."""
+    rows = re.findall(r'data-row="(\w+)"(.*?)</li>', html, re.S)
+    return {v: re.findall(r'href="#card-[^"]+"[^>]*>([^<]+)</a>', row) for v, row in rows}
+
+
 def verdict_order(html):
     return re.findall(r'data-verdict="(\w+)"', html)
 
@@ -58,7 +64,15 @@ def verdict_order(html):
 def test_index_lists_lenas_verdicts_best_first_with_skips_folded_away():
     html = client.get("/check?example=lena").text
 
-    assert summary(html) == "2 apply 1 fix 1 ask 2 skip"
+    assert summary(html) == "1 apply 1 expect less 1 fix first 1 ask first 2 skip"
+    assert summary_rows(html) == {
+        "apply": ["Sage Impact"],
+        "apply_less": ["Start?Zuschuss!"],
+        "fix_first": ["KfW StartGeld"],
+        "ask_first": ["Women TechEU"],
+        "skip": ["Munich Impact Incubator", "Nachhaltig wirken"],
+    }
+    assert 'href="#card-start-zuschuss"' in html
     assert verdict_order(html) == [
         "apply",
         "apply_less",
@@ -165,7 +179,7 @@ def test_check_returns_lenas_verdicts():
     response = client.post("/check", data=lena_form())
 
     assert response.status_code == 200
-    assert summary(response.text) == "2 apply 1 fix 1 ask 2 skip"
+    assert summary(response.text) == "1 apply 1 expect less 1 fix first 1 ask first 2 skip"
     assert "<form" not in response.text
     # The phone summary bar and the folded answer lines sit outside the target.
     assert '<div id="summary-bar" hx-swap-oob="innerHTML">' in response.text
@@ -177,14 +191,17 @@ def test_gbr_twist_turns_start_zuschuss_into_skip():
         "/check", data=lena_form(traded_as_gbr="on", **{"prev_start-zuschuss": "apply_less"})
     )
 
-    assert summary(response.text) == "1 apply 1 fix 1 ask 3 skip"
+    assert summary(response.text) == "1 apply 1 fix first 1 ask first 3 skip"
+    rows = summary_rows(response.text)
+    assert "apply_less" not in rows
+    assert "Start?Zuschuss!" in rows["skip"] and len(rows["skip"]) == 3
     card = start_zuschuss_card(response.text)
     assert 'data-verdict="skip"' in card
     assert "on 1 Oct 2024" in card
     assert "data-changed" in card  # highlighted once, because its verdict flipped
     assert response.text.count("data-changed") == 1
     assert "Better option: KfW StartGeld" in card
-    assert response.text.index("Start?Zuschuss!") > response.text.index("data-skipped")
+    assert response.text.index('id="card-start-zuschuss"') > response.text.index("data-skipped")
 
 
 def test_founder_rows_parse():
