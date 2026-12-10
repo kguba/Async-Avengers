@@ -44,6 +44,19 @@ From the command line, to look at results quickly (prints up to 10):
 uv run python -m pipeline.foerderdatenbank digitalisierung handwerk
 ```
 
+Output of a real run (about 15 seconds; 8 programmes contain both words, so it cost $0.024):
+
+```
+Hamburg Digital Check (Hamburg): https://www.foerderdatenbank.de/Land/Hamburg/hamburg-digital-check.xml
+Brandenburgischer Innovationsgutschein (BIG-Digital) (Brandenburg): https://www.foerderdatenbank.de/Land/Brandenburg/brandenburgischer-innovationsgutschein-big-digital.xml
+Horizont Handwerk ? Werkstatt-Formate im Handwerk (Baden-Wuerttemberg): https://www.foerderdatenbank.de/Land/Baden-Wuerttemberg/werkstatt-formate-im-handwerk.xml
+Mittelstandsförderung (Mittelstandsrichtlinie) (Sachsen): https://www.foerderdatenbank.de/Land/Sachsen/mittelstandsfoerderung-mittelstandsrichtlinie.xml
+InnoInvest (Thueringen): https://www.foerderdatenbank.de/Land/Thueringen/innoinvest.xml
+Leistungssteigerung im Handwerk (Thueringen): https://www.foerderdatenbank.de/Land/Thueringen/leistungssteigerung-im-handwerk.xml
+Horizont Handwerk ? Erfahrungsaustauschgruppen im Handwerk (Baden-Wuerttemberg): https://www.foerderdatenbank.de/Land/Baden-Wuerttemberg/Erfahrungsaustauschgruppen-im-Handwerk.xml
+Digitalbonus Thüringen (Thueringen): https://www.foerderdatenbank.de/Land/Thueringen/digitalbonus.xml
+```
+
 From Python:
 
 ```python
