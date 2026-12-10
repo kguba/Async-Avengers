@@ -173,7 +173,8 @@
         ] %}
         <li class="card gap-3 py-5">
           <section class="space-y-3 px-5">
-            <span class="badge" data-tone="{{ v }}">{{ icon(styles[v].icon) }} {{ t(styles[v].label) }}</span>
+            {# Basecoat's badge keeps to one line; the longer German labels must wrap in five columns. #}
+            <span class="badge h-auto whitespace-normal" data-tone="{{ v }}">{{ icon(styles[v].icon) }} {{ t(styles[v].label) }}</span>
             <p class="text-sm text-muted-foreground">{{ t(line) }}</p>
           </section>
         </li>
