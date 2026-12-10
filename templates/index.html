@@ -1,22 +1,18 @@
 {% extends "base.html" %}
 
-{% block content %}
-<h1 class="text-4xl font-semibold tracking-tight">Should we apply?</h1>
-<p class="mt-3 text-lg text-muted-foreground">A pre-check for public funding calls. Work in progress.</p>
+{% block body %}
+<main class="mx-auto max-w-6xl px-6 py-10">
+  <h1 class="text-3xl font-semibold tracking-tight">Should we apply?</h1>
+  <p class="mt-2 text-muted-foreground">Answer six questions and see, for each funding programme, whether it is worth applying and the rule behind it.</p>
 
-<section class="card mt-10">
-  <header>
-    <h2>Claude connection</h2>
-    <p>Sends one short request to check the API key in <code>.env</code>.</p>
-  </header>
-  <section class="space-y-4">
-    <div class="flex items-center gap-4">
-      <button class="btn" hx-post="/connection" hx-target="#connection" hx-indicator="#checking">
-        Check the Claude connection
-      </button>
-      <span id="checking" class="htmx-indicator text-sm text-muted-foreground">Checking…</span>
-    </div>
-    <div id="connection"></div>
+  <div id="screen" class="mt-8">{% include "_screen.html" %}</div>
+
+  <section class="mt-16 flex flex-wrap items-center gap-4 border-t border-border pt-6 text-sm text-muted-foreground">
+    <span>Claude connection</span>
+    <button class="btn" data-variant="outline" data-size="sm" hx-post="/connection" hx-target="#connection"
+            hx-indicator="#checking">Check</button>
+    <span id="checking" class="htmx-indicator">Checking…</span>
+    <div id="connection" class="w-full empty:hidden"></div>
   </section>
-</section>
+</main>
 {% endblock %}

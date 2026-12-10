@@ -1,4 +1,5 @@
 import os
+from datetime import date, timedelta
 
 import anthropic
 from dotenv import load_dotenv
@@ -8,6 +9,8 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 import demo
+from pipeline.fake_checker import check
+from pipeline.models import Answers, Founder, Order
 
 load_dotenv()
 
@@ -21,7 +24,38 @@ templates = Jinja2Templates(directory="templates")
 
 @app.get("/", response_class=HTMLResponse)
 def index(request: Request):
-    return templates.TemplateResponse(request, "index.html")
+    answers = lena()
+    return templates.TemplateResponse(request, "index.html", {"results": check(answers)})
+
+
+def lena() -> Answers:
+    """Lena from the demo story in INTENT.md, invented: the answers the form starts with."""
+    return Answers(
+        city="Munich",
+        legal_form="GmbH",
+        first_registered=date(2025, 3, 1),
+        founders=[
+            Founder(share_percent=40, role="CEO", full_time=True),
+            Founder(share_percent=30, role="CTO", full_time=True),
+            Founder(share_percent=30, role="COO", full_time=True),
+        ],
+        product="Software that helps small companies keep employees who care for a parent",
+        customers="Small companies",
+        in_use="Works and is sold to four small companies",
+        own_technology="None: built on existing AI",
+        benefit="Carers keep their jobs",
+        costs_12_months_eur=20_000,
+        salaries_eur=0,
+        cash_after_orders_eur=20_000,
+        orders=[
+            Order(
+                description="€20,000 equipment",
+                date=date.today() + timedelta(days=1),
+                signed=False,
+            )
+        ],
+        funding_approved=[],
+    )
 
 
 # A plain def runs in FastAPI's thread pool, so the blocking Claude call doesn't stall the server.

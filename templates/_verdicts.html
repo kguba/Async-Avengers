@@ -1,0 +1,39 @@
+{# label, badge variant, accent colour per verdict #}
+{% set styles = {
+  "skip": ("Skip", "destructive", "border-l-stone-400 dark:border-l-stone-500"),
+  "ask_first": ("Ask first", "outline", "border-l-violet-500"),
+  "fix_first": ("Fix first", "secondary", "border-l-amber-500"),
+  "apply_less": ("Apply, but expect less", "secondary", "border-l-sky-500"),
+  "apply": ("Apply", "primary", "border-l-emerald-500"),
+} %}
+{% set counts = [
+  (results | selectattr("verdict", "in", ["apply", "apply_less"]) | list | length, "apply"),
+  (results | selectattr("verdict", "equalto", "fix_first") | list | length, "fix"),
+  (results | selectattr("verdict", "equalto", "ask_first") | list | length, "ask"),
+  (results | selectattr("verdict", "equalto", "skip") | list | length, "skip"),
+] %}
+
+<p class="text-lg font-medium tabular-nums">
+  {% for count, word in counts %}{{ count }} {{ word }}{{ " · " if not loop.last }}{% endfor %}
+</p>
+<p class="mt-1 text-xs text-muted-foreground">Example results while the rule checker is built.</p>
+
+<div class="mt-4 space-y-3">
+  {% for result in results %}
+  {% set label, variant, accent = styles[result.verdict] %}
+  <article class="card border-l-4 {{ accent }}" data-verdict="{{ result.verdict }}">
+    <header>
+      <h2 {% if result.verdict == "skip" %}class="text-muted-foreground"{% endif %}>{{ result.programme }}</h2>
+      <p>{{ result.reason }}</p>
+      <div class="card-action">
+        <span class="badge" data-variant="{{ variant }}">{{ label }}</span>
+      </div>
+    </header>
+    <section class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+      {% if result.amount %}<span class="text-base font-semibold tabular-nums">{{ result.amount }}</span>{% endif %}
+      <a class="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
+         href="{{ result.source_url }}" target="_blank" rel="noopener">Source: {{ result.source_label }}</a>
+    </section>
+  </article>
+  {% endfor %}
+</div>

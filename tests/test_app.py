@@ -34,3 +34,14 @@ def test_connection_without_key_explains_the_fix(monkeypatch):
     assert response.status_code == 200
     assert "No API key found" in response.text
     assert 'data-variant="destructive"' in response.text
+
+
+def test_index_shows_six_programme_cards_with_lenas_verdicts():
+    response = client.get("/")
+
+    assert response.text.count('<article class="card') == 6
+    assert "2 apply · 1 fix · 1 ask · 2 skip" in response.text
+    for verdict in ["Apply", "Apply, but expect less", "Fix first", "Ask first", "Skip"]:
+        assert f">{verdict}</span>" in response.text
+    assert "About €10,000 now" in response.text
+    assert "Apply at your bank before you sign the €20,000 equipment order." in response.text
