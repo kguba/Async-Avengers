@@ -8,8 +8,9 @@
   {% if result.verdict in ("apply", "apply_less") %}{% set ns.steps = ns.steps + [("apply-" ~ result.id, result, t("Apply"), t("Deadline: {deadline}", deadline=result.deadline))] %}{% endif %}
 {% endfor %}
 {% set steps = ns.steps %}
+{# A tick while a re-check is still on its way replaces that re-check, so a quick second tick isn't lost. #}
 <div id="next-steps" class="card mt-4" hx-post="/check" hx-include="#answers" hx-target="#verdicts"
-     hx-trigger="change" hx-swap="innerHTML transition:true">
+     hx-trigger="change" hx-swap="innerHTML transition:true" hx-sync="#answers:replace">
   <header>
     <h2>{{ t("Next steps") }}</h2>
     <p>{{ t("{done} of {total} done", done=steps | selectattr(0, "in", done) | list | length, total=steps | length) }}</p>
