@@ -1,0 +1,11 @@
+# CLAUDE.md
+
+Follow [CONTRIBUTING.md](CONTRIBUTING.md) for every change in this repo. The rules that matter most:
+
+- Make the smallest change that does the job. No speculative abstractions, no unused code.
+- Comments are short and explain how or why, never what the line does. No ticket numbers, names or dates in code.
+- Keep prompts in `prompts/` as their own files.
+- Write code, comments and commits in English. Add dependencies only when needed, and only under MIT, Apache-2.0 or BSD licences.
+- This repo is public. Never write secrets, non-public tender documents, personal data or private conversations into any file, commit, test fixture or log. Secrets go in `.env` only.
+- Before saying a change works, run it and say what you ran.
+- Do not commit or push unless asked. Commit subjects: `<type>: <what changed>`, under 60 characters.
