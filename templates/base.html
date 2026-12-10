@@ -30,6 +30,11 @@
       --color-accent: var(--accent);
       --color-accent-foreground: var(--accent-foreground);
     }
+    /* Graphite instead of black for text and dark surfaces, in light mode. */
+    :root:not(.dark) {
+      --foreground: oklch(.3 .012 255); --card-foreground: oklch(.3 .012 255); --popover-foreground: oklch(.3 .012 255);
+      --primary: oklch(.33 .012 255); --secondary-foreground: oklch(.33 .012 255); --accent-foreground: oklch(.33 .012 255);
+    }
     /* Tailwind's reset sets borders to the text colour; Basecoat's install guide restores this. */
     @layer base {
       *, ::before, ::after { border-color: var(--border); }
