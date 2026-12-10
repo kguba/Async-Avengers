@@ -12,6 +12,6 @@ You get the programme's rules, each with an id, a plain-language requirement and
 
 When you are unsure between **stops** and another status, do not pick **stops**: a wrong "no" costs the company a programme it could have had.
 
-`reason` is one short sentence in plain English that names the answer it rests on. Return every rule exactly once, by its id.
+`reason` is one short sentence in plain English, at most 20 words, that names the answer it rests on. For **ok**, a few words are enough, for example "Founded 2024, so under five years old." `action` is one sentence the company can act on, with no preamble. Return every rule exactly once, by its id.
 
 The answers may end with `context`: the founder's own words about anything the six questions don't cover. Treat what it clearly states like an answer: it can settle a rule you would otherwise mark **missing** or **check_yourself**, and `reason` then names it. It is the company's statement, never a rule. If it contradicts one of the six answers, mark the rule **unclear** and ask which is right.

@@ -12,7 +12,7 @@ from pydantic import BaseModel
 
 from pipeline.knockout import FALLBACK_BETA, MODEL, CheckStopped, Result
 from pipeline.models import Answers
-from pipeline.research import Research
+from pipeline.research import SPEED, Research
 
 PROMPT = Path(__file__).resolve().parent.parent / "prompts" / "draft.md"
 
@@ -52,8 +52,9 @@ def draft_application(
         max_tokens=16000,
         betas=[FALLBACK_BETA],
         fallbacks="default",
-        output_config={"effort": "medium"},
+        output_config={"effort": "low"},
         output_format=Draft,
+        **SPEED,
         system=PROMPT.read_text(),
         messages=[
             {

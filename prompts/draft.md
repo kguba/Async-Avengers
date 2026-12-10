@@ -10,4 +10,11 @@ Write three things:
 
 Use only what the answers, the context, the rules and the facts say. Never invent a number, a date, a name, a partner or a result. Where the application needs something none of them say, leave it out of the text and add a short line to `missing`, for example "Planned number of hires in 2027". Leave the open points from the check in `missing` too, unless the context answers them.
 
-Write in the language the programme's rules are in, and give it as `language` ("de" or "en"). Keep it plain and concrete: short sentences, no marketing words.
+Write in the language the programme's rules are in, and give it as `language` ("de" or "en"). Keep it plain and concrete: short sentences, no marketing words, no repetition between sections.
+
+Keep it short enough to read in a few minutes:
+
+- at most 6 outline sections, each 2 to 4 sentences;
+- at most 8 form answers, each 1 to 4 sentences, with the question as a form would print it;
+- `based_on` is a short label such as "Context: team" or "Rule: SME size", not a quote;
+- each checklist item and each `missing` line is one line, starting with what to do or what is needed.

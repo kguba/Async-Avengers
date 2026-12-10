@@ -172,7 +172,7 @@ async def deep_research(request: Request):
         job.log.append("Reading the official rules and others' experiences (a few minutes)…")
         knockout.RESEARCH_DIR.mkdir(parents=True, exist_ok=True)
         done = job.context.setdefault("research", [])
-        with ThreadPoolExecutor(max_workers=5) as pool:
+        with ThreadPoolExecutor(max_workers=10) as pool:
             jobs = {
                 pool.submit(research.research_programme, answers, p, why): p for p, why in picks
             }

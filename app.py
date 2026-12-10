@@ -16,11 +16,13 @@ from pydantic import ValidationError
 import agents
 import demo
 import i18n
-from pipeline import autofill
+from pipeline import autofill, research
 from pipeline.fake_checker import DEMO_TODAY, check
 from pipeline.models import Answers, Founder, Order
 
 load_dotenv()
+if os.environ.get("FAST_MODE") == "1":
+    research.SPEED["speed"] = "fast"
 
 MODEL = "claude-opus-5-5"
 
