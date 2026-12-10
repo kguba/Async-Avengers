@@ -9,7 +9,7 @@ How we write code in this repo. Short on purpose: read it once, then build.
 - **Delete what you don't use.** No commented-out code, no dead files, no unused dependencies.
 - **Names explain the code.** A good name saves a comment. `score_missed_issues()`, not `process()`.
 - **English everywhere.** Code, comments, commits and docs. Input documents can be in any language.
-- **Few, permissive dependencies.** Add a library only when it saves real work, and only under a permissive licence (MIT, Apache-2.0, BSD).
+- **Few, permissive dependencies.** Add a library only when it saves real work, and only under a permissive licence (MIT, Apache-2.0, BSD, ISC).
 
 ## Comments
 
@@ -33,9 +33,9 @@ Prompts are code. Keep them in their own files under `prompts/`, not buried in s
 
 ## UI
 
-Pages are HTML rendered by FastAPI with Jinja2. Every page extends `templates/base.html`, which loads the three UI files from `static/vendor/`.
+Pages are HTML rendered by FastAPI with Jinja2. Every page extends `templates/base.html`, which loads the pinned UI files from `static/vendor/`: Basecoat's Nova style and scripts, Tailwind and HTMX.
 
-- **Components come from [Basecoat](https://basecoatui.com/components)**, with its own class names and variants:
+- **Components come from [Basecoat](https://basecoatui.com/introduction/)**, with its own class names and variants:
 
   | Need | Markup |
   |---|---|
@@ -46,9 +46,29 @@ Pages are HTML rendered by FastAPI with Jinja2. Every page extends `templates/ba
   | Select | `<select class="select">` |
   | Alert | `<div class="alert"><h2>…</h2><section>…</section></div>`, `data-variant="destructive"` for errors |
 
+- **Use Basecoat's own elements and its icons first.** Check the [Basecoat docs](https://basecoatui.com/introduction/) for each piece; build a component or icon yourself only when Basecoat has nothing for that need. Icons are inline [Lucide](https://lucide.dev) SVGs, as in Basecoat's examples. A component that needs Basecoat's JavaScript gets that one pinned file in `static/vendor/`, with its licence in `LICENSES.md`.
+- **Which Basecoat component for which part of the screen.** Read its markup in the docs (`https://basecoatui.com/components/<name>/`) before writing it. Anything not on this list: ask in the team channel before building it. Keep it monochrome, as on Basecoat's homepage.
+
+  | Part of the screen | Basecoat component |
+  |---|---|
+  | Page header with the founder and "Example data" | [item](https://basecoatui.com/components/item/), [avatar](https://basecoatui.com/components/avatar/), [badge](https://basecoatui.com/components/badge/) |
+  | Answers panel | [accordion](https://basecoatui.com/components/accordion/) with [field](https://basecoatui.com/components/field/), [label](https://basecoatui.com/components/label/), [input](https://basecoatui.com/components/input/), [input-group](https://basecoatui.com/components/input-group/) (€ and %), [native-select](https://basecoatui.com/components/native-select/), [switch](https://basecoatui.com/components/switch/), [checkbox](https://basecoatui.com/components/checkbox/), [textarea](https://basecoatui.com/components/textarea/), [button](https://basecoatui.com/components/button/) |
+  | Results summary | bars like the homepage chart, [item](https://basecoatui.com/components/item/) rows for the counts |
+  | Verdict card | [card](https://basecoatui.com/components/card/), [badge](https://basecoatui.com/components/badge/), [item](https://basecoatui.com/components/item/), muted tiles for amount and deadline, [separator](https://basecoatui.com/components/separator/) |
+  | Fixes to do | [checkbox](https://basecoatui.com/components/checkbox/) per fix, [progress](https://basecoatui.com/components/progress/) |
+  | Question to copy | [code-block](https://basecoatui.com/components/code-block/), or [input-group](https://basecoatui.com/components/input-group/) with a copy button and [tooltip](https://basecoatui.com/components/tooltip/) |
+  | "Skipped" group | [collapsible](https://basecoatui.com/components/collapsible/), [marker](https://basecoatui.com/components/marker/) |
+  | Rule quote and source | [hover-card](https://basecoatui.com/components/hover-card/) or [popover](https://basecoatui.com/components/popover/); a plain link otherwise |
+  | Phone layout | [tabs](https://basecoatui.com/components/tabs/) (Results, Answers) |
+  | Loading | [spinner](https://basecoatui.com/components/spinner/), or [skeleton](https://basecoatui.com/components/skeleton/) on first load |
+  | Empty or error | [empty](https://basecoatui.com/components/empty/), [alert](https://basecoatui.com/components/alert/) |
+  | Dark mode | [theme-switcher](https://basecoatui.com/components/theme-switcher/) |
+  | A verdict that changed | [toast](https://basecoatui.com/components/toast/), only if it reads well |
+  | Scorecard | [table](https://basecoatui.com/components/table/) or [chart](https://basecoatui.com/components/chart/) |
+  | "Checking rules" moment | [trace](https://basecoatui.com/components/trace/) |
 - **Tailwind is for layout only:** grid, flex, spacing, widths. For colours, use Basecoat's tokens (`bg-background`, `bg-muted`, `text-muted-foreground`, `border-border`, `bg-primary`) so dark mode keeps working. Avoid fixed colours like `bg-white`.
 - **Live updates go through HTMX:** the server returns an HTML fragment, and HTMX swaps it in. Fragments are templates whose names start with `_`, such as `_connection.html`. No custom JavaScript unless HTMX cannot do it.
-- **Dark mode** is a `dark` class on `<html>`; Basecoat restyles everything from it.
+- **Dark mode** is a `dark` class on `<html>`; Basecoat restyles everything from it, and its theme switcher sets and remembers it.
 - **Updating a UI file:** download the new pinned version into `static/vendor/`, update its version in `README.md` and its licence in `static/vendor/LICENSES.md`, and do it in its own pull request.
 
 ## Branches, commits and pull requests
