@@ -76,7 +76,7 @@
         ("fix_first", "top-[74%] left-[3%]", 26), ("apply", "top-[72%] right-[5%]", 32),
         ("apply_less", "top-[98%] left-[13%]", 38),
       ] %}
-      <span class="drift badge absolute {{ place }} opacity-30 max-md:hidden" {% if styles[v].badge != "primary" %}data-variant="{{ styles[v].badge }}"{% endif %}
+      <span class="drift badge absolute {{ place }} opacity-30 max-md:hidden" data-tone="{{ v }}"
             style="animation-duration: {{ seconds }}s" aria-hidden="true">{{ icon(styles[v].icon) }} {{ t(styles[v].label) }}</span>
       {% endfor %}
       <div class="relative mx-auto max-w-3xl space-y-8 text-center">
@@ -173,7 +173,7 @@
         ] %}
         <li class="card gap-3 py-5">
           <section class="space-y-3 px-5">
-            <span class="badge" {% if styles[v].badge != "primary" %}data-variant="{{ styles[v].badge }}"{% endif %}>{{ icon(styles[v].icon) }} {{ t(styles[v].label) }}</span>
+            <span class="badge" data-tone="{{ v }}">{{ icon(styles[v].icon) }} {{ t(styles[v].label) }}</span>
             <p class="text-sm text-muted-foreground">{{ t(line) }}</p>
           </section>
         </li>

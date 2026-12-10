@@ -43,7 +43,7 @@
   {% for result, research in c.checked %}
   {% set style = styles[result.verdict] %}
   <article class="space-y-2 rounded-lg border border-border p-3 text-sm">
-    <span class="badge" {% if style.badge != "primary" %}data-variant="{{ style.badge }}"{% endif %}>{{ icon(style.icon) }} {{ style.label }}</span>
+    <span class="badge" data-tone="{{ result.verdict }}">{{ icon(style.icon) }} {{ style.label }}</span>
     <h4 class="font-semibold">{{ research.name if research else result.programme_id }}</h4>
     {% if result.closed %}<p>Closed.</p>{{ quote(result.closed.quote, result.closed.place) }}{% endif %}
     {% for f in result.deciding %}<p>{{ f.reason }}</p>{{ quote(f.rule.quote, f.rule.place) }}{% endfor %}
@@ -58,8 +58,8 @@
   {% elif job.done and job.step == "decide" %}
   {% set titles = {"apply": "Apply", "fix": "Fix this to get this", "not_worth": "Not worth it", "ask": "Ask first"} %}
   {% for outcome, result in c.decided %}
-  <article class="space-y-2 rounded-lg border border-border p-3 text-sm" {% if outcome.outcome == "not_worth" %}data-variant="destructive"{% endif %}>
-    <span class="badge" {% if outcome.outcome != "apply" %}data-variant="{{ 'destructive' if outcome.outcome == 'not_worth' else 'outline' }}"{% endif %}>{{ titles[outcome.outcome] }}</span>
+  <article class="space-y-2 rounded-lg border border-border p-3 text-sm">
+    <span class="badge" data-tone="{{ {'apply': 'apply', 'fix': 'fix_first', 'not_worth': 'skip', 'ask': 'ask_first'}[outcome.outcome] }}">{{ titles[outcome.outcome] }}</span>
     <h4 class="font-semibold">{{ outcome.programme_id }} <span class="font-normal text-muted-foreground">{{ result.amount }}</span></h4>
     {% if outcome.worth %}{% set w = outcome.worth %}
     <p>{{ icon("euro", "inline size-4") }} Worth {{ money(w.low) }} to {{ money(w.high) }}: {{ money(w.amount) }} × your chance − {{ money(w.cost) }} of your time.</p>

@@ -13,10 +13,10 @@
 {% macro card(result) %}
 {% set style = styles[result.verdict] %}
 {% set changed = previous and previous.get(result.id) not in (none, result.verdict) %}
-<article id="card-{{ result.id }}" class="card" data-verdict="{{ result.verdict }}" {{ "data-changed" if changed }}
+<article id="card-{{ result.id }}" class="card" data-verdict="{{ result.verdict }}" data-tone="{{ result.verdict }}" {{ "data-changed" if changed }}
          style="view-transition-name: card-{{ result.id }}">
   <header>
-    <span class="badge mb-1" {% if style.badge != "primary" %}data-variant="{{ style.badge }}"{% endif %}
+    <span class="badge mb-1" data-tone="{{ result.verdict }}"
           style="view-transition-name: badge-{{ result.id }}">{{ icon(style.icon) }} {{ t(style.label) }}</span>
     <h2 class="text-lg {{ 'text-muted-foreground' if result.verdict == 'skip' }}">{{ result.programme }}</h2>
     <p>{{ result.reason }}{% if result.decides %} {{ result.decides }}{% endif %}</p>
@@ -68,8 +68,8 @@
     {% if result.outcome %}
     {% set o = result.outcome %}
     {% set titles = {"apply": "Apply: rules met and worth the time", "fix": "Fix this to get this", "not_worth": "Not worth it", "ask": "Ask first"} %}
-    <hr role="separator">
-    <div class="space-y-2 text-sm">
+    {% set tone = {"apply": "apply", "fix": "fix_first", "not_worth": "skip", "ask": "ask_first"}[o.outcome] %}
+    <div class="tinted space-y-2 rounded-lg p-3 text-sm" data-tone="{{ tone }}">
       <p class="font-medium">{{ t(titles[o.outcome]) }}</p>
       {% if o.worth %}
       <p>{{ icon("euro", "inline size-4") }} {{ t("Worth {low} to {high}: {amount} × your chance of approval, minus {cost} of your time.",

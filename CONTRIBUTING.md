@@ -48,7 +48,7 @@ Pages are HTML rendered by FastAPI with Jinja2. Every page extends `templates/ba
 
 - **Use Basecoat's own elements and its icons first.** Check the [Basecoat docs](https://basecoatui.com/introduction/) for each piece; build a component or icon yourself only when Basecoat has nothing for that need. Icons are inline [Lucide](https://lucide.dev) SVGs, as in Basecoat's examples. A component that needs Basecoat's JavaScript gets that one pinned file in `static/vendor/`, with its licence in `LICENSES.md`.
 - **Shapes.** Every button is a pill and a coloured band is a rounded panel inset from the page edges: both set once in `templates/base.html` (`.btn` and `.band`). Use `class="band"` for a full-width section with a background instead of a border line, and don't add per-button rounding.
-- **Which Basecoat component for which part of the screen.** Read its markup in the docs (`https://basecoatui.com/components/<name>/`) before writing it. Anything not on this list: ask in the team channel before building it. Keep it monochrome, as on Basecoat's homepage.
+- **Which Basecoat component for which part of the screen.** Read its markup in the docs (`https://basecoatui.com/components/<name>/`) before writing it. Anything not on this list: ask in the team channel before building it. Colour has two jobs only: the terracotta accent for primary buttons and step numbers, and one colour per verdict (green Apply, teal Expect less, amber Fix, blue Ask, red Skip). Set a verdict's colour with `data-tone="<verdict>"`; the tokens live in `templates/base.html` and switch for dark mode. Everything else stays monochrome.
 
   | Part of the screen | Basecoat component |
   |---|---|

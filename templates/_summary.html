@@ -1,10 +1,8 @@
-{# The verdict counts as soft grey bars, like the chart on Basecoat's homepage; Apply is the one dark bar.
+{# The verdict counts as bars, like the chart on Basecoat's homepage, each in its verdict's colour.
    `where` keeps ids unique: the summary sits in the results panel and in the phone bar. #}
 {% from "_styles.html" import verdict_order, styles, groups %}
 {% from "_icons.html" import icon %}
 {% from "_words.html" import words %}
-{% set bars = {"apply": "bg-primary", "apply_less": "bg-muted-foreground/45", "fix_first": "bg-muted-foreground/35",
-               "ask_first": "bg-muted-foreground/25", "skip": "bg-muted-foreground/15"} %}
 {% set top = namespace(n=1) %}
 {% for v in verdict_order %}{% set top.n = [top.n, results | selectattr("verdict", "equalto", v) | list | length] | max %}{% endfor %}
 {% if where == "bar" %}<p class="text-sm font-medium tabular-nums" data-summary>{{ words(results, where) }}</p>{% endif %}
@@ -13,7 +11,7 @@
   {% for v in verdict_order %}
   {% set n = results | selectattr("verdict", "equalto", v) | list | length %}
   <div class="flex flex-1 items-end">
-    <div id="{{ where }}-bar-{{ v }}" class="chart-bar min-h-1 w-full rounded-t-md {{ bars[v] }}"
+    <div id="{{ where }}-bar-{{ v }}" class="chart-bar min-h-1 w-full rounded-t-md" data-tone="{{ v }}"
          style="height: {{ (n / top.n * 100) | round }}%"></div>
   </div>
   {% endfor %}
@@ -26,7 +24,7 @@
   {% for v in verdict_order %}
   <li>
     <article class="item px-0" data-size="xs">
-      <figure>{{ icon(styles[v].icon, "size-4") }}</figure>
+      <figure data-tone="{{ v }}">{{ icon(styles[v].icon, "size-4") }}</figure>
       <section><h3>{{ t(styles[v].label) }}</h3></section>
       <div class="font-medium tabular-nums" style="view-transition-name: {{ where }}-row-{{ v }}">{{ results | selectattr("verdict", "equalto", v) | list | length }}</div>
     </article>
