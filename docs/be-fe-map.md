@@ -1,8 +1,9 @@
 # From the stand-in to the real engine: backend → frontend map
 
-Status on 10 Dec 2026, 14:10, read from `origin/main` at `a85b0c9`. The research results named
-below are not on `main` yet: they are on the local branch `feat/score-knockout` (commit `41a6087`,
-not pushed yet), which also moves the scorecard to the knockout engine.
+First written on 10 Dec 2026, 14:10, from `origin/main` at `a85b0c9`. Updated from `042e62b`,
+after #29 merged: the six research files are now on `main`, and the scorecard runs on the
+knockout engine. **The knockout scorecard gets 8 of 16 verdicts right and 3 of Lena's 6
+(section 4), so the stage stays on the stand-in for now.**
 
 **Short version.** The verdict names already match: knockout, the stand-in and the screens all
 use `apply`, `apply_less`, `fix_first`, `ask_first`, `skip`. Only the shared `Verdict` model says
@@ -92,8 +93,8 @@ drawn in the panel (`_agent_job.html:38-52`), not on the verdict cards. A restar
 
 `check()` is called in three places: the landing page example (`app.py:47`), the landing
 preview with GbR and signed-order switches (`app.py:60`), and every results screen
-(`app.py:304`, with the ticked `done` boxes from `app.py:301`). The scorecard also calls it
-(`pipeline/score.py:55`), and `feat/score-knockout` replaces that call.
+(`app.py:307`, with the ticked `done` boxes from `app.py:304`). The scorecard no longer calls
+it: since #29 it runs knockout (`pipeline/score.py:54-64`).
 
 The card object is `fake_checker.Result` (`pipeline/fake_checker.py:55-70`):
 
@@ -119,7 +120,7 @@ The verdict styles already use `apply_less` (`templates/_styles.html:2-8`).
 | Card field | From the backend | Gap |
 |---|---|---|
 | `id` | `Result.programme_id` | none |
-| `verdict` | `Result.verdict` | none: same five names. Only `models.Verdict` says `apply_reduced` (`models.py:82`); the scorecard converts the name (`score.py` on `feat/score-knockout`). |
+| `verdict` | `Result.verdict` | none: same five names. Only `models.Verdict` says `apply_reduced` (`models.py:82`); the scorecard converts the name (`score.py:64`). |
 | `programme` | `Research.name` | The official names are long ("ERP-Gründerkredit – StartGeld (KfW 067)"). Keep a short-name table for the six, or accept the long names. |
 | `reason` | `deciding[0].reason`; `closed.fact` when closed | No line for `apply`: use a fixed "You meet the rules we checked." With several deciding rules, join them or show the first. |
 | *(new)* quote | `deciding[i].rule.quote` + `place`, `closed.quote` | **The cards show no quote today**, but "the official rule behind each" verdict is the product. Needs a small quote block in `_verdicts.html` (like the one in `_agent_job.html:6`). |
@@ -139,7 +140,7 @@ Other mismatches:
 - `models.Verdict` (`models.py:79-93`) is not used by knockout, and a closed-deadline `skip` has no
   deciding rule, so it would fail that model's check (`:88-93`).
 - The landing page says "These are Lena's real results, from the same rules the check uses"
-  (`templates/landing.html:205`). That is only true once the screens read knockout.
+  (`templates/landing.html:189`). That is only true once the screens read knockout.
 - `/demo` (`demo.py`) has its own `check()` and is not part of this change.
 
 ## 4. How to wire it, step by step
@@ -147,9 +148,61 @@ Other mismatches:
 The stage stays offline: the screens read saved knockout runs from a file, and live Claude runs
 happen only from the existing "Run the real agents" button.
 
+### Step 0, done: the knockout scorecard
+
+#29 merged `results/scorecard.json`, run at 13:09 UTC with `claude-opus-5-5` against the answer
+key `data/answer_keys/verdicts.json` (6 cases, 16 verdicts). Knockout ran once; the plain chatbot
+ran three times.
+
+| Programme | Knockout | Plain chatbot (3 runs) |
+|---|---|---|
+| Sage Impact | 1 of 4 | 1-2 of 4 |
+| Start?Zuschuss! | 1 of 3 | 1 of 3 |
+| KfW StartGeld | 2 of 3 | 0-1 of 3 |
+| Women TechEU | 0 of 2 | 0 of 2 |
+| Munich Impact Incubator | 2 of 2 | 0 of 2 |
+| Nachhaltig wirken | 2 of 2 | 0-1 of 2 |
+| **All** | **8 of 16** | **3-4 of 16** |
+
+Where knockout differs from the answer key:
+
+| Case | Programme | Answer key | Knockout |
+|---|---|---|---|
+| lena | Sage Impact | apply | ask_first |
+| lena | Start?Zuschuss! | apply_reduced | ask_first |
+| lena | Women TechEU | ask_first | skip |
+| lena-gbr-2024 | Sage Impact | apply | ask_first |
+| lena-gbr-2024 | Women TechEU | ask_first | skip |
+| lena-kfw-fixed | KfW StartGeld | apply | fix_first |
+| berlin | Start?Zuschuss! | fix_first | ask_first |
+| nobody-full-time | Sage Impact | fix_first | ask_first |
+
+What this means for the plan:
+
+- **The gate fails.** For Lena, knockout gets KfW (fix first), Munich and Nachhaltig wirken
+  (skip) right. It turns Sage and Start?Zuschuss! into Ask first and Women TechEU into Skip. On
+  stage that would replace the story's Apply, Expect less and Ask first with two Ask firsts and a
+  Skip. Steps 1-5 wait, and the stage stays on the stand-in. `/scorecard` shows the real engine,
+  beating the plain chatbot by 8 to 3-4.
+- **Munich came out right** (skip in both cases), even though its research has no `open_until`
+  (question 3 below). With no passed date, that Skip comes from a `stops` finding on one of
+  its rules.
+- **`lena-kfw-fixed` misses because of the missing input**, not because the rules were read
+  wrong. The answers have no field for a done fix, so knockout checks that case as if nothing
+  were done (`pipeline/score.py:68`). The ticked-fix recompute in step 2 (question 2) would cover
+  it.
+- **Five of the eight misses are Ask first where the key expects Apply, Expect less or Fix first.** In
+  `DECIDING` (`knockout.py:46-52`), any `missing` or `unclear` rule outranks `fixable` and
+  `partly`, and a rule Claude leaves out also counts as `unclear` (`knockout.py:187-194`).
+- **Women TechEU's Skip means a `stops` finding** (Women TechEU has no passed deadline). The
+  answer key expects Ask first because "deep tech" is open to reading.
+- **The scorecard saves only verdicts, not reasons.** To see which rules decided each miss, run
+  the three Lena programmes again (3 Claude calls):
+  `uv run python -m pipeline.knockout data/companies/lena.json sage-impact start-zuschuss women-techeu`
+
 | # | Step | Minutes | Before 15:45? |
 |---|---|---|---|
-| 0 | Land `feat/score-knockout` (research files + scorecard on knockout) through its own PR, and look at the knockout verdicts for the six answer-key cases. **Gate:** if knockout doesn't give Lena's story (Sage apply, Start?Zuschuss! expect less, KfW fix first, Women TechEU ask first, Munich and Nachhaltig wirken skip), the stage stays on the stand-in and steps 1-4 wait. | 10 (review) | yes |
+| 0 | ~~Land `feat/score-knockout` and check knockout against Lena's story~~ Done in #29; the gate failed (above). Next: find the rules behind the Lena misses and decide with Konstantin whether the research or the prompt changes. | 10 (one run) | yes |
 | 1 | `pipeline/snapshot.py`: run `knockout.check_programme` for each demo answer set and save the `Result`s to `results/knockout/<sha256 of answers JSON>.json` (pydantic `TypeAdapter(list[Result])`). Answer sets: Lena; Lena with GbR; Lena with a signed order; both (the landing preview's four), plus the answer key's `berlin`, `ggmbh`, `nobody-full-time`. About 7 × 5 Claude calls (Nachhaltig wirken closes with no call). Run it once with a key and commit the files. | 15 + run time | yes |
 | 2 | Adapter `knockout_card(result, research) -> fake_checker.Result` with the mapping in section 3. The six programmes keep the stand-in's `decides`, deadline, programme page and better option by id. Ticked fixes: mark them `ok` and call `knockout.verdict()` again. | 20 | yes |
 | 3 | `check()` in `app.py`: look up the saved run by the answers JSON; if there is one, use the adapter, else use `fake_checker.check`. Show a small "example result" badge when it's the stand-in, as the scorecard does (`app.py:196`). The templates stay the same except for step 4. | 10 | yes |
@@ -158,13 +211,13 @@ happen only from the existing "Run the real agents" button.
 | 6 | Make the agents button's knockout step also save its run (`agents.py:122`) so the cards pick it up after a live run. | 10 | after the demo |
 | 7 | Worth applying and combining on the cards (`decide.Outcome`, `combine.Link`). They need hours, rate and chance inputs on the screen. | 45+ | after the demo |
 
-Steps 1-5 come to about 85 minutes, plus run time. Starting at 14:15 they can make the 15:45
-freeze, but with little room. If step 0's gate fails, or it is 15:15 and step 3 isn't merged,
-keep the stand-in on stage. Show the real engine through the scorecard (`/scorecard`) and a saved
-"Run the real agents" result instead.
+Steps 1-5 come to about 85 minutes, plus run time. Because step 0's gate failed, they wait
+until after the demo, or until knockout gives Lena's story. Until then the stage keeps the
+stand-in, and the real engine is shown through the scorecard (`/scorecard`) and a saved
+"Run the real agents" result.
 
 The demo day is today (`DEMO_TODAY`, `fake_checker.py:11`) and Lena's order date is "today + 1"
-(`app.py:342`), so a snapshot made today matches the stage answers JSON exactly. A snapshot made
+(`app.py:345`), so a snapshot made today matches the stage answers JSON exactly. A snapshot made
 on another day would not.
 
 ## 5. Questions for Konstantin
