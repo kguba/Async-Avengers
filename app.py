@@ -15,6 +15,7 @@ from pydantic import ValidationError
 
 import agents
 import demo
+import i18n
 from pipeline.fake_checker import DEMO_TODAY, check
 from pipeline.models import Answers, Founder, Order
 
@@ -27,6 +28,31 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 app.include_router(demo.router)
 app.include_router(agents.router)
 templates = Jinja2Templates(directory="templates")
+
+
+@app.middleware("http")
+async def language(request: Request, call_next):
+    """English unless ?lang=de or the lang cookie says German; ?lang= also sets the cookie."""
+    chosen = request.query_params.get("lang")
+    saved = request.cookies.get("lang")
+    i18n.lang.set(chosen if chosen in i18n.LANGS else saved if saved in i18n.LANGS else "en")
+    response = await call_next(request)
+    if chosen in i18n.LANGS:
+        response.set_cookie("lang", chosen, max_age=60 * 60 * 24 * 365, samesite="lax")
+    return response
+
+
+def lang_url(request: Request, language: str) -> str:
+    """The same page in the other language; a posted page goes to the start instead."""
+    if request.method != "GET":
+        return f"/check?lang={language}"
+    url = request.url.include_query_params(lang=language)
+    return f"{url.path}?{url.query}"
+
+
+# The routers share base.html, so their template environments need the same helpers.
+for env in (templates.env, demo.templates.env, agents.templates.env):
+    env.globals.update(t=i18n.t, lang=i18n.lang.get, money=i18n.money, lang_url=lang_url)
 
 
 # The stage twist: an earlier registration as a GbR counts as the first registration.
@@ -44,7 +70,8 @@ class FormState:
 def landing(request: Request):
     # Looked up on each request, so images dropped into static/img show without a restart.
     images = {p.name for p in Path("static/img").glob("*")}
-    context = {"images": images, "results": check(lena())}
+    language = i18n.lang.get()
+    context = {"images": images, "results": check(lena(language), language=language)}
     return templates.TemplateResponse(request, "landing.html", context)
 
 
@@ -52,17 +79,19 @@ def landing(request: Request):
 async def preview(request: Request):
     """The landing page's live example: Lena's real verdicts with one or two answers changed."""
     form = await request.form()
-    answers = lena()
+    language = i18n.lang.get()
+    answers = lena(language)
     if "traded_as_gbr" in form:
         answers.first_registered = GBR_SINCE
     if "order_signed" in form:
         answers.orders[0].signed = True
-    return templates.TemplateResponse(request, "_preview.html", {"results": check(answers)})
+    results = check(answers, language=language)
+    return templates.TemplateResponse(request, "_preview.html", {"results": results})
 
 
 def index(request: Request):
     """Lena's answers and results, shown by /check?example=lena."""
-    answers = lena()
+    answers = lena(i18n.lang.get())
     state = FormState(answers, answers.first_registered, traded_as_gbr=False)
     return _screen(request, "index.html", state)
 
@@ -116,8 +145,7 @@ async def results(request: Request):
     try:
         state = parse_form(form)
     except ValidationError as e:
-        problems = [f"{' '.join(str(p) for p in err['loc'])}: {err['msg']}" for err in e.errors()]
-        return _questions(request, draft(form), problems)
+        return _questions(request, draft(form), i18n.problems(e.errors()))
     return _screen(request, "index.html", state, form, example=False)
 
 
@@ -265,29 +293,52 @@ def parse_form(form: Mapping[str, str]) -> FormState:
 def answer_lines(state: FormState) -> list[str]:
     """One short line per question, shown while its fields are folded away."""
     a = state.answers
-    registered = f"Registered {state.registered:%B %Y}" if state.registered else "Not founded yet"
-    full_time = sum(f.full_time for f in a.founders)
-    founders = f"{len(a.founders)} founder{'' if len(a.founders) == 1 else 's'}, " + (
-        "all full-time" if full_time == len(a.founders) else f"{full_time} full-time"
+    text = i18n.text
+    german = i18n.lang.get() == "de"
+    registered = (
+        text("Registered {month}", month=i18n.month(state.registered))
+        if state.registered
+        else text("Not founded yet")
     )
-    product = a.product.split(" that ")[0]
-    if a.own_technology:
+    full_time = sum(f.full_time for f in a.founders)
+    count = text("1 founder") if len(a.founders) == 1 else text("{n} founders", n=len(a.founders))
+    founders = f"{count}, " + (
+        text("all full-time")
+        if full_time == len(a.founders)
+        else text("{n} full-time", n=full_time)
+    )
+    # German capitalises nouns, so the technology keeps its case after a dot instead of a comma.
+    product = a.product.split(", die " if german else " that ")[0]
+    if a.own_technology and german:
+        product += f" · {a.own_technology}"
+    elif a.own_technology:
         product += f", {a.own_technology[0].lower()}{a.own_technology[1:]}"
-    salaries = f"€{a.salaries_eur:,} salaries" if a.salaries_eur else "no salaries"
-    signed = "no orders"
+    salaries = (
+        text("{amount} salaries", amount=i18n.money(a.salaries_eur))
+        if a.salaries_eur
+        else text("no salaries")
+    )
+    signed = text("no orders")
     if a.orders:
         order = a.orders[0]
         days = (order.date - DEMO_TODAY).days
-        when = {0: "today", 1: "tomorrow"}.get(days, f"on {order.date.day} {order.date:%b %Y}")
-        signed = f"{order.description} order, " + ("signed" if order.signed else f"signing {when}")
+        when = {0: text("signing today"), 1: text("signing tomorrow")}.get(
+            days, text("signing on {day}", day=i18n.day(order.date))
+        )
+        signed = text("{description} order", description=order.description) + ", "
+        signed += text("signed") if order.signed else when
     if a.funding_approved:
-        signed += f", {len(a.funding_approved)} funding approved"
+        n = len(a.funding_approved)
+        signed += ", " + (
+            text("1 funding approved") if n == 1 else text("{n} funding approved", n=n)
+        )
+    place = a.city.removeprefix("Elsewhere in ")
     return [
-        f"{a.city.removeprefix('Elsewhere in ') or 'No state yet'} · {a.legal_form}",
+        f"{text(place) if place else text('No state yet')} · {text(a.legal_form)}",
         registered,
         founders,
         product,
-        f"€{a.costs_12_months_eur:,} costs, {salaries}",
+        text("{amount} costs", amount=i18n.money(a.costs_12_months_eur)) + f", {salaries}",
         signed[0].upper() + signed[1:],
     ]
 
@@ -304,7 +355,7 @@ def _screen(
     done = form.getlist("done") if hasattr(form, "getlist") else []
     context = {
         "state": state,
-        "results": check(state.answers, frozenset(done)),
+        "results": check(state.answers, frozenset(done), language=i18n.lang.get()),
         "lines": answer_lines(state),
         "previous": previous,
         "done": done,
@@ -314,14 +365,32 @@ def _screen(
 
 
 def _invalid(request: Request, error: ValidationError, headers: dict[str, str] | None = None):
-    problems = [f"{' '.join(str(part) for part in e['loc'])}: {e['msg']}" for e in error.errors()]
     return templates.TemplateResponse(
-        request, "_invalid.html", {"problems": problems}, headers=headers
+        request, "_invalid.html", {"problems": i18n.problems(error.errors())}, headers=headers
     )
 
 
-def lena() -> Answers:
+def lena(language: str = "en") -> Answers:
     """Lena from the demo story in INTENT.md, invented: the answers the form starts with."""
+    if language == "de":
+        texts = dict(
+            product="Software, die kleinen Unternehmen hilft, Beschäftigte zu halten, "
+            "die einen Elternteil pflegen",
+            customers="Kleine Unternehmen",
+            in_use="Funktioniert und wird an vier kleine Unternehmen verkauft",
+            own_technology="Basiert auf bestehender KI",
+            benefit="Pflegende behalten ihren Job",
+            order="Ausstattung für 20.000 €",
+        )
+    else:
+        texts = dict(
+            product="Software that helps small companies keep employees who care for a parent",
+            customers="Small companies",
+            in_use="Works and is sold to four small companies",
+            own_technology="Built on existing AI",
+            benefit="Carers keep their jobs",
+            order="€20,000 equipment",
+        )
     return Answers(
         city="Munich",
         legal_form="GmbH",
@@ -331,17 +400,17 @@ def lena() -> Answers:
             Founder(share_percent=30, role="CTO", full_time=True),
             Founder(share_percent=30, role="COO", full_time=True),
         ],
-        product="Software that helps small companies keep employees who care for a parent",
-        customers="Small companies",
-        in_use="Works and is sold to four small companies",
-        own_technology="Built on existing AI",
-        benefit="Carers keep their jobs",
+        product=texts["product"],
+        customers=texts["customers"],
+        in_use=texts["in_use"],
+        own_technology=texts["own_technology"],
+        benefit=texts["benefit"],
         costs_12_months_eur=20_000,
         salaries_eur=0,
         cash_after_orders_eur=20_000,
         orders=[
             Order(
-                description="€20,000 equipment",
+                description=texts["order"],
                 date=DEMO_TODAY + timedelta(days=1),
                 signed=False,
             )
@@ -355,7 +424,9 @@ def lena() -> Answers:
 def check_connection(request: Request):
     # The SDK only fails on a missing key once a request is sent, with a generic TypeError.
     if not os.environ.get("ANTHROPIC_API_KEY"):
-        return _status(request, False, "No API key found. Copy .env.example to .env and set it.")
+        return _status(
+            request, False, i18n.text("No API key found. Copy .env.example to .env and set it.")
+        )
     try:
         reply = anthropic.Anthropic().messages.create(
             model=MODEL,
@@ -364,13 +435,18 @@ def check_connection(request: Request):
             messages=[{"role": "user", "content": "Reply with the single word: ready"}],
         )
     except anthropic.AuthenticationError:
-        return _status(request, False, "The API key in .env was rejected.")
+        return _status(request, False, i18n.text("The API key in .env was rejected."))
     except anthropic.APIConnectionError:
-        return _status(request, False, "Cannot reach the Claude API. Check the network.")
+        return _status(request, False, i18n.text("Cannot reach the Claude API. Check the network."))
     except anthropic.APIStatusError as e:
-        return _status(request, False, f"Claude API error {e.status_code}: {e.message}")
+        error = i18n.text(
+            "Claude API error {code}: {message}", code=e.status_code, message=e.message
+        )
+        return _status(request, False, error)
     text = "".join(block.text for block in reply.content if block.type == "text")
-    return _status(request, True, f"Connected to {reply.model}: {text}")
+    return _status(
+        request, True, i18n.text("Connected to {model}: {reply}", model=reply.model, reply=text)
+    )
 
 
 def _status(request: Request, ok: bool, message: str):

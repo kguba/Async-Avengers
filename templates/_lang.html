@@ -1,0 +1,9 @@
+{# EN | DE as a Basecoat button group: each is a link to the same page with ?lang=, which also sets the cookie. #}
+{% macro lang_switch(request) %}
+<div class="button-group" role="group" aria-label="{{ t('Language') }}">
+  {% for code in ["en", "de"] %}
+  <a href="{{ lang_url(request, code) }}" class="btn" data-variant="{{ 'secondary' if code == lang() else 'outline' }}" data-size="sm"
+     hreflang="{{ code }}" lang="{{ code }}" {% if code == lang() %}aria-current="true"{% endif %}>{{ code | upper }}</a>
+  {% endfor %}
+</div>
+{% endmacro %}

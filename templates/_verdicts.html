@@ -17,26 +17,26 @@
          style="view-transition-name: card-{{ result.id }}">
   <header>
     <span class="badge mb-1" {% if style.badge != "primary" %}data-variant="{{ style.badge }}"{% endif %}
-          style="view-transition-name: badge-{{ result.id }}">{{ icon(style.icon) }} {{ style.label }}</span>
+          style="view-transition-name: badge-{{ result.id }}">{{ icon(style.icon) }} {{ t(style.label) }}</span>
     <h2 class="text-lg {{ 'text-muted-foreground' if result.verdict == 'skip' }}">{{ result.programme }}</h2>
     <p>{{ result.reason }}{% if result.decides %} {{ result.decides }}{% endif %}</p>
   </header>
   <section class="space-y-4">
     <div class="grid gap-3 {{ 'grid-cols-2' if result.amount_eur is not none }}">
       {% if result.amount_eur is not none %}
-      {% call stat("Amount", "now" if result.verdict == "apply_less" else "") %}
-        <span style="view-transition-name: amount-{{ result.id }}">€{{ "{:,}".format(result.amount_eur) }}</span>
+      {% call stat(t("Amount"), t("now") if result.verdict == "apply_less" else "") %}
+        <span style="view-transition-name: amount-{{ result.id }}">{{ money(result.amount_eur) }}</span>
       {% endcall %}
       {% endif %}
-      {% call stat("Deadline", result.deadline_note) %}{{ result.deadline }}{% endcall %}
+      {% call stat(t("Deadline"), result.deadline_note) %}{{ result.deadline }}{% endcall %}
     </div>
 
     {% if result.fixes %}
     <hr role="separator">
     {% set done = result.fixes | selectattr("done") | list | length %}
     <div class="space-y-2">
-      <p class="flex justify-between gap-2 font-medium">To do first <span class="text-muted-foreground">{{ done }} of {{ result.fixes | length }} done</span></p>
-      <div class="progress" role="progressbar" aria-label="Fixes done" aria-valuenow="{{ done }}" aria-valuemin="0" aria-valuemax="{{ result.fixes | length }}">
+      <p class="flex justify-between gap-2 font-medium">{{ t("To do first") }} <span class="text-muted-foreground">{{ t("{done} of {total} done", done=done, total=result.fixes | length) }}</span></p>
+      <div class="progress" role="progressbar" aria-label="{{ t('Fixes done') }}" aria-valuenow="{{ done }}" aria-valuemin="0" aria-valuemax="{{ result.fixes | length }}">
         <span id="progress-{{ result.id }}" style="width: {{ (done / result.fixes | length * 100) | round }}%"></span>
       </div>
       {% for fix in result.fixes %}
@@ -51,13 +51,13 @@
     <hr role="separator">
     <div class="code-block rounded-lg border border-border">
       <header class="justify-between gap-2 px-3 py-2 text-xs text-muted-foreground">
-        <span>Ask them first</span>
+        <span>{{ t("Ask them first") }}</span>
         <div class="flex gap-1">
-          <a class="btn" data-variant="ghost" data-size="xs" href="{{ result.programme_url }}" target="_blank" rel="noopener">Calls page {{ icon("external-link") }}</a>
-          <button type="button" class="btn" data-variant="ghost" data-size="xs" data-copy>{{ icon("copy") }} Copy</button>
+          <a class="btn" data-variant="ghost" data-size="xs" href="{{ result.programme_url }}" target="_blank" rel="noopener">{{ t("Calls page") }} {{ icon("external-link") }}</a>
+          <button type="button" class="btn" data-variant="ghost" data-size="xs" data-copy>{{ icon("copy") }} {{ t("Copy") }}</button>
         </div>
       </header>
-      <pre role="region" class="scrollbar" tabindex="0" aria-label="Question to ask" data-wrap><code>{{ result.question }}</code></pre>
+      <pre role="region" class="scrollbar" tabindex="0" aria-label="{{ t('Question to ask') }}" data-wrap><code>{{ result.question }}</code></pre>
     </div>
     {% endif %}
 
@@ -66,7 +66,7 @@
     <a class="item" data-variant="outline" data-size="sm" href="{{ result.better.url }}" target="_blank" rel="noopener">
       <figure>{{ icon("lightbulb", "size-5") }}</figure>
       <section>
-        <h3>Better option: {{ result.better.name }}</h3>
+        <h3>{{ t("Better option: {name}", name=result.better.name) }}</h3>
         <p>{{ result.better.why }}</p>
       </section>
       <div>{{ icon("arrow-right", "size-4") }}</div>
@@ -75,11 +75,11 @@
   </section>
   <footer class="flex flex-wrap items-center gap-x-4 gap-y-2">
     {% if result.programme_url != result.source_url %}
-    <a class="btn" data-variant="outline" data-size="sm" href="{{ result.programme_url }}" target="_blank" rel="noopener">Programme page {{ icon("external-link") }}</a>
+    <a class="btn" data-variant="outline" data-size="sm" href="{{ result.programme_url }}" target="_blank" rel="noopener">{{ t("Programme page") }} {{ icon("external-link") }}</a>
     {% endif %}
     {# A plain link, as Basecoat's map says for sources, so its text lines up with the card. #}
     <a class="min-w-0 truncate text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-       href="{{ result.source_url }}" target="_blank" rel="noopener">Source: {{ result.source_label }}</a>
+       href="{{ result.source_url }}" target="_blank" rel="noopener">{{ t("Source: {label}", label=result.source_label) }}</a>
   </footer>
 </article>
 {% endmacro %}
@@ -91,7 +91,7 @@
 
 <div class="card mb-4 max-sm:hidden">
   <header>
-    <h2>{{ results | length }} programmes checked</h2>
+    <h2>{{ t("{n} programmes checked", n=results | length) }}</h2>
     <p class="tabular-nums" data-summary>{{ words(results, "panel") }}</p>
   </header>
   <section>{% with where = "panel" %}{% include "_summary.html" %}{% endwith %}</section>
@@ -104,7 +104,7 @@
   {# Basecoat's collapsible: the skipped cards open below at full width, like the others. #}
   <details class="group space-y-4" data-skipped>
     <summary class="btn h-auto w-full justify-between rounded-xl px-4 py-3" data-variant="outline">
-      <span class="marker">{{ icon("x") }}<span>Skipped ({{ skipped | length }})</span></span>
+      <span class="marker">{{ icon("x") }}<span>{{ t("Skipped ({n})", n=skipped | length) }}</span></span>
       <span class="flex min-w-0 items-center gap-2 text-xs font-normal text-muted-foreground">
         <span class="min-w-0 truncate max-sm:hidden">{{ skipped | map(attribute="programme") | join(" · ") }}</span>
         {{ icon("chevron-down", "transition-transform group-open:rotate-180 motion-reduce:transition-none") }}

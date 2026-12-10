@@ -77,7 +77,7 @@ def test_missing_answers_return_to_the_questions_as_typed():
     html = client.post("/check/results", data={"state": "Berlin"}).text
 
     assert "Check these answers" in html
-    assert "<option selected>Berlin</option>" in html
+    assert '<option value="Berlin" selected>Berlin</option>' in html
     assert 'name="in_munich" >' in html
 
 

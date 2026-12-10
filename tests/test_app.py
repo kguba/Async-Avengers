@@ -148,7 +148,7 @@ def start_zuschuss_card(html):
 def test_index_form_is_prefilled_with_lena():
     response = client.get("/check?example=lena")
 
-    assert "<option selected>Bavaria</option>" in response.text
+    assert '<option value="Bavaria" selected>Bavaria</option>' in response.text
     assert 'name="in_munich" checked>' in response.text
     assert 'value="2025-03-01"' in response.text
     # Dates use Basecoat's date picker; its hidden date input is what the form posts.
@@ -239,7 +239,7 @@ def test_landing_leads_to_lenas_check_and_an_empty_one():
     html = client.get("/").text
 
     assert "One sentence can kill your grant." in html
-    assert '<span class="type"><span>We find it first.</span></span>' in html
+    assert '<span class="type" style="--chars: 17"><span>We find it first.</span></span>' in html
     assert 'href="/check?example=lena"' in html and 'href="/check/questions"' in html
     assert "Not every no is a no." in html
     assert "/connection" not in html

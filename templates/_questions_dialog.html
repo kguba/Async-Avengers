@@ -8,8 +8,8 @@
 <dialog id="questions-dialog" class="dialog" aria-labelledby="questions-dialog-title" onclick="if (event.target === this) this.close()">
   <div class="sm:max-w-xl max-sm:h-dvh max-sm:max-h-none max-sm:max-w-none max-sm:rounded-none max-sm:border-0">
     <header>
-      <h2 id="questions-dialog-title">Check my company</h2>
-      <p>Six questions. Every verdict comes with the rule behind it.</p>
+      <h2 id="questions-dialog-title">{{ t("Check my company") }}</h2>
+      <p>{{ t("Six questions. Every verdict comes with the rule behind it.") }}</p>
     </header>
     {# A closed date picker's calendar is only invisible, and would still make the questions scroll
        into empty space, so it takes no room. From tablet width the dialog fits its content, so the
@@ -17,10 +17,10 @@
     <section class="-m-1 overflow-y-auto p-1 sm:overflow-visible [&_[data-popover][aria-hidden=true]]:hidden">
       <div hx-get="/check/questions?fragment=1" hx-trigger="intersect once" hx-swap="outerHTML"
            class="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground">
-        {{ icon("loader-circle", "size-4 animate-spin") }} Loading the questions
+        {{ icon("loader-circle", "size-4 animate-spin") }} {{ t("Loading the questions") }}
       </div>
     </section>
-    <button type="button" aria-label="Close" onclick="this.closest('dialog').close()">{{ icon("x") }}</button>
+    <button type="button" aria-label="{{ t('Close') }}" onclick="this.closest('dialog').close()">{{ icon("x") }}</button>
   </div>
 </dialog>
 {% endmacro %}

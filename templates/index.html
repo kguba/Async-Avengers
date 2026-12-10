@@ -32,15 +32,15 @@
       <figure><span class="avatar" role="img" aria-label="Lena"><span aria-hidden="true">L</span></span></figure>
       {% endif %}
       <section>
-        <h2 class="flex flex-wrap items-center gap-2 text-base font-semibold">Should we apply?{% if example %} <span class="badge font-normal" data-variant="outline">Example data</span>{% endif %}</h2>
-        <p>{{ "Lena · Zweitschicht, Munich" if example else "Your company" }}</p>
+        <h2 class="flex flex-wrap items-center gap-2 text-base font-semibold">{{ t("Should we apply?") }}{% if example %} <span class="badge font-normal" data-variant="outline">{{ t("Example data") }}</span>{% endif %}</h2>
+        <p>{{ t("Lena · Zweitschicht, Munich") if example else t("Your company") }}</p>
       </section>
       <div>
         {# Basecoat's theme switcher: its runtime toggles and remembers the mode. #}
-        <button type="button" data-tooltip="Toggle dark mode" data-side="bottom" data-align="end" onclick="window.basecoat.theme.toggle()"
+        <button type="button" data-tooltip="{{ t('Toggle dark mode') }}" data-side="bottom" data-align="end" onclick="window.basecoat.theme.toggle()"
                 class="btn" data-variant="outline" data-size="icon-sm">
-          <span class="sr-only dark:hidden">Switch to dark mode</span>
-          <span class="sr-only hidden dark:inline">Switch to light mode</span>
+          <span class="sr-only dark:hidden">{{ t("Switch to dark mode") }}</span>
+          <span class="sr-only hidden dark:inline">{{ t("Switch to light mode") }}</span>
           <span class="hidden dark:block">{{ icon("sun") }}</span>
           <span class="block dark:hidden">{{ icon("moon") }}</span>
         </button>
@@ -55,9 +55,9 @@
   <div class="sticky top-0 z-10 -mx-4 border-b border-border bg-background px-4 py-3 sm:hidden">
     <div id="summary-bar">{% with where = "bar" %}{% include "_summary.html" %}{% endwith %}</div>
     <div class="tabs mt-3">
-      <nav role="tablist" aria-label="View" aria-orientation="horizontal" class="w-full">
-        <button type="button" role="tab" id="tab-results" aria-selected="true" tabindex="0">Results</button>
-        <button type="button" role="tab" id="tab-answers" aria-selected="false" tabindex="-1">Answers</button>
+      <nav role="tablist" aria-label="{{ t('View') }}" aria-orientation="horizontal" class="w-full">
+        <button type="button" role="tab" id="tab-results" aria-selected="true" tabindex="0">{{ t("Results") }}</button>
+        <button type="button" role="tab" id="tab-answers" aria-selected="false" tabindex="-1">{{ t("Answers") }}</button>
       </nav>
     </div>
   </div>
@@ -66,6 +66,6 @@
 
   {% include "_agents.html" %}
 
-  <p class="mt-12 text-xs text-muted-foreground"><a class="underline underline-offset-2" href="/status">Claude connection</a></p>
+  <p class="mt-12 text-xs text-muted-foreground"><a class="underline underline-offset-2" href="/status">{{ t("Claude connection") }}</a></p>
 </main>
 {% endblock %}

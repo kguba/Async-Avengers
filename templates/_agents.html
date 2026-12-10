@@ -5,14 +5,14 @@
 {% macro step(n, title, text, url, label, inputs="") %}
 <article class="card gap-4" data-size="sm">
   <header>
-    <h3 class="font-semibold">{{ n }}. {{ title }}</h3>
-    <p>{{ text }}</p>
+    <h3 class="font-semibold">{{ n }}. {{ t(title) }}</h3>
+    <p>{{ t(text) }}</p>
   </header>
   <section class="space-y-3">
     {% if inputs %}<div class="grid gap-3 sm:grid-cols-2">{{ inputs | safe }}</div>{% endif %}
     <button type="button" class="btn" data-size="sm" hx-post="/agents/{{ url }}" hx-include="#answers, #agents input"
             hx-target="#agent-{{ url }}" hx-indicator="#agent-{{ url }}-busy" hx-disabled-elt="this">
-      {{ label }} {{ icon("arrow-right") }}</button>
+      {{ t(label) }} {{ icon("arrow-right") }}</button>
     <span id="agent-{{ url }}-busy" class="htmx-indicator">{{ icon("loader-circle", "size-4 animate-spin motion-reduce:animate-none") }}</span>
     <div id="agent-{{ url }}" aria-live="polite"></div>
   </section>
@@ -21,15 +21,15 @@
 
 {% macro field(name, label, value, type="text") %}
 <div class="grid gap-1.5">
-  <label class="label" for="agent-{{ name }}">{{ label }}</label>
+  <label class="label" for="agent-{{ name }}">{{ t(label) }}</label>
   <input class="input" id="agent-{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ value }}">
 </div>
 {% endmacro %}
 
 <section id="agents" class="mt-10 space-y-4">
   <header>
-    <h2 class="text-lg font-semibold">Run the real agents</h2>
-    <p class="text-sm text-muted-foreground">On the answers above, step by step. These make paid Apify and Claude calls and can take a few minutes; keys come from <code>.env</code>.</p>
+    <h2 class="text-lg font-semibold">{{ t("Run the real agents") }}</h2>
+    <p class="text-sm text-muted-foreground">{{ t("On the answers above, step by step. These make paid Apify and Claude calls and can take a few minutes; keys come from {file}.", file="<code>.env</code>" | safe) }}</p>
   </header>
 
   {{ step(1, "Find programmes", "Searches the Förderdatenbank, about 2,500 programmes, by region and your words.", "find", "Search the Förderdatenbank",

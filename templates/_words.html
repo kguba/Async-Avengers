@@ -2,7 +2,7 @@
 {% from "_styles.html" import groups %}
 {% macro words(results, where) -%}
 {%- for verdicts, word in groups -%}
-<span style="view-transition-name: {{ where }}-count-{{ word }}">{{ results | selectattr("verdict", "in", verdicts) | list | length }} {{ word }}</span>
+<span style="view-transition-name: {{ where }}-count-{{ word }}">{{ results | selectattr("verdict", "in", verdicts) | list | length }} {{ t(word) }}</span>
 {%- if not loop.last %}<span aria-hidden="true"> · </span>{% endif -%}
 {%- endfor -%}
 {%- endmacro %}
