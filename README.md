@@ -15,9 +15,9 @@ _Our approach and demo will be added here during the day._
 You need [uv](https://docs.astral.sh/uv/) and a Claude API key.
 
 ```bash
-uv sync                      # installs Python 3.12 and all dependencies
-cp .env.example .env         # then put your key in .env
-uv run streamlit run app.py  # opens the app in your browser
+uv sync                          # installs Python 3.12 and all dependencies
+cp .env.example .env             # then put your key in .env
+uv run uvicorn app:app --reload  # open http://127.0.0.1:8000
 ```
 
 Before you push:
@@ -25,18 +25,24 @@ Before you push:
 ```bash
 uv run ruff format .
 uv run ruff check .
-uv run pytest                # once tests/ exists
+uv run pytest
 ```
+
+## Stack
+
+- **Backend:** Python 3.12 with FastAPI, Jinja2 templates and the Anthropic SDK (Claude Opus 5.5).
+- **Frontend:** HTML with Tailwind CSS for styling and HTMX for live updates, both loaded from a CDN. No npm, no build step.
 
 ## Project layout
 
 ```
-app.py          Streamlit app (the page you demo)
+app.py          FastAPI routes
+templates/      HTML pages and the fragments HTMX swaps in
 pipeline/       one file per step: extract, knockout, baseline, score
 prompts/        prompts as their own files
 data/           public calls, made-up companies, answer keys
 results/        saved runs, so the demo works offline
-tests/          tests for the scoring
+tests/          tests for routes and scoring
 ```
 
 Folders appear as the code that needs them is added.

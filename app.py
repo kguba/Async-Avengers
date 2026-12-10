@@ -1,22 +1,30 @@
 import os
 
 import anthropic
-import streamlit as st
 from dotenv import load_dotenv
+from fastapi import FastAPI, Request
+from fastapi.responses import HTMLResponse
+from fastapi.templating import Jinja2Templates
 
 load_dotenv()
 
 MODEL = "claude-opus-5-5"
 
-st.set_page_config(page_title="Should we apply?")
-st.title("Should we apply?")
-st.caption("A pre-check for public funding calls. Work in progress.")
+app = FastAPI()
+templates = Jinja2Templates(directory="templates")
 
-if st.button("Check the Claude connection"):
+
+@app.get("/", response_class=HTMLResponse)
+def index(request: Request):
+    return templates.TemplateResponse(request, "index.html")
+
+
+# A plain def runs in FastAPI's thread pool, so the blocking Claude call doesn't stall the server.
+@app.post("/connection", response_class=HTMLResponse)
+def check_connection(request: Request):
     # The SDK only fails on a missing key once a request is sent, with a generic TypeError.
     if not os.environ.get("ANTHROPIC_API_KEY"):
-        st.error("No API key found. Copy .env.example to .env and set ANTHROPIC_API_KEY.")
-        st.stop()
+        return _status(request, False, "No API key found. Copy .env.example to .env and set it.")
     try:
         reply = anthropic.Anthropic().messages.create(
             model=MODEL,
@@ -25,11 +33,14 @@ if st.button("Check the Claude connection"):
             messages=[{"role": "user", "content": "Reply with the single word: ready"}],
         )
     except anthropic.AuthenticationError:
-        st.error("The API key in .env was rejected.")
+        return _status(request, False, "The API key in .env was rejected.")
     except anthropic.APIConnectionError:
-        st.error("Cannot reach the Claude API. Check the network.")
+        return _status(request, False, "Cannot reach the Claude API. Check the network.")
     except anthropic.APIStatusError as e:
-        st.error(f"Claude API error {e.status_code}: {e.message}")
-    else:
-        text = "".join(block.text for block in reply.content if block.type == "text")
-        st.success(f"Connected to {reply.model}: {text}")
+        return _status(request, False, f"Claude API error {e.status_code}: {e.message}")
+    text = "".join(block.text for block in reply.content if block.type == "text")
+    return _status(request, True, f"Connected to {reply.model}: {text}")
+
+
+def _status(request: Request, ok: bool, message: str):
+    return templates.TemplateResponse(request, "_connection.html", {"ok": ok, "message": message})
