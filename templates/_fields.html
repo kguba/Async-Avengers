@@ -10,7 +10,7 @@
   <label for="{{ name }}-text">{{ label }}</label>
   <input type="date" name="{{ name }}" id="{{ name }}" value="{{ value or '' }}" hidden>
   <div class="input-group">
-    <input type="text" id="{{ name }}-text" data-date-format="{{ 'd.m.Y' if lang() == 'de' else 'j M Y' }}" placeholder="{{ placeholder or t('Pick a date') }}">
+    <input type="text" id="{{ name }}-text" {{ "aria-invalid=true" if name in (invalid or []) }} data-date-format="{{ 'd.m.Y' if lang() == 'de' else 'j M Y' }}" placeholder="{{ placeholder or t('Pick a date') }}">
     <button type="button" class="btn" data-variant="ghost" data-size="icon-xs" aria-label="{{ t('Clear {label}', label=label if lang() == 'de' else label | lower) }}" data-clear-date
             onclick="const f = document.getElementById('{{ name }}'); f.value = ''; f.dispatchEvent(new Event('change', {bubbles: true}))">{{ icon("x", "size-4") }}</button>
     <div class="popover" data-align="end">
@@ -26,13 +26,14 @@
 
 {% macro fields(n) %}
 {% set a = state.answers %}
+{% set bad = invalid or [] %}
 {% if n == 1 %}
 {% set in_munich = a.city == "Munich" %}
 {% set state_name = "Bavaria" if in_munich else a.city.removeprefix("Elsewhere in ") %}
 <div class="grid grid-cols-2 gap-3">
   <div role="group" class="field">
     <label for="state">{{ t("State") }}</label>
-    <select id="state" name="state" class="select w-full">
+    <select id="state" name="state" class="select w-full" {{ "aria-invalid=true" if "state" in bad }}>
       <option value="" {{ "selected" if not state_name }}>{{ t("Pick a state") }}</option>
       {# The value stays English, as the rules read it; the list is sorted by the name shown. #}
       {% set options = [] %}
@@ -44,7 +45,7 @@
   </div>
   <div role="group" class="field">
     <label for="legal_form">{{ t("Legal form") }}</label>
-    <select id="legal_form" name="legal_form" class="select w-full">
+    <select id="legal_form" name="legal_form" class="select w-full" {{ "aria-invalid=true" if "legal_form" in bad }}>
       {% for form in ["GmbH", "UG", "gGmbH", "GbR", "not founded"] %}
       <option value="{{ form }}" {{ "selected" if a.legal_form == form }}>{{ t(form) }}</option>
       {% endfor %}
@@ -69,7 +70,7 @@
 ] %}
 <div role="group" class="field">
   <label for="{{ name }}">{{ t(label) }}</label>
-  <input id="{{ name }}" name="{{ name }}" class="input" value="{{ value }}">
+  <input id="{{ name }}" name="{{ name }}" class="input" value="{{ value }}" {{ "aria-invalid=true" if name in bad }}>
 </div>
 {% endfor %}
 {% elif n == 5 %}
@@ -81,7 +82,7 @@
 <div role="group" class="field">
   <label for="{{ name }}">{{ t(label) }}</label>
   <div class="input-group">
-    <input id="{{ name }}" name="{{ name }}" type="number" min="0" step="1"
+    <input id="{{ name }}" name="{{ name }}" type="number" min="0" step="1" {{ "aria-invalid=true" if name in bad }}
            value="{{ value if value is not none }}">
     <span data-align="end">€</span>
   </div>
@@ -91,7 +92,7 @@
 {% set order = a.orders[0] if a.orders %}
 <div role="group" class="field">
   <label for="order_description">{{ t("Order or contract") }}</label>
-  <input id="order_description" name="order_description" class="input" placeholder="{{ t('None') }}"
+  <input id="order_description" name="order_description" class="input" placeholder="{{ t('None') }}" {{ "aria-invalid=true" if "order_description" in bad }}
          value="{{ order.description if order }}">
 </div>
 <div class="flex items-end gap-3">

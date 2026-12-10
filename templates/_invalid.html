@@ -8,3 +8,11 @@
     </ul>
   </section>
 </div>
+{# Only the verdicts are swapped, so the panel's fields with a problem are marked from here; the
+   form clears the marks before each re-check. A date's visible field is its text input. #}
+<script>
+  for (const name of {{ invalid | tojson }}) {
+    const field = document.querySelector(`#answers [name="${name}"]`);
+    (field?.hidden ? document.getElementById(`${name}-text`) : field)?.setAttribute("aria-invalid", "true");
+  }
+</script>

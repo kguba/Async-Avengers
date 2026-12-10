@@ -119,6 +119,7 @@
 </article>
 {% endmacro %}
 
+{% include "_warnings.html" %}
 {% if pending %}{% include "_real_check.html" %}{% else %}
 {% set skipped = results | selectattr("verdict", "equalto", "skip") | list %}
 
