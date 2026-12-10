@@ -56,6 +56,8 @@
     /* Shapes: every button is a pill, and a coloured band is a rounded panel inset from the edges.
        Unlayered, so it wins over Basecoat's component radii at every size. */
     .btn { border-radius: 9999px; }
+    /* Pills can't join edge to edge, so a button group spaces its pills apart instead. */
+    .button-group { gap: .25rem; }
     .band { margin-inline: .75rem; border-radius: 1.75rem; background: color-mix(in oklch, var(--muted) 70%, transparent); }
     @media (min-width: 640px) { .band { margin-inline: 1rem; } }
     /* Tailwind's reset sets borders to the text colour; Basecoat's install guide restores this. */
