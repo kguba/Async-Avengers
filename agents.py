@@ -241,7 +241,8 @@ async def worth_it(request: Request):
         job.log.append("Working out what is worth it and which programmes combine…")
         decided, links = decide.decide_all(client, checked, effort)
         DECIDED[answers.model_dump_json()] = ({o.programme_id: o for o, _ in decided}, links)
-        job.context.update(decided=decided, links=links, effort=effort)
+        urls = {r.programme_id: found.source_url for r, found in checked if found}
+        job.context.update(decided=decided, links=links, effort=effort, urls=urls)
 
     return await _start(request, "decide", run, needs=["ANTHROPIC_API_KEY"])
 

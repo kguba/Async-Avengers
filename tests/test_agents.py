@@ -86,6 +86,7 @@ def test_find_searches_the_state_from_the_answers(monkeypatch):
     page = run("find", words="Gründung")
     assert calls == [("Gründung", "Bayern")]
     assert "1 programmes found" in page and "Start?Zuschuss!" in page
+    assert 'href="https://x/start.xml"' in page and "To the programme" in page
 
 
 def test_find_ranks_the_programmes_best_first(monkeypatch):
@@ -151,6 +152,7 @@ def test_decide_reuses_the_knockout_and_shows_the_range(monkeypatch):
     assert len(checks) == 1  # the knockout result was reused
     assert "13.000 € to 28.000 €" in page
     assert 'hx-post="/agents/draft"' in page and 'id="draft-decide-start"' in page
+    assert 'href="https://x/start.xml"' in page
 
 
 def test_missing_key_is_named_before_anything_runs(monkeypatch):

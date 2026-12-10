@@ -3,6 +3,8 @@
 {% from "_styles.html" import styles %}
 {% set c = job.context %}
 {% macro money(value) %}{{ "{:,.0f} €".format(value).replace(",", ".") }}{% endmacro %}
+{# Every result links to where the founder can read about the programme and apply. #}
+{% macro go(url) %}{% if url %}<a class="btn" data-variant="outline" data-size="xs" href="{{ url }}" target="_blank" rel="noopener">{{ icon("external-link") }} {{ t("To the programme") }}</a>{% endif %}{% endmacro %}
 {% macro quote(text, place) %}<blockquote class="border-l-2 border-border pl-3 text-sm text-muted-foreground">“{{ text }}” ({{ place }})</blockquote>{% endmacro %}
 
 {# A finished check reloads the cards on the screen, which now read this run. #}
@@ -33,6 +35,7 @@
       <p class="flex flex-wrap gap-1"><span class="badge" data-variant="outline">{{ p.state or p.level }}</span>
         {% if p.funding_rate %}<span class="badge h-auto max-w-full whitespace-normal" data-variant="secondary">{{ p.funding_rate | truncate(60) }}</span>{% endif %}</p>
       {% if why %}<p class="text-muted-foreground">{{ why }}</p>{% endif %}
+      {{ go(p.source_url) }}
     </div>
   </li>
   {% endmacro %}
@@ -64,6 +67,7 @@
         <div class="rounded-md bg-muted/50 p-1.5"><dt class="text-xs text-muted-foreground">{{ t("Facts") }}</dt><dd class="font-semibold">{{ r.facts | length }}</dd></div>
         <div class="rounded-md bg-muted/50 p-1.5"><dt class="text-xs text-muted-foreground">{{ t("Experiences") }}</dt><dd class="font-semibold">{{ r.experiences | length }}</dd></div>
       </dl>
+      {{ go(r.source_url) }}
       {% if r.unverified %}<p class="text-xs text-muted-foreground">{{ t("{n} quotes left out as unverified", n=r.unverified | length) }}</p>{% endif %}
     </div>
   </li>
@@ -85,6 +89,7 @@
     {% for item in result.fixes %}<p>{{ icon("wrench", "inline size-4") }} {{ item }}</p>{% endfor %}
     {% for item in result.questions %}<p>{{ icon("circle-help", "inline size-4") }} {{ item }}</p>{% endfor %}
     {% for item in result.to_check %}<p class="text-muted-foreground">Check yourself: {{ item }}</p>{% endfor %}
+    {{ go(research.source_url if research) }}
   </article>
   {% endfor %}
   {% for programme_id, reason in c.stopped %}<p class="text-sm text-muted-foreground">{{ programme_id }}: no verdict, {{ reason }}</p>{% endfor %}
@@ -103,6 +108,7 @@
     {% for gap in outcome.gaps %}<p>Gap: {{ gap.requirement }}</p>{{ quote(gap.quote, gap.place) }}<p>{{ icon("wrench", "inline size-4") }} Fix: {{ gap.fix }}</p>{% endfor %}
     {% if outcome.outcome == "fix" %}<p>Unlocks: {{ ([outcome.programme_id] + outcome.unlocks) | join(", ") }}</p>{% endif %}
     {% for q in outcome.questions %}<p>{{ icon("circle-help", "inline size-4") }} {{ q }}</p>{% endfor %}
+    {{ go(c.urls[outcome.programme_id]) }}
     {% if outcome.prepare_application %}
     <button type="button" class="btn" data-accent data-size="sm" hx-post="/agents/draft" hx-include="#answers"
             hx-vals='{"programme_id": "{{ outcome.programme_id }}"}' hx-target="#draft-decide-{{ outcome.programme_id }}" hx-disabled-elt="this">{{ icon("file-text") }} {{ t("Prepare application") }}</button>
