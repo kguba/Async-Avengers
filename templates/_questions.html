@@ -51,3 +51,35 @@
   </footer>
   {% endfor %}
 </form>
+{# HTMX can't keep state in the browser, so a few lines do: the answers stay in this tab only
+   (sessionStorage, never sent anywhere), so a reload or the browser's Back doesn't lose them. #}
+<script>
+(() => {
+  const form = document.getElementById("questions");
+  if (!form || form.dataset.kept) return;
+  form.dataset.kept = "true";
+  const key = "vorab-questions";
+  const saved = JSON.parse(sessionStorage.getItem(key) || "{}");
+  for (const field of form.elements) {
+    if (!field.name || !(field.name in saved)) continue;
+    if (field.type === "checkbox") field.checked = saved[field.name];
+    else field.value = saved[field.name];
+  }
+  const save = () => {
+    const answers = {};
+    for (const field of form.elements) {
+      if (field.name) answers[field.name] = field.type === "checkbox" ? field.checked : field.value;
+    }
+    sessionStorage.setItem(key, JSON.stringify(answers));
+  };
+  form.addEventListener("input", save);
+  form.addEventListener("change", save);
+  // A step in the address (after a reload) opens that step; the browser matched it before the
+  // questions loaded into the dialog.
+  const step = /^#step-\d$/.test(location.hash) && form.querySelector(location.hash);
+  if (step) {
+    form.querySelectorAll("fieldset[data-open]").forEach((open) => open.removeAttribute("data-open"));
+    step.setAttribute("data-open", "");
+  }
+})();
+</script>
