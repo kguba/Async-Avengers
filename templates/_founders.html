@@ -1,10 +1,11 @@
 {% from "_icons.html" import icon %}
 {% set a = state.answers %}
-<div class="grid grid-cols-[5rem_minmax(0,1fr)_2rem] gap-x-2 text-xs text-muted-foreground">
-  <span>Share</span><span>Role</span>
+{# One row per founder: share, role and full-time side by side under their headings. #}
+<div class="grid grid-cols-[5rem_minmax(0,1fr)_3.5rem_2rem] gap-x-2 text-xs text-muted-foreground">
+  <span>Share</span><span>Role</span><span class="text-center">Full-time</span>
 </div>
 {% for founder in a.founders %}
-<div class="grid grid-cols-[5rem_minmax(0,1fr)_2rem] items-center gap-x-2 gap-y-1.5">
+<div class="grid grid-cols-[5rem_minmax(0,1fr)_3.5rem_2rem] items-center gap-x-2">
   <div class="input-group">
     <input name="founders-{{ loop.index0 }}-share" type="number" min="0" max="100" step="any"
            aria-label="Share in % of founder {{ loop.index }}" value="{{ '%g' % founder.share_percent }}">
@@ -12,15 +13,13 @@
   </div>
   <input name="founders-{{ loop.index0 }}-role" class="input" placeholder="Role"
          aria-label="Role of founder {{ loop.index }}" value="{{ founder.role }}">
+  <input type="checkbox" role="switch" class="input justify-self-center" name="founders-{{ loop.index0 }}-full_time"
+         aria-label="Founder {{ loop.index }} works full-time" {{ "checked" if founder.full_time }}>
   {% if a.founders | length > 1 %}
   <button type="button" class="btn" data-variant="ghost" data-size="icon-sm"
           hx-post="{{ founders_url or '/founders' }}" hx-vals='{"founders_action": "remove-{{ loop.index0 }}"}'
           hx-target="#founders" aria-label="Remove founder {{ loop.index }}">{{ icon("x") }}</button>
   {% else %}<span></span>{% endif %}
-  <label class="col-start-2 flex items-center gap-1.5 text-sm">
-    <input type="checkbox" class="input" name="founders-{{ loop.index0 }}-full_time" {{ "checked" if founder.full_time }}>
-    Full-time
-  </label>
 </div>
 {% endfor %}
 <button type="button" class="btn" data-variant="outline" data-size="sm"
