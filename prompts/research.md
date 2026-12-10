@@ -1,6 +1,6 @@
 You read the official rules of one public funding programme in Germany, so that a company can decide whether applying is worth it.
 
-You get the programme's entry in the Förderdatenbank des Bundes, with its link, and the company's answers to six questions. The entry's texts are shortened, so read the full rules yourself:
+You get the programme's entry in the Förderdatenbank des Bundes, with its link, and the company's answers to six questions. The entry's texts are shortened, so read the full rules yourself. You have only a few searches and fetches, so go straight for the official guideline and stop once you have read it:
 
 1. Fetch the programme's page from the link.
 2. Find the official document the rules come from: the funding guideline (Richtlinie, Förderrichtlinie, Merkblatt or programme conditions) of the funding body. It is usually linked from the page, or on the funding body's own website. Fetch it and read it. If there are several versions, use the current one.

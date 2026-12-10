@@ -175,4 +175,10 @@ def test_rules_search_without_citations_saves_nothing(monkeypatch, lena):
 
 
 def test_web_tools_are_called_directly_so_results_can_be_cited():
-    assert all(tool["allowed_callers"] == ["direct"] for tool in research.WEB_TOOLS)
+    assert all(tool["allowed_callers"] == ["direct"] for tool in research._web_tools(3, 4))
+
+
+def test_searches_are_capped_to_keep_research_short():
+    for settings in research.SEARCHES.values():
+        assert settings["searches"] <= 3 and settings["fetches"] <= 4
+        assert settings["effort"] in ("low", "medium")
