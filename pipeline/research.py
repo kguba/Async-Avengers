@@ -8,6 +8,7 @@ data, and any quote that isn't in the cited text is set aside as unverified.
 """
 
 import argparse
+import os
 import re
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -276,6 +277,9 @@ def main() -> None:
     parser.add_argument("--top", type=int, default=10, help="programmes to research")
     parser.add_argument("--out", default="results/research", help="folder for the results")
     args = parser.parse_args()
+    # Check before the paid Förderdatenbank search, which would be wasted without Claude.
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        sys.exit("No Anthropic key found. Set ANTHROPIC_API_KEY in .env.")
 
     answers = Answers.model_validate_json(Path(args.company).read_text())
     found = foerderdatenbank.search_programmes(
