@@ -140,7 +140,8 @@
 
   async function scorecard() {
     await sleep(1500);
-    await show(visible("table") || visible("main section"), 7000);
+    await show("[data-scorecard-headline]", 4500);
+    await show("table", 3500);
   }
 
   // The step counter: a small card at the bottom, outside the zoomed body.
