@@ -114,8 +114,8 @@ def check(
             deadline=say("22 Dec 2026", "22. Dez. 2026"),
             deadline_note=say(
                 "Eligibility check, by our own calculation. Full proposal by 14 Jan 2027.",
-                "Eignungsprüfung, nach unserer eigenen Berechnung. "
-                "Vollständiger Antrag bis 14. Jan. 2027.",
+                "Frist für die Eignungsprüfung, nach unserer Berechnung. "
+                "Vollständiger Antrag bis zum 14. Jan. 2027.",
             ),
             programme_url="https://womentecheurope.eu/active-calls/",
             source_label=say(
@@ -138,7 +138,7 @@ def check(
                 "Social-Startup-Hub Bayern",
                 say(
                     "Free coaching, open now. No prize money.",
-                    "Kostenloses Coaching, jetzt offen. Kein Preisgeld.",
+                    "Kostenloses Coaching, Bewerbung jetzt möglich. Kein Preisgeld.",
                 ),
                 "https://www.social-startup-hub.de/",
             ),
@@ -154,7 +154,10 @@ def check(
             source_url=MINISTRY_URL,
             better=BetterOption(
                 "Sage Impact",
-                say("Open until 15 January, and you fit.", "Offen bis 15. Januar, und Sie passen."),
+                say(
+                    "Open until 15 January, and you fit.",
+                    "Offen bis zum 15. Januar, und Sie erfüllen die Voraussetzungen.",
+                ),
                 SAGE_URL,
             ),
         ),
@@ -193,7 +196,9 @@ def _start_zuschuss(answers: Answers, language: str) -> Result:
         )
         return Result(verdict="skip", reason=reason, better=better, **programme)
     half = answers.costs_12_months_eur // 2
-    decides = say("The programme still decides.", "Die Entscheidung trifft am Ende das Programm.")
+    decides = say(
+        "The programme still decides.", "Die Entscheidung trifft am Ende der Programmträger."
+    )
     if answers.salaries_eur > 0 and half >= START_ZUSCHUSS_MAX_EUR:
         return Result(
             verdict="apply",
@@ -207,7 +212,7 @@ def _start_zuschuss(answers: Answers, language: str) -> Result:
         reason=say(
             "It pays half of your proven costs. Paid salaries can raise it to €36,000.",
             "Gefördert wird die Hälfte Ihrer nachgewiesenen Kosten. "
-            "Gezahlte Gehälter können den Betrag auf 36.000 € erhöhen.",
+            "Gezahlte Gehälter können den Betrag auf bis zu 36.000 € erhöhen.",
         ),
         decides=decides,
         amount_eur=half,
@@ -230,7 +235,7 @@ def _kfw_startgeld(answers: Answers, done_fixes: frozenset[str], language: str) 
     if any(order.signed for order in answers.orders):
         reason = say(
             "An order is signed, so the project has started. KfW funds only new ones.",
-            "Ein Auftrag ist unterschrieben, das Vorhaben hat also schon begonnen. "
+            "Eine Bestellung ist unterschrieben, das Vorhaben hat also schon begonnen. "
             "Die KfW fördert nur neue Vorhaben.",
         )
         return Result(
@@ -242,7 +247,9 @@ def _kfw_startgeld(answers: Answers, done_fixes: frozenset[str], language: str) 
             "kfw-liable",
             say(
                 f"All {owners} owners agree to be liable.",
-                f"Alle {owners} Gesellschafter erklären sich bereit, zu haften.",
+                "Der Gesellschafter erklärt sich zur Haftung bereit."
+                if owners == 1
+                else f"Alle {owners} Gesellschafter erklären sich zur Haftung bereit.",
             ),
         )
     ]
@@ -254,8 +261,8 @@ def _kfw_startgeld(answers: Answers, done_fixes: frozenset[str], language: str) 
         order = answers.orders[0]
         text = say(
             f"Apply at your bank before you sign the {order.description} order.",
-            f"Stellen Sie den Antrag bei Ihrer Bank, bevor Sie den Auftrag „{order.description}“ "
-            "unterschreiben.",
+            "Stellen Sie den Antrag bei Ihrer Bank, bevor Sie die Bestellung "
+            f"„{order.description}“ unterschreiben.",
         )
         fixes.insert(0, Fix("kfw-bank", text))
         last_day = order.date - timedelta(days=1)
