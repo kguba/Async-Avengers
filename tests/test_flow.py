@@ -153,3 +153,23 @@ def test_questionnaire_keeps_answers_in_this_tab_and_reopens_on_its_step():
 
     assert '"vorab-questions"' in questions and "sessionStorage.setItem" in questions
     assert "showModal()" in start and "#step-" in start
+
+
+def test_kfw_fix_bar_fills_with_each_tick_and_the_reasons_stay_folded():
+    def kfw_card(done):
+        html = client.post("/check", data={**LENA_FORM, "done": done}).text
+        kfw = html[html.index('id="card-kfw-startgeld"') :]
+        return kfw[: kfw.index("</article>")]
+
+    for done, verdict, width in [
+        ([], "fix_first", 0.0),
+        (["kfw-bank"], "fix_first", 50.0),
+        (["kfw-bank", "kfw-liable"], "apply", 100.0),
+    ]:
+        card = kfw_card(done)
+        assert f'data-tone="{verdict}" aria-label="Fixes done"' in card
+        assert f'id="progress-kfw-startgeld" style="width: {width}%"' in card
+        # The fixes themselves sit in the closed "Why?" section.
+        why = card[card.index("<details") :]
+        assert "<details " in card and " open" not in why[: why.index(">")]
+        assert "All 3 owners agree to be liable." in why

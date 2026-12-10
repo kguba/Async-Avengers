@@ -381,6 +381,8 @@ DE = {
     "To do first": "Zuerst erledigen",
     "{done} of {total} done": "{done} von {total} erledigt",
     "Fixes done": "Erledigte Punkte",
+    "Steps done": "Erledigte Schritte",
+    "Why?": "Warum?",
     "Ask them first": "Vorher nachfragen",
     "Calls page": "Ausschreibungsseite",
     "Copy": "Kopieren",

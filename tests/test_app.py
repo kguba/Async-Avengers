@@ -102,7 +102,8 @@ def test_index_cards_show_amount_deadline_fixes_and_question():
     assert ">Today</p>" in html
     assert "<code>Hello, we are a Munich start-up founded in March 2025" in html
     assert 'href="https://womentecheurope.eu/active-calls/"' in html
-    assert "You meet the rules we checked. A jury still decides." in html
+    assert "<p>You meet the rules we checked.</p>" in html
+    assert "<p>A jury still decides.</p>" in html
     assert "Better option: Social-Startup-Hub Bayern" in html
     assert 'hx-boost="true"' in html and "Load Lena" in html
     assert "data-copy" in html

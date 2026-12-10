@@ -19,11 +19,7 @@
     <span class="badge mb-1" data-tone="{{ result.verdict }}"
           style="view-transition-name: badge-{{ result.id }}">{{ icon(style.icon) }} {{ t(style.label) }}</span>
     <h2 class="text-lg {{ 'text-muted-foreground' if result.verdict == 'skip' }}">{{ result.programme }}</h2>
-    <p>{{ result.reason }}{% if result.decides %} {{ result.decides }}{% endif %}</p>
-    {# The real engine's cards show the official rule behind the verdict, word for word. #}
-    {% for text, place in result.quotes %}
-    <blockquote class="mt-2 border-l-2 border-border pl-3 text-sm text-muted-foreground">“{{ text }}” ({{ place }})</blockquote>
-    {% endfor %}
+    <p>{{ result.reason }}</p>
   </header>
   <section class="space-y-4">
     <div class="grid gap-3 {{ 'grid-cols-2' if result.amount_eur is not none }}">
@@ -32,22 +28,16 @@
         <span style="view-transition-name: amount-{{ result.id }}">{{ money(result.amount_eur) }}</span>
       {% endcall %}
       {% endif %}
-      {% call stat(t("Deadline"), result.deadline_note) %}{{ result.deadline }}{% endcall %}
+      {% call stat(t("Deadline")) %}{{ result.deadline }}{% endcall %}
     </div>
 
     {% if result.fixes %}
-    <hr role="separator">
     {% set done = result.fixes | selectattr("done") | list | length %}
     <div class="space-y-2">
-      <p class="flex justify-between gap-2 font-medium">{{ t("To do first") }} <span class="text-muted-foreground">{{ t("{done} of {total} done", done=done, total=result.fixes | length) }}</span></p>
-      <div class="progress" role="progressbar" aria-label="{{ t('Fixes done') }}" aria-valuenow="{{ done }}" aria-valuemin="0" aria-valuemax="{{ result.fixes | length }}">
+      <p class="flex justify-between gap-2 font-medium">{{ t("To do first") }} <span class="text-muted-foreground tabular-nums">{{ t("{done} of {total} done", done=done, total=result.fixes | length) }}</span></p>
+      <div class="progress h-2" role="progressbar" data-tone="{{ result.verdict }}" aria-label="{{ t('Fixes done') }}" aria-valuenow="{{ done }}" aria-valuemin="0" aria-valuemax="{{ result.fixes | length }}">
         <span id="progress-{{ result.id }}" style="width: {{ (done / result.fixes | length * 100) | round }}%"></span>
       </div>
-      {% for fix in result.fixes %}
-      <label class="flex gap-2">
-        <input type="checkbox" class="input mt-0.5" disabled {{ "checked" if fix.done }}>{{ fix.text }}
-      </label>
-      {% endfor %}
     </div>
     {% endif %}
 
@@ -106,6 +96,27 @@
       </section>
       <div>{{ icon("arrow-right", "size-4") }}</div>
     </a>
+    {% endif %}
+
+    {% if result.decides or result.deadline_note or result.fixes or result.quotes %}
+    {# The card leads with the facts; the reasoning behind them opens on demand. #}
+    <details class="group space-y-2 text-sm">
+      <summary class="btn w-fit" data-variant="ghost" data-size="sm">
+        {{ icon("info") }} {{ t("Why?") }}
+        {{ icon("chevron-down", "transition-transform group-open:rotate-180 motion-reduce:transition-none") }}
+      </summary>
+      {% if result.decides %}<p>{{ result.decides }}</p>{% endif %}
+      {% if result.deadline_note %}<p class="text-muted-foreground">{{ result.deadline_note }}</p>{% endif %}
+      {# The real engine's cards show the official rule behind the verdict, word for word. #}
+      {% for text, place in result.quotes %}
+      <blockquote class="border-l-2 border-border pl-3 text-muted-foreground">“{{ text }}” ({{ place }})</blockquote>
+      {% endfor %}
+      {% for fix in result.fixes %}
+      <label class="flex gap-2">
+        <input type="checkbox" class="input mt-0.5" disabled {{ "checked" if fix.done }}>{{ fix.text }}
+      </label>
+      {% endfor %}
+    </details>
     {% endif %}
   </section>
   <footer class="flex flex-wrap items-center gap-x-4 gap-y-2">
