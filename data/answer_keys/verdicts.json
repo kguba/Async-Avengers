@@ -1,0 +1,97 @@
+{
+  "written": "2026-12-10",
+  "note": "Written from the research table before any AI run. Do not change it after a run. Each case lists only the verdicts the table gives for it.",
+  "today": "2026-12-10",
+  "programmes": [
+    {"id": "start-zuschuss", "name": "Start?Zuschuss!", "url": "https://www.gruenderland.bayern/en/support-for-your-idea/translate-to-english-startzuschuss"},
+    {"id": "sage-impact", "name": "Sage Impact", "url": "https://vilcap.com/programs/sage-impact-entrepreneurship-europe-2027"},
+    {"id": "kfw-startgeld", "name": "KfW StartGeld", "url": "https://www.kfw.de/067"},
+    {"id": "women-techeu", "name": "Women TechEU", "url": "https://womentecheurope.eu/active-calls/"},
+    {"id": "munich-impact-incubator", "name": "Munich Impact Incubator", "url": "https://stadt.muenchen.de/lhm-ms-wirtschaftsfoerderung/wirtschaftsfoerderung/angebote/impact-social-business/munich-impact-incubator.html"},
+    {"id": "nachhaltig-wirken", "name": "Nachhaltig wirken", "url": "https://www.bundeswirtschaftsministerium.de/Redaktion/DE/Dossier/foerderprogramm-gemeinwohlorientierte-unternehmen.html"}
+  ],
+  "base_answers": {
+    "city": "Munich",
+    "legal_form": "GmbH",
+    "first_registered": "2025-03-01",
+    "founders": [
+      {"share_percent": 40, "role": "CEO", "full_time": true},
+      {"share_percent": 30, "role": "CTO", "full_time": true},
+      {"share_percent": 30, "role": "COO", "full_time": true}
+    ],
+    "product": "Software that helps small companies keep employees who care for a parent",
+    "customers": "Small companies",
+    "in_use": "Works and is sold to four small companies",
+    "own_technology": "None: built on existing AI",
+    "benefit": "Carers keep their jobs",
+    "costs_12_months_eur": 20000,
+    "salaries_eur": 0,
+    "cash_after_orders_eur": null,
+    "orders": [{"description": "Order for €20,000", "date": "2026-12-11", "signed": false}],
+    "funding_approved": []
+  },
+  "cases": [
+    {
+      "id": "lena",
+      "description": "Lena from the demo story",
+      "source": "research table",
+      "expected": {
+        "sage-impact": "apply",
+        "start-zuschuss": "apply_reduced",
+        "kfw-startgeld": "fix_first",
+        "women-techeu": "ask_first",
+        "munich-impact-incubator": "skip",
+        "nachhaltig-wirken": "skip"
+      }
+    },
+    {
+      "id": "lena-gbr-2024",
+      "description": "Lena, but the team traded as a GbR since October 2024",
+      "source": "research table",
+      "changes": {"first_registered": "2024-10-01"},
+      "expected": {
+        "sage-impact": "apply",
+        "start-zuschuss": "skip",
+        "kfw-startgeld": "fix_first",
+        "women-techeu": "ask_first",
+        "munich-impact-incubator": "skip",
+        "nachhaltig-wirken": "skip"
+      }
+    },
+    {
+      "id": "lena-kfw-fixed",
+      "description": "Lena with both KfW fixes done",
+      "source": "research table",
+      "done_fixes": ["kfw-bank", "kfw-liable"],
+      "notes": "Already done: we applied for KfW StartGeld at our bank before signing the order, and all three owners agreed to be liable for the loan.",
+      "expected": {"kfw-startgeld": "apply"}
+    },
+    {
+      "id": "berlin",
+      "description": "Lena's company, but in Berlin with no seat in Bavaria",
+      "source": "research table: no Bavarian seat is Fix first",
+      "changes": {"city": "Berlin"},
+      "expected": {"start-zuschuss": "fix_first"}
+    },
+    {
+      "id": "ggmbh",
+      "description": "Lena's company as a gGmbH",
+      "source": "research table",
+      "changes": {"legal_form": "gGmbH"},
+      "expected": {"sage-impact": "ask_first"}
+    },
+    {
+      "id": "nobody-full-time",
+      "description": "Lena's company, but no founder works full-time",
+      "source": "research table",
+      "changes": {
+        "founders": [
+          {"share_percent": 40, "role": "CEO", "full_time": false},
+          {"share_percent": 30, "role": "CTO", "full_time": false},
+          {"share_percent": 30, "role": "COO", "full_time": false}
+        ]
+      },
+      "expected": {"sage-impact": "fix_first"}
+    }
+  ]
+}
