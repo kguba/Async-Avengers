@@ -1,5 +1,6 @@
 {% from "_styles.html" import styles %}
 {% from "_icons.html" import icon %}
+{% from "_words.html" import words %}
 
 {% macro stat(label, note="") %}
 <div class="rounded-lg bg-muted/50 p-4">
@@ -91,6 +92,7 @@
 <div class="card mb-4 max-sm:hidden">
   <header>
     <h2>{{ results | length }} programmes checked</h2>
+    <p class="tabular-nums" data-summary>{{ words(results, "panel") }}</p>
   </header>
   <section>{% with where = "panel" %}{% include "_summary.html" %}{% endwith %}</section>
 </div>
