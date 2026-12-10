@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1 class="text-4xl font-semibold tracking-tight">Should we apply?</h1>
+<p class="mt-3 text-lg text-muted-foreground">A pre-check for public funding calls. Work in progress.</p>
+
+<section class="card mt-10">
+  <header>
+    <h2>Claude connection</h2>
+    <p>Sends one short request to check the API key in <code>.env</code>.</p>
+  </header>
+  <section class="space-y-4">
+    <div class="flex items-center gap-4">
+      <button class="btn" hx-post="/connection" hx-target="#connection" hx-indicator="#checking">
+        Check the Claude connection
+      </button>
+      <span id="checking" class="htmx-indicator text-sm text-muted-foreground">Checking…</span>
+    </div>
+    <div id="connection"></div>
+  </section>
+</section>
+{% endblock %}

@@ -1,0 +1,4 @@
+<div class="alert"{% if not ok %} data-variant="destructive"{% endif %}>
+  <h2>{{ "Connected" if ok else "Not connected" }}</h2>
+  <section>{{ message }}</section>
+</div>
