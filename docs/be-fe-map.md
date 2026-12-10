@@ -196,9 +196,37 @@ What this means for the plan:
   `partly`, and a rule Claude leaves out also counts as `unclear` (`knockout.py:187-194`).
 - **Women TechEU's Skip means a `stops` finding** (Women TechEU has no passed deadline). The
   answer key expects Ask first because "deep tech" is open to reading.
-- **The scorecard saves only verdicts, not reasons.** To see which rules decided each miss, run
-  the three Lena programmes again (3 Claude calls):
-  `uv run python -m pipeline.knockout data/companies/lena.json sage-impact start-zuschuss women-techeu`
+- **The scorecard saves only verdicts, not reasons**, so the three Lena misses were run again
+  live (below).
+
+### Why knockout misses Lena's story: a live run
+
+Run on 10 Dec 2026 with Lena's answers (`data/companies/lena.json`) and the saved research:
+`uv run python -m pipeline.knockout data/companies/lena.json sage-impact start-zuschuss women-techeu`.
+All three Claude calls returned a verdict, each resting on a saved quote. Knockout gave the same
+verdicts as in the scorecard.
+
+| Programme | Knockout | Story | Deciding rule (paraphrased; place as saved) | Questions knockout raises |
+|---|---|---|---|---|
+| Sage Impact | Ask first | Apply | Two `missing` rules: less than USD 1.5M equity raised; at least one full-time founder based in France, Germany, Portugal, Spain or the UK (Eligibility section, programme page) | How much equity has been raised? Where is each full-time founder based? Does carer software fit an eligible impact area? |
+| Start?Zuschuss! | Ask first | Apply, but expect less | One `unclear` rule: the founding may be at most two years before the application (Section 3.3, Richtlinie 7071-W). Lena registered on 1 Mar 2025, so she fits only if the call closes by 1 Mar 2027. | For the funder: when does the next call close? |
+| Women TechEU | Skip | Ask first | One `stops` rule: using or slightly adapting existing technology, without advancing the technology itself, does not count as deep tech (p. 8, guideline). Lena's answer: "Built on existing AI". | Is a product already sold to four customers still below a high-fidelity MVP? Which founders are women, and what share do women own? |
+
+What this shows:
+
+- **Knockout is reading the rules, not making them up.** Each miss rests on a real rule in the
+  saved research, and the verdict follows `DECIDING`.
+- **Sage: our six questions don't cover two of its rules** (equity raised, where the founders
+  live). The company's city is not where the founders are based. Either the form asks for these,
+  or the answer key's "Apply" assumes answers Lena never gave.
+- **Start?Zuschuss!: the two-year limit depends on a date the research doesn't have.** The story's
+  "10 Jan 2027" deadline would settle it (Lena is inside two years then), but the research didn't
+  find that date (section 1). With it, the `unclear` rule might pass. Whether knockout would then
+  give Apply, but expect less hasn't been checked: the run prints only the deciding rules.
+- **Women TechEU: the guideline is stricter than the story.** It rules out "built on existing AI"
+  in plain words, where the story treats it as a question for the funder. The team needs to
+  decide whether the answer key moves to Skip or the story changes.
+- These are product decisions for #form-questions-and-checks, not bugs in the engine.
 
 | # | Step | Minutes | Before 15:45? |
 |---|---|---|---|
