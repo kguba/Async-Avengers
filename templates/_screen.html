@@ -26,9 +26,11 @@
         <h2>{{ t("Lena's answers") if example else t("Your answers") }}</h2>
         <p class="flex items-center gap-1.5">{{ t("Open a line to change it.") }}
           <span id="rechecking" class="htmx-indicator">{{ icon("loader-circle", "size-3.5 animate-spin motion-reduce:animate-none") }}<span class="sr-only">{{ t("Checking") }}</span></span></p>
-        {# A boosted link reloads Lena's answers without a page flash, so nobody types on stage. #}
+        {# A boosted link reloads Lena's answers without a page flash, so nobody types on stage. It sits
+           inside the form, so it names its own target: it would otherwise inherit #verdicts and nest
+           the whole page there. #}
         <div class="card-action">
-          <a href="/check?example=lena" hx-boost="true" class="btn" data-variant="outline" data-size="sm">{{ icon("rotate-ccw") }} {{ t("Load Lena") }}</a>
+          <a href="/check?example=lena" hx-boost="true" hx-target="body" class="btn" data-variant="outline" data-size="sm">{{ icon("rotate-ccw") }} {{ t("Load Lena") }}</a>
         </div>
       </header>
       <section>
