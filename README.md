@@ -32,7 +32,7 @@ uv run pytest
 
 - **Backend:** Python 3.12 with FastAPI, Jinja2 templates and the Anthropic SDK (Claude Opus 5.5).
 - **Frontend:** server-rendered HTML with a few pinned files, all served from `static/vendor/` so the app works offline. No npm, no build step.
-  - [Basecoat](https://basecoatui.com) 1.4.5, Nova style (as on its homepage): shadcn-style components (cards, buttons, switches, badges, alerts) as plain CSS classes, plus its runtime (theme switcher) and the code-block and tabs scripts. Icons are [Lucide](https://lucide.dev) SVGs copied into the templates, as in Basecoat's docs.
+  - [Basecoat](https://basecoatui.com) 1.4.5, Nova style (as on its homepage): shadcn-style components (cards, buttons, switches, badges, alerts) as plain CSS classes, plus its runtime (theme switcher) and the code-block, tabs, popover and date-picker scripts. The date picker runs on [Flatpickr](https://flatpickr.js.org) 4.6.13. Icons are [Lucide](https://lucide.dev) SVGs copied into the templates, as in Basecoat's docs.
   - [Tailwind CSS](https://tailwindcss.com) 4.3.5 (browser build): utility classes for layout and spacing.
   - [HTMX](https://htmx.org) 2.0.11: live updates. A form or button asks the server for HTML and swaps it into the page.
 

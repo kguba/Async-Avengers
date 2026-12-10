@@ -149,6 +149,10 @@ def test_index_form_is_prefilled_with_lena():
 
     assert 'name="city" class="input" value="Munich"' in response.text
     assert 'value="2025-03-01"' in response.text
+    # Dates use Basecoat's date picker; its hidden date input is what the form posts.
+    date_input = 'name="first_registered" id="first_registered" value="2025-03-01" hidden>'
+    assert f'<input type="date" {date_input}' in response.text
+    assert response.text.count('class="date-picker field"') == 2
     assert 'name="founders-2-role"' in response.text
     assert 'name="founders-3-role"' not in response.text
     assert 'name="traded_as_gbr" >' in response.text

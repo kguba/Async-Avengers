@@ -57,6 +57,7 @@ Pages are HTML rendered by FastAPI with Jinja2. Every page extends `templates/ba
   | Verdict card | [card](https://basecoatui.com/components/card/), [badge](https://basecoatui.com/components/badge/), [item](https://basecoatui.com/components/item/), muted tiles for amount and deadline, [separator](https://basecoatui.com/components/separator/) |
   | Fixes to do | [checkbox](https://basecoatui.com/components/checkbox/) per fix, [progress](https://basecoatui.com/components/progress/) |
   | Question to copy | [code-block](https://basecoatui.com/components/code-block/), or [input-group](https://basecoatui.com/components/input-group/) with a copy button and [tooltip](https://basecoatui.com/components/tooltip/) |
+  | Dates | [date-picker](https://basecoatui.com/components/date-picker/) (needs Flatpickr, vendored) |
   | "Skipped" group | [collapsible](https://basecoatui.com/components/collapsible/), [marker](https://basecoatui.com/components/marker/) |
   | Rule quote and source | [hover-card](https://basecoatui.com/components/hover-card/) or [popover](https://basecoatui.com/components/popover/); a plain link otherwise |
   | Phone layout | [tabs](https://basecoatui.com/components/tabs/) (Results, Answers) |
