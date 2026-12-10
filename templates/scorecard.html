@@ -6,15 +6,30 @@
 {# "3" or "3–4": the chatbot's answers vary between runs, so it shows the lowest and highest. #}
 {% macro span(low, high) %}{{ low }}{% if low != high %}–{{ high }}{% endif %}{% endmacro %}
 
-{# A grey bar to the lowest count, and a lighter one on to the highest. #}
-{% macro bar(low, high, of) %}
-<div class="flex h-2 w-full overflow-hidden rounded-full bg-muted" aria-hidden="true">
-  <div class="bg-muted-foreground/60" style="width: {{ (low / of * 100) | round }}%"></div>
-  <div class="bg-muted-foreground/25" style="width: {{ ((high - low) / of * 100) | round }}%"></div>
+{# Our agent wears the accent, the chatbot grey; "some runs" is hatched in the same colour. #}
+{% set colour = {"ours": "#b4532a", "baseline": "var(--muted-foreground)"} %}
+{% macro hatch(c) %}background: repeating-linear-gradient(45deg, {{ c }} 0 2px, transparent 2px 5px); border: 1px solid {{ c }}{% endmacro %}
+
+{# One square per test case: filled when every run got it right, hatched when only some did. #}
+{% macro squares(id, hits, runs) %}
+<div class="grid max-w-xl gap-1" style="grid-template-columns: repeat({{ hits | length }}, minmax(0, 1fr))" aria-hidden="true">
+  {% for h in hits %}
+  <span class="aspect-square rounded-[3px] {{ 'border border-border bg-muted' if h == 0 }}"
+        style="{% if h == runs %}background: {{ colour[id] }}{% elif h %}{{ hatch(colour[id]) }}{% endif %}"></span>
+  {% endfor %}
 </div>
 {% endmacro %}
 
-{% set systems = [("baseline", card.systems.baseline), ("ours", card.systems.ours)] %}
+{# A thin bar to the lowest count, hatched on to the highest. #}
+{% macro bar(id, low, high, of) %}
+<div class="flex h-2 w-full overflow-hidden rounded-full bg-muted" aria-hidden="true">
+  {% if low %}<div style="width: {{ (low / of * 100) | round }}%; background: {{ colour[id] }}"></div>{% endif %}
+  {% if high > low %}<div style="width: {{ ((high - low) / of * 100) | round }}%; {{ hatch(colour[id]) }}"></div>{% endif %}
+</div>
+{% endmacro %}
+
+{% set ours, chatbot = card.systems.ours, card.systems.baseline %}
+{% set systems = [("ours", ours), ("baseline", chatbot)] %}
 
 {% block content %}
 <a class="text-sm text-muted-foreground underline underline-offset-2" href="/">Back to Vorab</a>
@@ -25,31 +40,68 @@
   {{ run_at.strftime("%-d %b %Y, %H:%M") }} UTC.
 </p>
 
-<div class="mt-8 grid gap-6 sm:grid-cols-2">
+<div class="mt-8 grid gap-4 sm:grid-cols-3" data-scorecard-headline>
   {% for id, system in systems %}
-  <section class="card">
-    <header>
-      <h2>{{ system.label }}</h2>
-      {% if id == "ours" and stand_in %}
-      <p><span class="badge" data-variant="outline">{{ icon("info", "size-3") }} Stand-in until the knockout engine is merged</span></p>
-      {% else %}
-      <p>Measured over {{ system.runs | length }} run{{ "s" if system.runs | length != 1 }}</p>
-      {% endif %}
-    </header>
-    <section class="space-y-3">
-      <p class="text-3xl font-bold tabular-nums">{{ span(system.right_min, system.right_max) }} of {{ card.total }}</p>
-      {{ bar(system.right_min, system.right_max, card.total) }}
-      <p class="text-sm text-muted-foreground">
-        {% if system.cost_usd is defined %}
-        Cost of the {{ system.runs | length }} runs: ${{ "%.2f" | format(system.cost_usd) }}
-        {% elif id == "ours" and stand_in %}
-        Not a measured result: the stand-in hard-codes the demo story's verdicts and reads no rules.
-        {% endif %}
+  <section class="card gap-2 py-5">
+    <section class="space-y-1">
+      <p class="flex items-center gap-2 text-sm text-muted-foreground">
+        <span class="size-2.5 shrink-0 rounded-[2px]" style="background: {{ colour[id] }}"></span>{{ system.label }}</p>
+      <p class="text-4xl font-bold tabular-nums">{{ span(system.right_min, system.right_max) }} <span class="text-lg font-medium text-muted-foreground">of {{ card.total }}</span></p>
+      <p class="text-xs text-muted-foreground">
+        {% if id == "ours" and stand_in %}<span class="badge" data-variant="outline">{{ icon("info", "size-3") }} Stand-in until the knockout engine is merged</span>
+        {% else %}{{ system.runs | length }} run{{ "s" if system.runs | length != 1 }}{% if system.cost_usd is defined %} · ${{ "%.2f" | format(system.cost_usd) }} for all {{ system.runs | length }}{% endif %}{% endif %}
       </p>
     </section>
   </section>
   {% endfor %}
+  {# The headline the product promises: no weeks lost on a programme that rules you out. #}
+  {% set ours_skip, chatbot_skip = by_verdict.ours.get("skip"), by_verdict.baseline.get("skip") %}
+  {% if ours_skip and chatbot_skip and not stand_in %}
+  <section class="card gap-2 py-5" data-tone="skip">
+    <section class="space-y-1">
+      <p class="flex items-center gap-2 text-sm text-muted-foreground"><span class="badge" data-tone="skip">{{ icon("x") }} Skip</span> Dead ends caught</p>
+      <p class="text-4xl font-bold tabular-nums">{{ span(ours_skip[0], ours_skip[1]) }} <span class="text-lg font-medium text-muted-foreground">of {{ ours_skip[2] }}</span></p>
+      <p class="text-xs text-muted-foreground">By our agent · plain chatbot: {{ span(chatbot_skip[0], chatbot_skip[1]) }} of {{ chatbot_skip[2] }}</p>
+    </section>
+  </section>
+  {% endif %}
 </div>
+
+{% set verdict_labels = {"skip": ("skip", "x", "Skip: a dead end"), "fix_first": ("fix_first", "wrench", "Fix first"),
+   "ask_first": ("ask_first", "circle-help", "Ask first"), "apply": ("apply", "check", "Apply"),
+   "apply_reduced": ("apply_less", "contrast", "Apply, but expect less")} %}
+<section class="card mt-6">
+  <header>
+    <h2>By verdict</h2>
+    <p>Right out of the cases whose correct answer is each verdict.</p>
+  </header>
+  <section class="space-y-3">
+    {% for verdict, (tone, verdict_icon, label) in verdict_labels.items() if verdict in by_verdict.ours %}
+    <div class="grid items-center gap-x-4 gap-y-1 sm:grid-cols-[13rem_minmax(0,1fr)_7rem]">
+      <span><span class="badge" data-tone="{{ tone }}">{{ icon(verdict_icon) }} {{ label }}</span></span>
+      <div class="space-y-1.5">
+        {% for id, system in systems %}{% set v = by_verdict[id][verdict] %}{{ bar(id, v[0], v[1], v[2]) }}{% endfor %}
+      </div>
+      <p class="text-xs tabular-nums text-muted-foreground sm:text-right">
+        {% for id, system in systems %}{% set v = by_verdict[id][verdict] %}<span class="block">{{ "Ours" if id == "ours" else "Chatbot" }} {{ span(v[0], v[1]) }} of {{ v[2] }}</span>{% endfor %}</p>
+    </div>
+    {% endfor %}
+  </section>
+</section>
+
+<section class="card mt-6">
+  <header>
+    <h2>Every test case</h2>
+    <p>One square per case. Filled: right in every run. Hatched: right in some runs only.</p>
+  </header>
+  <section class="grid items-center gap-x-4 gap-y-3 sm:grid-cols-[10rem_minmax(0,1fr)]">
+    {% for id, system in systems %}
+    <p class="text-sm">{{ "Our agent" if id == "ours" else "Plain chatbot" }}
+      <span class="block text-xs text-muted-foreground">{% if system.runs | length > 1 %}{{ hits[id] | select("equalto", system.runs | length) | list | length }} right in all {{ system.runs | length }} runs, {{ hits[id] | reject("equalto", system.runs | length) | select | list | length }} only in some{% else %}{{ hits[id] | select | list | length }} right in its run{% endif %}</span></p>
+    {{ squares(id, hits[id], system.runs | length) }}
+    {% endfor %}
+  </section>
+</section>
 
 <section class="card mt-6">
   <header>
@@ -62,14 +114,20 @@
         <thead>
           <tr>
             <th>Programme</th>
-            <th class="whitespace-normal text-right">Plain chatbot</th>
+            <th class="w-2/5 max-sm:hidden"><span class="sr-only">Bars</span></th>
             <th class="whitespace-normal text-right">Our agent{% if stand_in %} (stand-in){% endif %}</th>
+            <th class="whitespace-normal text-right">Plain chatbot</th>
           </tr>
         </thead>
         <tbody>
-          {% for programme_id, counts in card.systems.baseline.per_programme.items() %}
+          {% for programme_id in order %}
           <tr>
             <td class="whitespace-normal">{{ names.get(programme_id, programme_id) }}</td>
+            <td class="max-sm:hidden">
+              <div class="space-y-1.5">
+                {% for id, system in systems %}{% set c = system.per_programme[programme_id] %}{{ bar(id, c.min, c.max, c.of) }}{% endfor %}
+              </div>
+            </td>
             {% for id, system in systems %}
             {% set c = system.per_programme[programme_id] %}
             <td class="text-right tabular-nums">{{ span(c.min, c.max) }} of {{ c.of }}</td>

@@ -1,4 +1,5 @@
 import json
+import re
 
 from fastapi.testclient import TestClient
 
@@ -23,11 +24,32 @@ def test_scorecard_page_shows_each_system_out_of_the_total(tmp_path, monkeypatch
     ours, chatbot = card["systems"]["ours"], card["systems"]["baseline"]
     response = client.get("/scorecard")
 
+    text = visible_text(response.text)
+
     assert response.status_code == 200
-    assert "Plain chatbot, one prompt" in response.text
-    assert f"{chatbot['right_min']}–{chatbot['right_max']} of {card['total']}" in response.text
-    assert f"{ours['right_min']} of {card['total']}" in response.text
-    assert "Start?Zuschuss!" in response.text
+    assert "Plain chatbot, one prompt" in text
+    assert f"{chatbot['right_min']}–{chatbot['right_max']} of {card['total']}" in text
+    assert f"{ours['right_min']} of {card['total']}" in text
+    assert "Start?Zuschuss!" in text
+
+
+def visible_text(html: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html))
+
+
+def test_scorecard_leads_with_dead_ends_and_scores_each_verdict(tmp_path, monkeypatch):
+    saved_card(tmp_path, monkeypatch, "Our agent: knockout on researched rules")
+    html = client.get("/scorecard").text
+    text = visible_text(html)
+
+    # The saved run: our agent caught all 5 dead ends, the chatbot 1 to 2.
+    assert "Dead ends caught 5 of 5" in text and "plain chatbot: 1–2 of 5" in text
+    assert "Ours 2 of 4 Chatbot 0 of 4" in text  # fix first
+    assert "2 right in all 3 runs, 3 only in some" in text
+    # One square per case for each side.
+    assert html.count("aspect-square") == 2 * 16
+    # The demo tour's last step zooms in on this table.
+    assert '<table class="table">' in html
 
 
 def test_scorecard_marks_our_side_as_a_stand_in_while_the_fake_checker_runs(tmp_path, monkeypatch):

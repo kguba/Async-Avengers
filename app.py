@@ -232,6 +232,46 @@ def _questions(request: Request, state: FormState, errors: Sequence[dict] = ()):
 SCORECARD_PATH = Path("results/scorecard.json")
 
 
+# Worst case first: a dead end missed costs the founder the most.
+VERDICT_ORDER = ["skip", "fix_first", "ask_first", "apply", "apply_reduced"]
+
+
+def verdict_scores(key: dict, system: dict) -> dict[str, tuple[int, int, int]]:
+    """Right verdicts per expected verdict: lowest and highest over the runs, out of how many."""
+    runs = []
+    for run in system["runs"]:
+        tally: dict[str, tuple[int, int]] = {}
+        for case in key["cases"]:
+            for programme_id, expected in case["expected"].items():
+                right, of = tally.get(expected, (0, 0))
+                hit = run["verdicts"].get(case["id"], {}).get(programme_id) == expected
+                tally[expected] = (right + hit, of + 1)
+        runs.append(tally)
+    return {
+        verdict: (
+            min(r[verdict][0] for r in runs),
+            max(r[verdict][0] for r in runs),
+            runs[0][verdict][1],
+        )
+        for verdict in VERDICT_ORDER
+        if verdict in runs[0]
+    }
+
+
+def case_hits(key: dict, system: dict) -> list[int]:
+    """For every case and programme in the answer key, how many runs got its verdict right,
+    best first: the page draws one square per case."""
+    hits = [
+        sum(
+            run["verdicts"].get(case["id"], {}).get(programme_id) == expected
+            for run in system["runs"]
+        )
+        for case in key["cases"]
+        for programme_id, expected in case["expected"].items()
+    ]
+    return sorted(hits, reverse=True)
+
+
 @app.get("/scorecard", response_class=HTMLResponse)
 def scorecard(request: Request):
     """The saved run of pipeline.score: our agent and the plain chatbot against the answer key."""
@@ -243,6 +283,18 @@ def scorecard(request: Request):
         "names": {p["id"]: p["name"] for p in key["programmes"]},
         # Our side is scored on the stand-in checker until the knockout engine is merged.
         "stand_in": "fake checker" in card["systems"]["ours"]["label"],
+        "hits": {name: case_hits(key, system) for name, system in card["systems"].items()},
+        "by_verdict": {
+            name: verdict_scores(key, system) for name, system in card["systems"].items()
+        },
+        # Where our agent leads most first, so the table opens on the clearest difference.
+        "order": sorted(
+            card["systems"]["ours"]["per_programme"],
+            key=lambda p: (
+                card["systems"]["baseline"]["per_programme"][p]["max"]
+                - card["systems"]["ours"]["per_programme"][p]["min"]
+            ),
+        ),
     }
     return templates.TemplateResponse(request, "scorecard.html", context)
 
