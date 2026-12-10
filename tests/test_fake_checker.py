@@ -7,7 +7,7 @@ def verdicts(answers):
     return {r.programme: r.verdict for r in check(answers)}
 
 
-def test_lena_gets_the_story_verdicts_worst_first(lena):
+def test_lena_gets_the_story_verdicts_best_first(lena):
     results = check(lena)
 
     assert verdicts(lena) == {
@@ -19,12 +19,12 @@ def test_lena_gets_the_story_verdicts_worst_first(lena):
         "Sage Impact": "apply",
     }
     assert [r.verdict for r in results] == [
-        "skip",
-        "skip",
-        "ask_first",
-        "fix_first",
-        "apply_less",
         "apply",
+        "apply_less",
+        "fix_first",
+        "ask_first",
+        "skip",
+        "skip",
     ]
     assert all(r.source_url.startswith("https://") for r in results)
 
@@ -32,7 +32,7 @@ def test_lena_gets_the_story_verdicts_worst_first(lena):
 def test_start_zuschuss_pays_half_of_lenas_costs(lena):
     result = next(r for r in check(lena) if r.programme == "Start?Zuschuss!")
 
-    assert result.amount == "About €10,000 now"
+    assert result.amount == "€10,000"
 
 
 def test_paid_salaries_raise_start_zuschuss_to_the_maximum(lena):

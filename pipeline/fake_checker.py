@@ -7,8 +7,8 @@ from datetime import date, timedelta
 
 from pipeline.models import Answers
 
-# Worst first: the screen sorts the cards in this order.
-VERDICTS = ["skip", "ask_first", "fix_first", "apply_less", "apply"]
+# Best first: the screen lists the cards in this order.
+VERDICTS = ["apply", "apply_less", "fix_first", "ask_first", "skip"]
 
 # Start?Zuschuss! is for companies first registered on or after this date, GbR included.
 START_ZUSCHUSS_FIRST_REGISTERED_FROM = date(2025, 1, 11)
@@ -28,13 +28,15 @@ MINISTRY_URL = (
 class Result:
     programme: str
     verdict: str  # one of VERDICTS
-    reason: str
-    deadline: str
+    reason: str  # one line, plain words
+    deadline: str  # short, shown large
     programme_url: str
     source_label: str  # the official document the rules come from
     source_url: str
+    deadline_note: str = ""
     amount: str = ""
     fixes: list[str] = field(default_factory=list)  # what to do first, for fix_first
+    question: str = ""  # what to ask the programme, for ask_first
 
 
 def check(answers: Answers) -> list[Result]:
@@ -44,7 +46,7 @@ def check(answers: Answers) -> list[Result]:
             programme="Sage Impact",
             verdict="apply",
             reason="Nothing in your answers rules you out.",
-            deadline="Apply by 15 January 2027",
+            deadline="15 Jan 2027",
             programme_url="https://vilcap.com/programs/sage-impact-entrepreneurship-europe-2027",
             source_label="Sage Impact programme page (VilCap)",
             source_url="https://vilcap.com/programs/sage-impact-entrepreneurship-europe-2027",
@@ -53,10 +55,11 @@ def check(answers: Answers) -> list[Result]:
         Result(
             programme="Women TechEU",
             verdict="ask_first",
-            reason="Ask whether your product counts as deep tech. "
-            f"Your own technology: {answers.own_technology}.",
-            deadline="Eligibility check by 22 December 2026 (our own calculation), "
-            "full proposal by 14 January 2027",
+            reason="It is unclear whether your product counts as deep tech.",
+            question="Does our product count as deep tech for this call?",
+            deadline="22 Dec 2026",
+            deadline_note="Eligibility check, by our own calculation. "
+            "Full proposal by 14 Jan 2027.",
             programme_url="https://womentecheurope.eu/active-calls/",
             source_label="Women TechEU call (Innovate UK Business Connect)",
             source_url="https://iuk-business-connect.org.uk/opportunities/women-techeu-2026-27/",
@@ -65,7 +68,8 @@ def check(answers: Answers) -> list[Result]:
             programme="Munich Impact Incubator",
             verdict="skip",
             reason="The current round is closed.",
-            deadline="Closed, next round in 2027",
+            deadline="Closed",
+            deadline_note="Next round in 2027.",
             programme_url=MUNICH_URL,
             source_label="City of Munich",
             source_url=MUNICH_URL,
@@ -84,13 +88,14 @@ def check(answers: Answers) -> list[Result]:
 
 
 def _day(d: date) -> str:
-    return f"{d.day} {d:%B %Y}"
+    return f"{d.day} {d:%b %Y}"
 
 
 def _start_zuschuss(answers: Answers) -> Result:
     programme = dict(
         programme="Start?Zuschuss!",
-        deadline="Apply by 10 January 2027, 12:00",
+        deadline="10 Jan 2027",
+        deadline_note="By 12:00 noon.",
         programme_url="https://www.gruenderland.bayern/en/support-for-your-idea/"
         "translate-to-english-startzuschuss",
         source_label="Start?Zuschuss! FAQ (PDF)",
@@ -99,17 +104,14 @@ def _start_zuschuss(answers: Answers) -> Result:
     )
     registered = answers.first_registered
     if registered and registered < START_ZUSCHUSS_FIRST_REGISTERED_FROM:
-        reason = f"Your first registration, on {_day(registered)}, is before 11 January 2025."
+        reason = f"Your first registration, on {_day(registered)}, is before 11 Jan 2025."
         return Result(verdict="skip", reason=reason, **programme)
     half = answers.costs_12_months_eur // 2
     if answers.salaries_eur > 0 and half >= START_ZUSCHUSS_MAX_EUR:
         reason = "It pays half of your proven costs, up to €36,000."
         return Result(verdict="apply", reason=reason, amount="€36,000", **programme)
-    reason = (
-        f"It pays half of proven costs, and you plan €{answers.costs_12_months_eur:,}. "
-        "Paying salaries can raise it to €36,000."
-    )
-    return Result(verdict="apply_less", reason=reason, amount=f"About €{half:,} now", **programme)
+    reason = "It pays half of your proven costs. Paid salaries can raise it to €36,000."
+    return Result(verdict="apply_less", reason=reason, amount=f"€{half:,}", **programme)
 
 
 def _kfw_startgeld(answers: Answers) -> Result:
@@ -121,25 +123,22 @@ def _kfw_startgeld(answers: Answers) -> Result:
         "%C3%B6rderung%29/PDF-Dokumente/6000002258_M_067_StartGeld.pdf",
     )
     if any(order.signed for order in answers.orders):
-        reason = "An order is already signed, so the project has started. KfW funds only new ones."
-        return Result(
-            verdict="skip",
-            reason=reason,
-            deadline="No fixed date: apply before signing",
-            **programme,
-        )
+        reason = "An order is signed, so the project has started. KfW funds only new ones."
+        return Result(verdict="skip", reason=reason, deadline="Too late", **programme)
     fixes = [f"All {len(answers.founders)} owners agree to be liable."]
-    deadline = "No fixed date: apply before you sign anything"
+    deadline = "No fixed date"
+    note = "Apply before you sign anything."
     if answers.orders:
         order = answers.orders[0]
         fixes.insert(0, f"Apply at your bank before you sign the {order.description} order.")
         last_day = order.date - timedelta(days=1)
-        by = "today" if last_day <= date.today() else _day(last_day)
-        deadline = f"No fixed date: apply before you sign, so by {by}"
+        deadline = "Today" if last_day <= date.today() else _day(last_day)
+        note = "No fixed date: apply before you sign."
     return Result(
         verdict="fix_first",
-        reason="Possible if you do these first.",
+        reason="A low-interest loan through your bank, once these are done.",
         deadline=deadline,
+        deadline_note=note,
         fixes=fixes,
         **programme,
     )
