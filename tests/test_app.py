@@ -11,7 +11,7 @@ client = TestClient(app)
 VENDOR_FILES = [
     "/static/vendor/htmx.min.js",
     "/static/vendor/tailwindcss-browser.js",
-    "/static/vendor/basecoat.cdn.min.css",
+    "/static/vendor/basecoat-nova.cdn.min.css",
 ]
 
 
@@ -48,7 +48,7 @@ def summary(html):
     """The counts in words, as a reader sees them."""
     start = html.index("data-summary>")
     words = re.sub(r"<[^>]+>", " ", html[start + 13 : html.index("</p>", start)])
-    return " ".join(words.split())
+    return " ".join(words.replace("·", " ").split())
 
 
 def verdict_order(html):
@@ -70,18 +70,26 @@ def test_index_lists_lenas_verdicts_best_first_with_skips_folded_away():
     skipped = html[html.index("data-skipped") :]
     assert "Skipped (2)" in skipped
     assert "Munich Impact Incubator" in skipped and "Nachhaltig wirken" in skipped
-    assert '<details class="group rounded-xl border border-border" data-skipped>' in html
+    assert '<details class="card group gap-0 py-0" data-skipped>' in html
+    # Lena's six results: one of each verdict and two skips.
+    assert [v for v in verdict_order(html)].count("skip") == 2
 
 
 def test_index_cards_show_amount_deadline_fixes_and_question():
     html = client.get("/").text
 
-    assert "€10,000</dd>" in html
+    # Numbers are plain text, so they show even where motion doesn't run.
+    assert '<span style="view-transition-name: amount-start-zuschuss">€10,000</span>' in html
     assert "0 of 2 done" in html
     assert "Apply at your bank before you sign the €20,000 equipment order." in html
     assert "All 3 owners agree to be liable." in html
-    assert "Today</dd>" in html
-    assert "“Does our product count as deep tech for this call?”" in html
+    assert ">Today</p>" in html
+    assert "<code>Hello, we are a Munich start-up founded in March 2025" in html
+    assert 'href="https://womentecheurope.eu/active-calls/"' in html
+    assert "You meet the rules we checked. A jury still decides." in html
+    assert "Better option: Social-Startup-Hub Bayern" in html
+    assert 'hx-boost="true"' in html and "Load Lena" in html
+    assert "data-copy" in html
     assert "Eligibility check, by our own calculation." in html
     assert 'href="https://www.kfw.de/067"' in html
 
@@ -154,17 +162,22 @@ def test_check_returns_lenas_verdicts():
     assert summary(response.text) == "2 apply 1 fix 1 ask 2 skip"
     assert "<form" not in response.text
     # The phone summary bar and the folded answer lines sit outside the target.
-    assert '<div id="summary-bar" hx-swap-oob="true">' in response.text
+    assert '<div id="summary-bar" hx-swap-oob="innerHTML">' in response.text
     assert 'id="line-1" class="block" hx-swap-oob="true">Munich · GmbH<' in response.text
 
 
 def test_gbr_twist_turns_start_zuschuss_into_skip():
-    response = client.post("/check", data=lena_form(traded_as_gbr="on"))
+    response = client.post(
+        "/check", data=lena_form(traded_as_gbr="on", **{"prev_start-zuschuss": "apply_less"})
+    )
 
     assert summary(response.text) == "1 apply 1 fix 1 ask 3 skip"
     card = start_zuschuss_card(response.text)
     assert 'data-verdict="skip"' in card
     assert "on 1 Oct 2024" in card
+    assert "data-changed" in card  # highlighted once, because its verdict flipped
+    assert response.text.count("data-changed") == 1
+    assert "Better option: KfW StartGeld" in card
     assert response.text.index("Start?Zuschuss!") > response.text.index("data-skipped")
 
 

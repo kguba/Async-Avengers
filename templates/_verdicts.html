@@ -1,68 +1,113 @@
 {% from "_styles.html" import styles %}
+{% from "_icons.html" import icon %}
+
+{% macro stat(label, note="") %}
+<div class="rounded-lg bg-muted/50 p-4">
+  <p class="text-xs font-medium uppercase tracking-wider text-muted-foreground">{{ label }}</p>
+  <p class="text-lg font-semibold tabular-nums sm:text-2xl">{{ caller() }}</p>
+  {% if note %}<p class="text-sm text-muted-foreground">{{ note }}</p>{% endif %}
+</div>
+{% endmacro %}
 
 {% macro card(result) %}
 {% set style = styles[result.verdict] %}
-<article class="card border-l-4 {{ style.edge }}" data-verdict="{{ result.verdict }}">
+{% set changed = previous and previous.get(result.id) not in (none, result.verdict) %}
+<article id="card-{{ result.id }}" class="card" data-verdict="{{ result.verdict }}" {{ "data-changed" if changed }}
+         style="view-transition-name: card-{{ result.id }}">
   <header>
-    <p class="text-base font-semibold {{ style.text }}">{{ style.label }}</p>
-    <h2 class="text-xl">{{ result.programme }}</h2>
-    <p>{{ result.reason }}</p>
+    <span class="badge" {% if style.badge != "primary" %}data-variant="{{ style.badge }}"{% endif %}
+          style="view-transition-name: badge-{{ result.id }}">{{ icon(style.icon) }} {{ style.label }}</span>
+    <h2 class="text-lg {{ 'text-muted-foreground' if result.verdict == 'skip' }}">{{ result.programme }}</h2>
+    <p>{{ result.reason }}{% if result.decides %} {{ result.decides }}{% endif %}</p>
   </header>
   <section class="space-y-4">
-    <dl class="grid gap-4 {{ 'grid-cols-2' if result.amount }}">
-      {% if result.amount %}
-      <div>
-        <dt class="text-xs text-muted-foreground">Amount</dt>
-        <dd class="text-2xl font-semibold tabular-nums">{{ result.amount }}</dd>
-      </div>
+    <div class="grid gap-3 {{ 'grid-cols-2' if result.amount_eur is not none }}">
+      {% if result.amount_eur is not none %}
+      {% call stat("Amount", "now" if result.verdict == "apply_less" else "") %}
+        <span style="view-transition-name: amount-{{ result.id }}">€{{ "{:,}".format(result.amount_eur) }}</span>
+      {% endcall %}
       {% endif %}
-      <div>
-        <dt class="text-xs text-muted-foreground">Deadline</dt>
-        <dd class="text-2xl font-semibold">{{ result.deadline }}</dd>
-        {% if result.deadline_note %}<dd class="text-xs text-muted-foreground">{{ result.deadline_note }}</dd>{% endif %}
-      </div>
-    </dl>
+      {% call stat("Deadline", result.deadline_note) %}{{ result.deadline }}{% endcall %}
+    </div>
+
     {% if result.fixes %}
-    <div class="rounded-lg bg-muted p-3">
-      <p class="flex justify-between gap-2 font-medium">To do first <span class="text-muted-foreground">0 of {{ result.fixes | length }} done</span></p>
-      <ul class="mt-2 space-y-1.5">
-        {% for fix in result.fixes %}
-        <li class="flex gap-2"><span class="mt-0.5 size-4 shrink-0 rounded border border-border bg-background"></span>{{ fix }}</li>
-        {% endfor %}
-      </ul>
+    <hr role="separator">
+    {% set done = result.fixes | selectattr("done") | list | length %}
+    <div class="space-y-2">
+      <p class="flex justify-between gap-2 font-medium">To do first <span class="text-muted-foreground">{{ done }} of {{ result.fixes | length }} done</span></p>
+      <div class="progress" role="progressbar" aria-label="Fixes done" aria-valuenow="{{ done }}" aria-valuemin="0" aria-valuemax="{{ result.fixes | length }}">
+        <span id="progress-{{ result.id }}" style="width: {{ (done / result.fixes | length * 100) | round }}%"></span>
+      </div>
+      {% for fix in result.fixes %}
+      <label class="flex gap-2">
+        <input type="checkbox" class="input mt-0.5" disabled {{ "checked" if fix.done }}>{{ fix.text }}
+      </label>
+      {% endfor %}
     </div>
     {% endif %}
+
     {% if result.question %}
-    <div class="rounded-lg bg-muted p-3">
-      <p class="text-xs text-muted-foreground">Ask them</p>
-      <p class="mt-1 font-medium">“{{ result.question }}”</p>
+    <hr role="separator">
+    <div class="code-block rounded-lg border border-border">
+      <header class="justify-between gap-2 px-3 py-2 text-xs text-muted-foreground">
+        <span>Ask them first</span>
+        <div class="flex gap-1">
+          <a class="btn" data-variant="ghost" data-size="xs" href="{{ result.programme_url }}" target="_blank" rel="noopener">Calls page {{ icon("external-link") }}</a>
+          <button type="button" class="btn" data-variant="ghost" data-size="xs" data-copy>{{ icon("copy") }} Copy</button>
+        </div>
+      </header>
+      <pre role="region" class="scrollbar" tabindex="0" aria-label="Question to ask" data-wrap><code>{{ result.question }}</code></pre>
     </div>
     {% endif %}
-    <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs">
-      {% if result.programme_url != result.source_url %}
-      <a class="underline underline-offset-2" href="{{ result.programme_url }}" target="_blank" rel="noopener">Programme page</a>
-      {% endif %}
-      <a class="text-muted-foreground underline underline-offset-2 hover:text-foreground" href="{{ result.source_url }}"
-         target="_blank" rel="noopener">Source: {{ result.source_label }}</a>
-    </div>
+
+    {% if result.better %}
+    <hr role="separator">
+    <a class="item" data-variant="outline" data-size="sm" href="{{ result.better.url }}" target="_blank" rel="noopener">
+      <figure>{{ icon("lightbulb", "size-5") }}</figure>
+      <section>
+        <h3>Better option: {{ result.better.name }}</h3>
+        <p>{{ result.better.why }}</p>
+      </section>
+      <div>{{ icon("arrow-right", "size-4") }}</div>
+    </a>
+    {% endif %}
   </section>
+  <footer class="flex flex-wrap gap-2">
+    {% if result.programme_url != result.source_url %}
+    <a class="btn" data-variant="outline" data-size="sm" href="{{ result.programme_url }}" target="_blank" rel="noopener">Programme page {{ icon("external-link") }}</a>
+    {% endif %}
+    <a class="btn max-w-full" data-variant="ghost" data-size="sm" href="{{ result.source_url }}" target="_blank" rel="noopener">
+      <span class="truncate">Source: {{ result.source_label }}</span>
+    </a>
+  </footer>
 </article>
 {% endmacro %}
 
 {% set skipped = results | selectattr("verdict", "equalto", "skip") | list %}
 
-<div class="mb-4 max-sm:hidden">{% include "_summary.html" %}</div>
+{# The verdicts travel back with the next change, so a card whose verdict flips can be highlighted. #}
+{% for result in results %}<input type="hidden" form="answers" name="prev_{{ result.id }}" value="{{ result.verdict }}">{% endfor %}
+
+<div class="card mb-4 max-sm:hidden">
+  <header>
+    <h2>{{ results | length }} programmes checked</h2>
+  </header>
+  <section>{% with where = "panel" %}{% include "_summary.html" %}{% endwith %}</section>
+</div>
 
 <div class="space-y-4">
   {% for result in results if result.verdict != "skip" %}{{ card(result) }}{% endfor %}
 
   {% if skipped %}
-  <details class="group rounded-xl border border-border" data-skipped>
-    <summary class="flex cursor-pointer items-center justify-between px-4 py-3 text-sm font-medium text-muted-foreground hover:text-foreground">
-      Skipped ({{ skipped | length }})
-      <span class="min-w-0 truncate pl-4 text-xs font-normal">{{ skipped | map(attribute="programme") | join(" · ") }}</span>
+  <details class="card group gap-0 py-0" data-skipped>
+    <summary class="btn w-full justify-between rounded-xl px-6 py-6" data-variant="ghost">
+      <span class="marker">{{ icon("x") }}<span>Skipped ({{ skipped | length }})</span></span>
+      <span class="flex min-w-0 items-center gap-2 text-xs font-normal text-muted-foreground">
+        <span class="min-w-0 truncate max-sm:hidden">{{ skipped | map(attribute="programme") | join(" · ") }}</span>
+        {{ icon("chevron-down", "transition-transform group-open:rotate-180 motion-reduce:transition-none") }}
+      </span>
     </summary>
-    <div class="space-y-4 p-4 pt-0">
+    <div class="space-y-4 px-6 pb-6">
       {% for result in skipped %}{{ card(result) }}{% endfor %}
     </div>
   </details>

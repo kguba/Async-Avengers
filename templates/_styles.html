@@ -1,21 +1,11 @@
-{# Imported by the verdict templates: one look per verdict, best first. #}
+{# One look per verdict, best first. Monochrome as on Basecoat's homepage: badge variant and icon tell them apart. #}
 {% set verdict_order = ["apply", "apply_less", "fix_first", "ask_first", "skip"] %}
 {% set styles = {
-  "apply": {"label": "Apply", "text": "text-emerald-700 dark:text-emerald-400",
-            "edge": "border-l-emerald-500", "bar": "bg-emerald-500"},
-  "apply_less": {"label": "Apply, but expect less", "text": "text-emerald-700 dark:text-emerald-400",
-                 "edge": "border-l-emerald-300 dark:border-l-emerald-700", "bar": "bg-emerald-300 dark:bg-emerald-700"},
-  "fix_first": {"label": "Fix first", "text": "text-amber-700 dark:text-amber-400",
-                "edge": "border-l-amber-500", "bar": "bg-amber-500"},
-  "ask_first": {"label": "Ask first", "text": "text-violet-700 dark:text-violet-400",
-                "edge": "border-l-violet-500", "bar": "bg-violet-500"},
-  "skip": {"label": "Skip", "text": "text-muted-foreground",
-           "edge": "border-l-stone-300 dark:border-l-stone-600", "bar": "bg-stone-300 dark:bg-stone-600"},
+  "apply": {"label": "Apply", "short": "Apply", "badge": "primary", "icon": "check"},
+  "apply_less": {"label": "Apply, but expect less", "short": "Expect less", "badge": "secondary", "icon": "contrast"},
+  "fix_first": {"label": "Fix first", "short": "Fix", "badge": "outline", "icon": "wrench"},
+  "ask_first": {"label": "Ask first", "short": "Ask", "badge": "outline", "icon": "circle-help"},
+  "skip": {"label": "Skip", "short": "Skip", "badge": "outline", "icon": "x"},
 } %}
 {# The counts in words group both apply verdicts. #}
-{% set groups = [
-  (["apply", "apply_less"], "apply", "bg-emerald-500"),
-  (["fix_first"], "fix", "bg-amber-500"),
-  (["ask_first"], "ask", "bg-violet-500"),
-  (["skip"], "skip", "bg-stone-300 dark:bg-stone-600"),
-] %}
+{% set groups = [(["apply", "apply_less"], "apply"), (["fix_first"], "fix"), (["ask_first"], "ask"), (["skip"], "skip")] %}
