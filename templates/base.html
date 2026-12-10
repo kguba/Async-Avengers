@@ -59,6 +59,12 @@
     }
     /* A date field's X shows only while there is a date to clear. */
     .input-group:has(> input:placeholder-shown) > [data-clear-date] { display: none; }
+    /* Back to top fades in over the first screen of scrolling; browsers without scroll timelines
+       simply show it. */
+    @supports (animation-timeline: scroll()) {
+      .to-top { animation: to-top linear both; animation-timeline: scroll(); animation-range: 0 60vh; }
+      @keyframes to-top { from { opacity: 0; visibility: hidden; } to { opacity: 1; visibility: visible; } }
+    }
   </style>
   {% block head %}{% endblock %}
 </head>
@@ -68,5 +74,8 @@
     {% block content %}{% endblock %}
   </main>
   {% endblock %}
+  {% from "_icons.html" import icon %}
+  <a href="#top" class="to-top btn fixed right-4 bottom-4 z-30 rounded-full shadow-sm" data-variant="outline" data-size="icon"
+     aria-label="Back to top">{{ icon("arrow-up") }}</a>
 </body>
 </html>
