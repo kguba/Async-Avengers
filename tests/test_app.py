@@ -4,7 +4,7 @@ from datetime import date
 import pytest
 from fastapi.testclient import TestClient
 
-from app import app, parse_form
+from app import app, parse_form, place
 
 client = TestClient(app)
 
@@ -112,7 +112,8 @@ def test_index_folds_each_answer_into_one_line():
 def lena_form(**changes):
     """Lena's answers as the browser posts them."""
     form = {
-        "city": "Munich",
+        "state": "Bavaria",
+        "in_munich": "on",
         "legal_form": "GmbH",
         "first_registered": "2025-03-01",
         "founders-0-share": "40",
@@ -147,7 +148,8 @@ def start_zuschuss_card(html):
 def test_index_form_is_prefilled_with_lena():
     response = client.get("/check?example=lena")
 
-    assert 'name="city" class="input" value="Munich"' in response.text
+    assert "<option selected>Bavaria</option>" in response.text
+    assert 'name="in_munich" checked>' in response.text
     assert 'value="2025-03-01"' in response.text
     # Dates use Basecoat's date picker; its hidden date input is what the form posts.
     date_input = 'name="first_registered" id="first_registered" value="2025-03-01" hidden>'
@@ -244,7 +246,7 @@ def test_landing_leads_to_lenas_check_and_an_empty_one():
 
 
 def test_check_page_still_loads_lena():
-    assert 'name="city" class="input" value="Munich"' in client.get("/check?example=lena").text
+    assert 'name="in_munich" checked>' in client.get("/check?example=lena").text
 
 
 def test_landing_shows_a_muted_box_until_an_image_arrives():
@@ -273,3 +275,14 @@ def test_landing_example_runs_the_real_checker():
     gbr = client.post("/preview", data={"traded_as_gbr": "on"}).text
     start = gbr[gbr.index("Start?Zuschuss!") :]
     assert "is before 11 Jan 2025" in start
+
+
+def test_place_is_munich_or_the_state():
+    assert place({"state": "Bavaria", "in_munich": "on"}) == "Munich"
+    assert place({"state": "Berlin"}) == "Elsewhere in Berlin"
+    assert place({}) == ""
+
+    form = lena_form(state="Berlin")
+    del form["in_munich"]
+    html = client.post("/check", data=form).text
+    assert ">Berlin · GmbH<" in html

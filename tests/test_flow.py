@@ -7,7 +7,8 @@ from app import app
 client = TestClient(app)
 
 LENA_FORM = {
-    "city": "Munich",
+    "state": "Bavaria",
+    "in_munich": "on",
     "legal_form": "GmbH",
     "first_registered": "2025-03-01",
     "founders-0-share": "40",
@@ -61,7 +62,7 @@ def test_questionnaire_walks_six_steps_then_shows_results():
         assert f"Question {n} of 6" in html
     assert 'action="/check/results"' in html and "Show results" in html
     # The fields start empty, apart from one full-time founder.
-    assert 'name="city" class="input" value=""' in html
+    assert '<option value="" selected>Pick a state</option>' in html
     assert 'name="founders-0-share"' in html and 'name="founders-1-share"' not in html
 
 
@@ -73,10 +74,11 @@ def test_questionnaire_answers_show_their_verdicts():
 
 
 def test_missing_answers_return_to_the_questions_as_typed():
-    html = client.post("/check/results", data={"city": "Berlin"}).text
+    html = client.post("/check/results", data={"state": "Berlin"}).text
 
     assert "Check these answers" in html
-    assert 'name="city" class="input" value="Berlin"' in html
+    assert "<option selected>Berlin</option>" in html
+    assert 'name="in_munich" >' in html
 
 
 def test_questionnaire_adds_a_founder_without_checking():

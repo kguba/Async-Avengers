@@ -37,6 +37,8 @@
     @layer base {
       *, ::before, ::after { border-color: var(--border); }
     }
+    /* A date field's X shows only while there is a date to clear. */
+    .input-group:has(> input:placeholder-shown) > [data-clear-date] { display: none; }
   </style>
   {% block head %}{% endblock %}
 </head>
