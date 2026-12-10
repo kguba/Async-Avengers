@@ -32,7 +32,7 @@ Drop these into `static/img/`; until a file is there, the page leaves its place 
 |---|---|---|
 | `hero.webp` | 1672 × 941 | Pages of fine print, one line lit up |
 | `story.webp` | 1672 × 941 | Lena at her desk late in the evening |
-| `team.webp` | 1600 × 900 | The team at the Claude Impact Lab |
+| `team.webp` | 1672 × 941 | Where Vorab was built: the Claude Impact Lab in Munich |
 
 Before you push:
 

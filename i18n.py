@@ -286,7 +286,7 @@ DE = {
     "Product and engineering": "Produkt und Entwicklung",
     "Data and engineering": "Daten und Entwicklung",
     "Market research": "Marktforschung",
-    "Team Async Avengers at the Claude Impact Lab in Munich": "Team Async Avengers beim Claude Impact Lab in München",
+    "Where Vorab was built: the Claude Impact Lab in Munich": "Hier entstand Vorab: das Claude Impact Lab in München",
     "Every grant tool tells you what exists. Ours tells you what's worth it.": "Jedes Förder-Tool zeigt Ihnen, was es gibt. Unseres sagt Ihnen, was sich lohnt.",
     "An honest answer for every funding programme, with the rule behind it.": "Eine ehrliche Antwort für jedes Förderprogramm, mit der Regel dahinter.",
     "Product": "Produkt",
