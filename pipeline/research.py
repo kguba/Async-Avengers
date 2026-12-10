@@ -26,23 +26,34 @@ MODEL = "claude-opus-5-5"
 PROMPTS = Path(__file__).parent.parent / "prompts"
 # Refused requests are re-run on a fallback model chosen by the API.
 FALLBACK = {"betas": ["server-side-fallback-2026-07-01"], "fallbacks": "default"}
-# Direct calls only: results that pass through code filtering reach Claude as code output,
-# which can't be cited, and every quote would fail the check.
-WEB_TOOLS = [
-    {
-        "type": "web_search_20260318",
-        "name": "web_search",
-        "max_uses": 5,
-        "allowed_callers": ["direct"],
-    },
-    {
-        "type": "web_fetch_20260318",
-        "name": "web_fetch",
-        "max_uses": 8,
-        "citations": {"enabled": True},
-        "allowed_callers": ["direct"],
-    },
-]
+# Per search: thinking effort and how many searches and fetches it may make. Few rounds keep a
+# programme to about a minute; the rules search gets more because it must find the guideline.
+SEARCHES = {
+    "research": {"effort": "medium", "searches": 3, "fetches": 4},
+    "experiences": {"effort": "low", "searches": 3, "fetches": 2},
+}
+# Set to {"speed": "fast"} by --fast: faster output at twice the price per token.
+SPEED: dict = {}
+
+
+def _web_tools(searches: int, fetches: int) -> list[dict]:
+    # Direct calls only: results that pass through code filtering reach Claude as code output,
+    # which can't be cited, and every quote would fail the check.
+    return [
+        {
+            "type": "web_search_20260318",
+            "name": "web_search",
+            "max_uses": searches,
+            "allowed_callers": ["direct"],
+        },
+        {
+            "type": "web_fetch_20260318",
+            "name": "web_fetch",
+            "max_uses": fetches,
+            "citations": {"enabled": True},
+            "allowed_callers": ["direct"],
+        },
+    ]
 
 
 class Pick(BaseModel):
@@ -114,7 +125,7 @@ def rank_programmes(
     response = _client().beta.messages.parse(
         model=MODEL,
         max_tokens=16000,
-        output_config={"effort": "medium"},
+        output_config={"effort": "low"},
         system=_prompt("rank").replace("{top}", str(top)),
         messages=[
             {
@@ -125,6 +136,7 @@ def rank_programmes(
         ],
         output_format=Ranking,
         **FALLBACK,
+        **SPEED,
     )
     _check(response)
     picks = [p for p in response.parsed_output.picks if 1 <= p.number <= len(programmes)]
@@ -140,19 +152,23 @@ def research_programme(
         f"Level: {programme.level} {programme.state}\nSummary: {programme.summary}\n"
         f"Who is funded: {programme.who_is_funded}"
     )
-    rules_report, quotes, fetched = _cited_report(
-        "research", f"{entry}\n\nCompany:\n{answers.model_dump_json(indent=2)}"
-    )
+    # The two searches don't depend on each other, so they run at the same time.
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        rules_job = pool.submit(
+            _cited_report, "research", f"{entry}\n\nCompany:\n{answers.model_dump_json(indent=2)}"
+        )
+        experiences_job = pool.submit(_cited_report, "experiences", entry)
+        rules_report, quotes, fetched = rules_job.result()
+        experience_report, experience_quotes, _ = experiences_job.result()
     if not quotes:
         raise RuntimeError(
             f"Reading the rules returned no citations ({len(fetched)} pages fetched), "
             "so no quote can be checked. Nothing saved."
         )
-    experience_report, experience_quotes, _ = _cited_report("experiences", entry)
     response = _client().beta.messages.parse(
         model=MODEL,
         max_tokens=16000,
-        output_config={"effort": "medium"},
+        output_config={"effort": "low"},
         system=_prompt("structure"),
         messages=[
             {
@@ -163,6 +179,7 @@ def research_programme(
         ],
         output_format=Findings,
         **FALLBACK,
+        **SPEED,
     )
     _check(response)
     findings = response.parsed_output
@@ -202,6 +219,7 @@ def research_programme(
 def _cited_report(prompt: str, content: str) -> tuple[str, list[str], list[str]]:
     """Run a web research prompt. Returns the report as plain text with each citation's quote
     and place written in, every cited quote, and the URLs fetched."""
+    settings = SEARCHES[prompt]
     messages = [{"role": "user", "content": content}]
     blocks, container = [], {}
     # The server pauses long tool loops; resending the paused turn resumes it.
@@ -209,12 +227,13 @@ def _cited_report(prompt: str, content: str) -> tuple[str, list[str], list[str]]
         with _client().beta.messages.stream(
             model=MODEL,
             max_tokens=64000,
-            output_config={"effort": "high"},
+            output_config={"effort": settings["effort"]},
             system=_prompt(prompt),
             messages=messages,
-            tools=WEB_TOOLS,
+            tools=_web_tools(settings["searches"], settings["fetches"]),
             **container,
             **FALLBACK,
+            **SPEED,
         ) as stream:
             response = stream.get_final_message()
         _check(response, allow_pause=True)
@@ -289,7 +308,10 @@ def main() -> None:
     parser.add_argument("--candidates", type=int, default=30, help="programmes to fetch")
     parser.add_argument("--top", type=int, default=10, help="programmes to research")
     parser.add_argument("--out", default="results/research", help="folder for the results")
+    parser.add_argument("--fast", action="store_true", help="faster output, twice the price")
     args = parser.parse_args()
+    if args.fast:
+        SPEED["speed"] = "fast"
     # Check before the paid Förderdatenbank search, which would be wasted without Claude.
     if not os.environ.get("ANTHROPIC_API_KEY"):
         sys.exit("No Anthropic key found. Set ANTHROPIC_API_KEY in .env.")

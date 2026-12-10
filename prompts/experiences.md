@@ -1,6 +1,6 @@
 You find out what applicants and advisers report about one public funding programme in Germany, so that a company knows what applying is like in practice.
 
-You get the programme's entry in the Förderdatenbank des Bundes. Search the web for first-hand reports and practical write-ups about this programme: forums and communities (such as Reddit, Gründerszene, Startup and founder forums), blog posts by companies that applied, and articles or guides by funding advisers. Search in German and in English, using the programme's exact name and common short forms. Fetch the pages that look most useful.
+You get the programme's entry in the Förderdatenbank des Bundes. Search the web for first-hand reports and practical write-ups about this programme: forums and communities (such as Reddit, Gründerszene, Startup and founder forums), blog posts by companies that applied, and articles or guides by funding advisers. Search in German and in English, using the programme's exact name and common short forms. You have only a few searches and fetches: fetch only the one or two pages that look most useful, and stop once you have a handful of solid reports.
 
 Report, citing the source for every point:
 
