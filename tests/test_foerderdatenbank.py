@@ -69,3 +69,30 @@ def test_missing_token_explains_the_fix(monkeypatch):
 
     with pytest.raises(RuntimeError, match="APIFY_TOKEN"):
         foerderdatenbank.search_programmes("handwerk")
+
+
+@pytest.mark.parametrize(
+    "raw, repaired",
+    [
+        (
+            "Förderrichtlinie Akzeleratoren EFRE 2021?2027 ? FRL Akzeleratoren",
+            "Förderrichtlinie Akzeleratoren EFRE 2021–2027 – FRL Akzeleratoren",
+        ),
+        (
+            "Förderprogramm ?Technologieorientierte Unternehmensgründungen? (BayTOU)",
+            "Förderprogramm „Technologieorientierte Unternehmensgründungen“ (BayTOU)",
+        ),
+        (
+            "Gründungsförderung ?Start?Zuschuss!?, wenn Ihr Unternehmen",
+            "Gründungsförderung „Start?Zuschuss!“, wenn Ihr Unternehmen",
+        ),
+        # A question mark that belongs to the name stays.
+        ("Neugründungen (Start?Zuschuss!)", "Neugründungen (Start?Zuschuss!)"),
+        ("Wer wird gefördert? Kleine Unternehmen.", "Wer wird gefördert? Kleine Unternehmen."),
+    ],
+)
+def test_dashes_and_quotes_the_actor_turned_into_question_marks_come_back(raw, repaired):
+    programme = foerderdatenbank._programme({**ITEM, "titel": raw, "kurzfassung": raw})
+
+    assert programme.title == repaired
+    assert programme.summary == repaired

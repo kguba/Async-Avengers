@@ -6,6 +6,7 @@ so the full rules have to be read from `source_url`.
 
 import json
 import os
+import re
 import sys
 import urllib.request
 from dataclasses import dataclass
@@ -69,18 +70,26 @@ def _call(path: str, body: dict | None = None):
 
 def _programme(item: dict) -> Programme:
     return Programme(
-        title=item["titel"],
+        title=_repair(item["titel"]),
         level=item["ebene"],
         state=item["bundesland"],
-        summary=item["kurzfassung"],
-        who_is_funded=item["wer_gefoerdert"],
-        target_group=item["zielgruppe"],
-        funding_rate=item["foerdersatz"],
+        summary=_repair(item["kurzfassung"]),
+        who_is_funded=_repair(item["wer_gefoerdert"]),
+        target_group=_repair(item["zielgruppe"]),
+        funding_rate=_repair(item["foerdersatz"]),
         keywords=item["stichworte"],
-        explanation=item["erlaeuterung"],
+        explanation=_repair(item["erlaeuterung"]),
         updated=item["stand"],
         source_url=item["quelle"],
     )
+
+
+def _repair(text: str) -> str:
+    """Put back the dashes and German quotes the actor turns into "?". A "?" between two
+    letters, as in "Start?Zuschuss!", or after a word is a real one and stays."""
+    text = re.sub(r"(?<=\d)\?(?=\d)|(?<=\s)\?(?=\s)", "–", text)
+    # An opening quote follows a space and starts a word; it closes at the next "?" after a word.
+    return re.sub(r"(?<![\w?])\?(?=\w)([^\n]*?[\w!.)])\?(?!\w)", r"„\1“", text)
 
 
 if __name__ == "__main__":
