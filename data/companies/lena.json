@@ -1,0 +1,20 @@
+{
+  "city": "Munich",
+  "legal_form": "GmbH",
+  "first_registered": "2025-03-01",
+  "founders": [
+    {"share_percent": 40, "role": "CEO", "full_time": true},
+    {"share_percent": 30, "role": "CTO", "full_time": true},
+    {"share_percent": 30, "role": "COO", "full_time": true}
+  ],
+  "product": "Software that helps small companies keep employees who care for a parent",
+  "customers": "Small companies",
+  "in_use": "Works and is sold to four small companies",
+  "own_technology": "None: built on existing AI",
+  "benefit": "Carers keep their jobs",
+  "costs_12_months_eur": 20000,
+  "salaries_eur": 0,
+  "cash_after_orders_eur": null,
+  "orders": [{"description": "Order for €20,000", "date": "2026-12-11", "signed": false}],
+  "funding_approved": []
+}
