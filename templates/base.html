@@ -64,8 +64,30 @@
     @layer base {
       *, ::before, ::after { border-color: var(--border); }
     }
-    /* The one accent colour, for primary buttons only; everything else stays monochrome. */
+    /* The accent colour, for primary buttons and step numbers. */
     .btn[data-accent] { --color-primary: #b4532a; --color-primary-foreground: #fff; }
+    .step-number { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; margin-right: .4rem;
+                   border-radius: 9999px; background: #b4532a; color: #fff; font-size: .8rem; font-weight: 600; }
+    /* One colour per verdict, the same on badges, bars, cards and panels; lighter in dark mode.
+       An element's data-tone sets --tone; the rules below decide where it shows. */
+    :root { --apply: oklch(.55 .14 150); --apply-less: oklch(.56 .1 195); --fix: oklch(.62 .15 65);
+            --ask: oklch(.55 .15 265); --skip: oklch(.57 .17 25); }
+    .dark { --apply: oklch(.76 .15 150); --apply-less: oklch(.77 .11 195); --fix: oklch(.8 .14 75);
+            --ask: oklch(.74 .13 265); --skip: oklch(.72 .15 25); }
+    [data-tone="apply"] { --tone: var(--apply); }
+    [data-tone="apply_less"] { --tone: var(--apply-less); }
+    [data-tone="fix_first"] { --tone: var(--fix); }
+    [data-tone="ask_first"] { --tone: var(--ask); }
+    [data-tone="skip"] { --tone: var(--skip); }
+    .badge[data-tone] { background: color-mix(in oklch, var(--tone) 14%, transparent);
+                           color: color-mix(in oklch, var(--tone) 80%, var(--foreground));
+                           border-color: color-mix(in oklch, var(--tone) 40%, transparent); }
+    /* A stripe down the card's left edge, clipped by its rounded corners. */
+    .card[data-tone] { background-image: linear-gradient(to right, var(--tone) 5px, transparent 5px); }
+    .chart-bar[data-tone] { background: var(--tone); }
+    figure[data-tone] { color: var(--tone); }
+    .tinted[data-tone] { background: color-mix(in oklch, var(--tone) 9%, transparent);
+                            border: 1px solid color-mix(in oklch, var(--tone) 25%, transparent); }
     /* A date field's X shows only while there is a date to clear. */
     .input-group:has(> input:placeholder-shown) > [data-clear-date] { display: none; }
     /* Back to top fades in over the first screen of scrolling; browsers without scroll timelines

@@ -12,7 +12,7 @@
   {% if rows %}
   {% set style = styles[v] %}
   <li class="col-span-2 flex flex-wrap items-center gap-x-4 gap-y-2 lg:grid lg:grid-cols-subgrid lg:items-start" data-row="{{ v }}" style="view-transition-name: {{ where }}-row-{{ v }}">
-    <span class="badge" {% if style.badge != "primary" %}data-variant="{{ style.badge }}"{% endif %}>{{ icon(style.icon) }} {{ t(style.label) }}</span>
+    <span class="badge" data-tone="{{ v }}">{{ icon(style.icon) }} {{ t(style.label) }}</span>
     <span class="flex min-w-0 flex-wrap gap-x-4 gap-y-1 text-sm font-medium {{ 'text-muted-foreground' if v == 'skip' }}">
       {% for result in rows %}
       {# A skipped card sits in the closed "Skipped" group; the browser opens it on the way to the card. #}

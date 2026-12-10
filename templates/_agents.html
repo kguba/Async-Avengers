@@ -5,12 +5,12 @@
 {% macro step(n, title, text, url, label, inputs="") %}
 <article class="card gap-4" data-size="sm">
   <header>
-    <h3 class="font-semibold">{{ n }}. {{ t(title) }}</h3>
+    <h3 class="flex items-center font-semibold"><span class="step-number">{{ n }}</span>{{ t(title) }}</h3>
     <p>{{ t(text) }}</p>
   </header>
   <section class="space-y-3">
     {% if inputs %}<div class="grid gap-3 sm:grid-cols-2">{{ inputs | safe }}</div>{% endif %}
-    <button type="button" class="btn" data-size="sm" hx-post="/agents/{{ url }}" hx-include="#answers, #agents input"
+    <button type="button" class="btn" data-accent data-size="sm" hx-post="/agents/{{ url }}" hx-include="#answers, #agents input"
             hx-target="#agent-{{ url }}" hx-indicator="#agent-{{ url }}-busy" hx-disabled-elt="this">
       {{ t(label) }} {{ icon("arrow-right") }}</button>
     <span id="agent-{{ url }}-busy" class="htmx-indicator">{{ icon("loader-circle", "size-4 animate-spin motion-reduce:animate-none") }}</span>
