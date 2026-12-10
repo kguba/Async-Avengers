@@ -5,18 +5,25 @@ import pytest
 from fastapi.testclient import TestClient
 
 import i18n
-from app import app
+from app import LANG_COOKIE, app
 
 
 def test_switching_sets_the_cookie_and_the_page_language():
     response = TestClient(app).get("/?lang=de")
 
-    assert response.cookies.get("lang") == "de"
+    assert response.cookies.get(LANG_COOKIE) == "de"
     assert '<html lang="de">' in response.text
 
 
+def test_the_cookie_lasts_only_this_browser_session():
+    header = TestClient(app).get("/?lang=de").headers["set-cookie"].lower()
+
+    assert "max-age" not in header
+    assert "expires" not in header
+
+
 def test_the_cookie_keeps_german_without_the_query():
-    german = TestClient(app, cookies={"lang": "de"})
+    german = TestClient(app, cookies={LANG_COOKIE: "de"})
 
     assert '<html lang="de">' in german.get("/check").text
 
@@ -25,7 +32,25 @@ def test_english_is_the_default_and_unknown_languages_are_ignored():
     assert '<html lang="en">' in TestClient(app).get("/").text
     response = TestClient(app).get("/?lang=fr")
     assert '<html lang="en">' in response.text
-    assert "lang" not in response.cookies
+    assert LANG_COOKIE not in response.cookies
+
+
+@pytest.mark.parametrize("url", ["/", "/check?example=lena", "/check/questions", "/scorecard"])
+def test_a_first_visit_is_english_everywhere(url):
+    assert '<html lang="en">' in TestClient(app).get(url).text
+
+
+def test_an_old_year_long_lang_cookie_no_longer_makes_pages_german():
+    assert '<html lang="en">' in TestClient(app, cookies={"lang": "de"}).get("/").text
+
+
+def test_choosing_german_sticks_until_english_is_chosen():
+    client = TestClient(app)
+    client.get("/?lang=de")
+    assert '<html lang="de">' in client.get("/check?example=lena").text
+
+    client.get("/check?lang=en")
+    assert '<html lang="en">' in client.get("/").text
 
 
 @pytest.mark.parametrize(
@@ -72,7 +97,7 @@ def test_the_state_list_shows_german_names_but_posts_the_english_value():
 
 
 def test_invalid_answers_are_explained_in_german():
-    german = TestClient(app, cookies={"lang": "de"})
+    german = TestClient(app, cookies={LANG_COOKIE: "de"})
     html = german.post("/check/results", data={"state": "Berlin"}).text
 
     assert "Bitte prüfen Sie diese Angaben" in html
