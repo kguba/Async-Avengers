@@ -12,7 +12,7 @@ from fastapi.templating import Jinja2Templates
 from pydantic import ValidationError
 
 import demo
-from pipeline.fake_checker import check
+from pipeline.fake_checker import DEMO_TODAY, check
 from pipeline.models import Answers, Founder, Order
 
 load_dotenv()
@@ -45,11 +45,12 @@ def index(request: Request):
 
 @app.post("/check", response_class=HTMLResponse)
 async def check_answers(request: Request):
+    form = await request.form()
     try:
-        state = parse_form(await request.form())
+        state = parse_form(form)
     except ValidationError as e:
         return _invalid(request, e)
-    return _screen(request, "_checked.html", state)
+    return _screen(request, "_checked.html", state, form)
 
 
 @app.post("/founders", response_class=HTMLResponse)
@@ -66,7 +67,7 @@ async def change_founders(request: Request):
         founders.append(Founder(share_percent=0, role="", full_time=True))
     elif action.startswith("remove-"):
         founders.pop(int(action.removeprefix("remove-")))
-    return _screen(request, "_founders_changed.html", state)
+    return _screen(request, "_founders_changed.html", state, form)
 
 
 @app.get("/status", response_class=HTMLResponse)
@@ -138,7 +139,7 @@ def answer_lines(state: FormState) -> list[str]:
     signed = "no orders"
     if a.orders:
         order = a.orders[0]
-        days = (order.date - date.today()).days
+        days = (order.date - DEMO_TODAY).days
         when = {0: "today", 1: "tomorrow"}.get(days, f"on {order.date.day} {order.date:%b %Y}")
         signed = f"{order.description} order, " + ("signed" if order.signed else f"signing {when}")
     if a.funding_approved:
@@ -153,8 +154,15 @@ def answer_lines(state: FormState) -> list[str]:
     ]
 
 
-def _screen(request: Request, template: str, state: FormState):
-    context = {"state": state, "results": check(state.answers), "lines": answer_lines(state)}
+def _screen(request: Request, template: str, state: FormState, form: Mapping[str, str] = {}):
+    # The page sends back the verdicts it shows, so a card whose verdict flips can be highlighted.
+    previous = {k.removeprefix("prev_"): v for k, v in form.items() if k.startswith("prev_")}
+    context = {
+        "state": state,
+        "results": check(state.answers),
+        "lines": answer_lines(state),
+        "previous": previous,
+    }
     return templates.TemplateResponse(request, template, context)
 
 
@@ -187,7 +195,7 @@ def lena() -> Answers:
         orders=[
             Order(
                 description="€20,000 equipment",
-                date=date.today() + timedelta(days=1),
+                date=DEMO_TODAY + timedelta(days=1),
                 signed=False,
             )
         ],

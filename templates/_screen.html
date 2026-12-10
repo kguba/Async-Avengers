@@ -1,44 +1,50 @@
+{% from "_icons.html" import icon %}
 {% set a = state.answers %}
 
 {# One question's folded line; opening it shows its fields. The shared name keeps one open. #}
 {% macro question(n, title) %}
 <details name="question" class="border-b border-border last:border-b-0">
-  <summary class="gap-3 py-3">
+  {# Basecoat's accordion row, with a soft hover instead of its underline; its ring stays for keyboard focus. #}
+  <summary class="-mx-2 gap-3 rounded-lg px-2 py-3 hover:bg-muted hover:no-underline">
     <span class="min-w-0">
       <span class="block text-xs font-normal text-muted-foreground">{{ n }}. {{ title }}</span>
       <span id="line-{{ n }}" class="block">{{ lines[n - 1] }}</span>
     </span>
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    {{ icon("chevron-down") }}
   </summary>
   <section class="space-y-3 pb-4">{{ caller() }}</section>
 </details>
 {% endmacro %}
 
 <div class="grid gap-6 sm:grid-cols-[300px_minmax(0,1fr)] lg:grid-cols-[360px_minmax(0,1fr)]">
-  <aside class="min-w-0 max-sm:hidden max-sm:group-has-[#view-answers:checked]/view:block
+  <aside class="min-w-0 max-sm:hidden max-sm:group-has-[#tab-answers[aria-selected=true]]/view:block
                 sm:sticky sm:top-6 sm:max-h-[calc(100dvh-3rem)] sm:self-start sm:overflow-y-auto sm:p-px">
     {# Every change re-checks; Enter is caught too, so the browser never posts the page itself. #}
     <form id="answers" class="card gap-4" hx-post="/check" hx-trigger="change, submit" hx-target="#verdicts"
-          hx-indicator="#rechecking">
-      <header>
-        <h2>Lena's answers</h2>
-        <p>Open a line to change it. <span id="rechecking" class="htmx-indicator">Re-checking…</span></p>
+          hx-swap="innerHTML transition:true" hx-indicator="#rechecking">
+      <header class="flex items-start justify-between gap-3">
+        <div>
+          <h2>Lena's answers</h2>
+          <p class="flex items-center gap-1.5">Open a line to change it.
+            <span id="rechecking" class="htmx-indicator">{{ icon("loader-circle", "size-3.5 animate-spin motion-reduce:animate-none") }}<span class="sr-only">Checking</span></span></p>
+        </div>
+        {# A boosted link reloads Lena's answers without a page flash, so nobody types on stage. #}
+        <a href="/" hx-boost="true" class="btn shrink-0" data-variant="outline" data-size="sm">{{ icon("rotate-ccw") }} Load Lena</a>
       </header>
       <section>
-        <label class="flex items-center gap-3 rounded-lg border border-dashed border-border bg-muted px-3 py-2 text-sm">
+        <label class="flex items-center gap-3 rounded-lg bg-muted/50 p-3 text-sm">
           <input type="checkbox" role="switch" class="input" name="traded_as_gbr" {{ "checked" if state.traded_as_gbr }}>
           <span>What if: traded as a GbR since October 2024</span>
         </label>
 
-        <div class="accordion mt-1">
+        <section class="accordion mt-1">
           {% call question(1, "Place and legal form") %}
           <div class="grid grid-cols-2 gap-3">
-            <div class="field">
+            <div role="group" class="field">
               <label for="city">City</label>
               <input id="city" name="city" class="input" value="{{ a.city }}">
             </div>
-            <div class="field">
+            <div role="group" class="field">
               <label for="legal_form">Legal form</label>
               <select id="legal_form" name="legal_form" class="select w-full">
                 {% for form in ["GmbH", "UG", "gGmbH", "GbR", "not founded"] %}
@@ -50,7 +56,7 @@
           {% endcall %}
 
           {% call question(2, "First registration") %}
-          <div class="field">
+          <div role="group" class="field">
             <label for="first_registered">Company registered on</label>
             <input id="first_registered" name="first_registered" type="date" class="input"
                    value="{{ state.registered or '' }}">
@@ -70,7 +76,7 @@
             ("own_technology", "Technology you developed yourselves", a.own_technology),
             ("benefit", "Benefit for people or the environment", a.benefit),
           ] %}
-          <div class="field">
+          <div role="group" class="field">
             <label for="{{ name }}">{{ label }}</label>
             <input id="{{ name }}" name="{{ name }}" class="input" value="{{ value }}">
           </div>
@@ -79,27 +85,30 @@
 
           {% call question(5, "Costs and cash, next 12 months") %}
           {% for name, label, value in [
-            ("costs_12_months_eur", "All costs you will really pay (€)", a.costs_12_months_eur),
-            ("salaries_eur", "of which salaries (€)", a.salaries_eur),
-            ("cash_after_orders_eur", "Cash left after planned orders (€)", a.cash_after_orders_eur),
+            ("costs_12_months_eur", "All costs you will really pay", a.costs_12_months_eur),
+            ("salaries_eur", "of which salaries", a.salaries_eur),
+            ("cash_after_orders_eur", "Cash left after planned orders", a.cash_after_orders_eur),
           ] %}
-          <div class="field">
+          <div role="group" class="field">
             <label for="{{ name }}">{{ label }}</label>
-            <input id="{{ name }}" name="{{ name }}" type="number" min="0" step="1" class="input"
-                   value="{{ value if value is not none }}">
+            <div class="input-group">
+              <input id="{{ name }}" name="{{ name }}" type="number" min="0" step="1"
+                     value="{{ value if value is not none }}">
+              <span data-align="end">€</span>
+            </div>
           </div>
           {% endfor %}
           {% endcall %}
 
           {% call question(6, "Signed and funded") %}
           {% set order = a.orders[0] if a.orders %}
-          <div class="field">
+          <div role="group" class="field">
             <label for="order_description">Order or contract</label>
             <input id="order_description" name="order_description" class="input" placeholder="None"
                    value="{{ order.description if order }}">
           </div>
           <div class="flex items-end gap-3">
-            <div class="field flex-1">
+            <div role="group" class="field flex-1">
               <label for="order_date">Signing date</label>
               <input id="order_date" name="order_date" type="date" class="input" value="{{ order.date if order }}">
             </div>
@@ -108,18 +117,18 @@
               Signed
             </label>
           </div>
-          <div class="field">
+          <div role="group" class="field">
             <label for="funding_approved">Grants or loans already approved</label>
             <textarea id="funding_approved" name="funding_approved" class="textarea" rows="2"
                       placeholder="None. One per line.">{{ a.funding_approved | join("\n") }}</textarea>
           </div>
           {% endcall %}
-        </div>
+        </section>
       </section>
     </form>
   </aside>
 
-  <section id="verdicts" class="min-w-0 max-sm:group-has-[#view-answers:checked]/view:hidden" aria-live="polite">
+  <section id="verdicts" class="min-w-0 max-sm:group-has-[#tab-answers[aria-selected=true]]/view:hidden" aria-live="polite">
     {% include "_verdicts.html" %}
   </section>
 </div>

@@ -1,29 +1,59 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
+
+{% block head %}
+<style>
+  /* Motion: short, ease-out, and off for anyone who asks for less. Numbers are always plain
+     text; a changed number, badge or card crossfades or glides through the view transition. */
+  .chart-bar { transition: height 400ms ease-out; }
+  .card[data-verdict] { transition: translate 200ms ease-out; }
+  .card[data-verdict]:hover { translate: 0 -2px; }
+  [data-changed] { animation: changed 900ms ease-out; }
+  @keyframes changed { from { outline: 2px solid color-mix(in oklab, var(--foreground) 45%, transparent); } to { outline: 2px solid transparent; } }
+  ::view-transition-group(*) { animation-duration: 300ms; animation-timing-function: ease-out; }
+  @media (prefers-reduced-motion: reduce) {
+    .chart-bar, .card[data-verdict], .progress > span { transition: none; }
+    .card[data-verdict]:hover { translate: none; }
+    [data-changed] { animation: none; }
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  }
+</style>
+{% endblock %}
 
 {% block body %}
 <header class="border-b border-border">
-  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-4 sm:px-6">
-    <div>
-      <h1 class="text-lg font-semibold tracking-tight">Should we apply?</h1>
-      <p class="text-sm text-muted-foreground">Lena · Zweitschicht, Munich</p>
-    </div>
-    <span class="badge" data-variant="outline">Example data</span>
+  <div class="mx-auto max-w-6xl px-4 py-3 sm:px-6">
+    <article class="item px-0" data-size="sm">
+      <figure><span class="avatar" role="img" aria-label="Lena"><span aria-hidden="true">L</span></span></figure>
+      <section>
+        <h2>Should we apply?</h2>
+        <p>Lena · Zweitschicht, Munich</p>
+      </section>
+      <div class="flex items-center gap-2">
+        <span class="badge" data-variant="outline">Example data</span>
+        {# Basecoat's theme switcher: its runtime toggles and remembers the mode. #}
+        <button type="button" data-tooltip="Toggle dark mode" data-side="bottom" data-align="end" onclick="window.basecoat.theme.toggle()"
+                class="btn" data-variant="outline" data-size="icon-sm">
+          <span class="sr-only dark:hidden">Switch to dark mode</span>
+          <span class="sr-only hidden dark:inline">Switch to light mode</span>
+          <span class="hidden dark:block">{{ icon("sun") }}</span>
+          <span class="block dark:hidden">{{ icon("moon") }}</span>
+        </button>
+      </div>
+    </article>
   </div>
 </header>
 
-{# The phone tabs are radio buttons: CSS shows one panel at a time, no script needed. #}
+{# Phone: Basecoat tabs pick the panel. The tabs have no aria-controls, because Basecoat's script
+   would then hide a panel at every width; CSS shows the chosen one below 640 px only. #}
 <main class="group/view mx-auto max-w-6xl px-4 pb-10 sm:px-6 sm:pt-6">
   <div class="sticky top-0 z-10 -mx-4 border-b border-border bg-background px-4 py-3 sm:hidden">
-    <div id="summary-bar">{% include "_summary.html" %}</div>
+    <div id="summary-bar">{% with where = "bar" %}{% include "_summary.html" %}{% endwith %}</div>
     <div class="tabs mt-3">
-      <div role="tablist" aria-orientation="horizontal" class="w-full">
-        <label role="tab" class="has-checked:bg-background has-checked:text-foreground has-checked:shadow-sm dark:has-checked:bg-muted-foreground/25">
-          <input type="radio" name="view" id="view-results" class="sr-only" checked>Results
-        </label>
-        <label role="tab" class="has-checked:bg-background has-checked:text-foreground has-checked:shadow-sm dark:has-checked:bg-muted-foreground/25">
-          <input type="radio" name="view" id="view-answers" class="sr-only">Answers
-        </label>
-      </div>
+      <nav role="tablist" aria-label="View" aria-orientation="horizontal" class="w-full">
+        <button type="button" role="tab" id="tab-results" aria-selected="true" tabindex="0">Results</button>
+        <button type="button" role="tab" id="tab-answers" aria-selected="false" tabindex="-1">Answers</button>
+      </nav>
     </div>
   </div>
 
