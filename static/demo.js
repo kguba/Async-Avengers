@@ -133,7 +133,7 @@
   async function researchResult() {
     setStatus("Waiting for Claude…");
     const done = "#agent-research ol > li, #agent-research .alert";
-    await until(() => document.querySelector(done), 60000);
+    await until(() => document.querySelector(done), 10000);
     setStatus("");
     await show(document.querySelector(done) || document.getElementById("agent-research"), 7000);
   }
