@@ -22,6 +22,8 @@
     {# Every change re-checks (a date pick fires two changes, so they are merged); Enter is caught too. #}
     <form id="answers" class="card gap-4 overflow-visible" hx-post="/check" hx-trigger="change delay:50ms, submit" hx-target="#verdicts"
           hx-swap="innerHTML transition:true" hx-indicator="#rechecking">
+      {# Keeps a re-check of your own company on the real engine. #}
+      {% if not example %}<input type="hidden" name="real" value="1">{% endif %}
       <header>
         <h2>{{ t("Lena's answers") if example else t("Your answers") }}</h2>
         <p class="flex items-center gap-1.5">{{ t("Open a line to change it.") }}

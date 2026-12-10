@@ -66,10 +66,13 @@ def test_questionnaire_walks_six_steps_then_shows_results():
     assert 'name="founders-0-share"' in html and 'name="founders-1-share"' not in html
 
 
-def test_questionnaire_answers_show_their_verdicts():
+def test_questionnaire_answers_start_the_real_check():
     html = client.post("/check/results", data=LENA_FORM).text
 
-    assert verdicts(html) == ["apply", "apply_less", "fix_first", "ask_first", "skip", "skip"]
+    # Your own company goes to the real engine, which starts by itself; no stand-in verdicts.
+    assert verdicts(html) == []
+    assert 'hx-post="/agents/knockout"' in html and 'hx-trigger="load, click"' in html
+    assert 'name="real"' in html
     assert "Your answers" in html and "Example data" not in html
 
 
