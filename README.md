@@ -8,10 +8,6 @@ Try AI on one finished tender and measure what it caught.
 
 _Our approach, demo and setup instructions will be added here during the day._
 
-## Team
-
-Konstantin, Cristian, Minh, Christina and Sona.
-
 ## License
 
 [MIT](LICENSE)
