@@ -21,6 +21,12 @@
   @keyframes type { to { clip-path: inset(0); } }
   @keyframes caret-move { to { left: 100%; } }
   @keyframes caret-blink { 50%, to { opacity: 0; } }
+  /* The hero's paper: a faint dot grid that fades out from the middle. */
+  .dot-grid {
+    background-image: radial-gradient(color-mix(in oklch, var(--muted-foreground) 30%, transparent) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 35%, black, transparent);
+  }
   .drift { animation: drift ease-in-out infinite alternate; }
   @keyframes drift { to { translate: 10px -14px; rotate: 8deg; } }
   @media (prefers-reduced-motion: reduce) {
@@ -75,8 +81,20 @@
 
 <main>
   {# Hero #}
-  <section class="overflow-hidden">
+  <section class="relative isolate overflow-hidden">
+    <div class="dot-grid absolute inset-0 -z-10" aria-hidden="true"></div>
     <div class="mx-auto max-w-6xl px-4 pt-20 pb-16 sm:px-6 md:pt-28 md:pb-24">
+      <div class="relative">
+      {# The tool's own answers float faintly in the empty bands above the headline and beside the
+         buttons, never over text; from tablet width up. #}
+      {% for v, place, seconds in [
+        ("skip", "-top-14 left-[8%]", 29), ("ask_first", "-top-10 right-[10%]", 35),
+        ("fix_first", "top-[74%] left-[3%]", 26), ("apply", "top-[72%] right-[5%]", 32),
+        ("apply_less", "top-[98%] left-[13%]", 38),
+      ] %}
+      <span class="drift badge absolute {{ place }} opacity-30 max-md:hidden" {% if styles[v].badge != "primary" %}data-variant="{{ styles[v].badge }}"{% endif %}
+            style="animation-duration: {{ seconds }}s" aria-hidden="true">{{ icon(styles[v].icon) }} {{ styles[v].label }}</span>
+      {% endfor %}
       <div class="relative mx-auto max-w-3xl space-y-8 text-center">
         {# Faint icons drift in the margins beside the text, never over it; wide screens only. #}
         {% for name, side, top, gap, seconds in [
@@ -97,6 +115,7 @@
           <a href="/check/questions" class="btn" data-variant="outline" data-size="lg">Check my company</a>
         </div>
         <p class="text-sm text-muted-foreground">For start-ups and small companies in Germany</p>
+      </div>
       </div>
       <div class="mx-auto mt-16 max-w-4xl">
         {{ slot("hero.webp", 1200, 900, "A founder reading a funding programme's rules") }}
@@ -306,7 +325,8 @@
     {% endfor %}
   </div>
   <div class="border-t border-border">
-    <div class="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-6 text-xs text-muted-foreground sm:px-6 md:flex-row md:items-center md:justify-between">
+    {# Extra room at the bottom so the fixed back-to-top button never covers the theme switch. #}
+    <div class="mx-auto flex max-w-6xl flex-col gap-4 px-4 pt-6 pb-20 text-xs text-muted-foreground sm:px-6 md:flex-row md:items-center md:justify-between">
       <div class="space-y-1">
         <p>Built in one day by Async Avengers · Munich, 10 Dec 2026</p>
         <p>Lena is invented. The rules are real, checked on 10 December 2026.</p>
