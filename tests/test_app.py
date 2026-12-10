@@ -16,7 +16,7 @@ VENDOR_FILES = [
 
 
 def test_index_uses_local_ui_files():
-    response = client.get("/")
+    response = client.get("/check?example=lena")
 
     assert response.status_code == 200
     assert "Should we apply?" in response.text
@@ -30,7 +30,7 @@ def test_ui_files_are_served_without_internet(path):
 
 
 def test_connection_check_lives_on_the_status_page():
-    assert "/connection" not in client.get("/").text
+    assert "/connection" not in client.get("/check?example=lena").text
     assert 'hx-post="/connection"' in client.get("/status").text
 
 
@@ -56,7 +56,7 @@ def verdict_order(html):
 
 
 def test_index_lists_lenas_verdicts_best_first_with_skips_folded_away():
-    html = client.get("/").text
+    html = client.get("/check?example=lena").text
 
     assert summary(html) == "2 apply 1 fix 1 ask 2 skip"
     assert verdict_order(html) == [
@@ -76,7 +76,7 @@ def test_index_lists_lenas_verdicts_best_first_with_skips_folded_away():
 
 
 def test_index_cards_show_amount_deadline_fixes_and_question():
-    html = client.get("/").text
+    html = client.get("/check?example=lena").text
 
     # Numbers are plain text, so they show even where motion doesn't run.
     assert '<span style="view-transition-name: amount-start-zuschuss">€10,000</span>' in html
@@ -95,7 +95,7 @@ def test_index_cards_show_amount_deadline_fixes_and_question():
 
 
 def test_index_folds_each_answer_into_one_line():
-    html = client.get("/").text
+    html = client.get("/check?example=lena").text
 
     for line in [
         "Munich · GmbH",
@@ -145,7 +145,7 @@ def start_zuschuss_card(html):
 
 
 def test_index_form_is_prefilled_with_lena():
-    response = client.get("/")
+    response = client.get("/check?example=lena")
 
     assert 'name="city" class="input" value="Munich"' in response.text
     assert 'value="2025-03-01"' in response.text
@@ -227,3 +227,46 @@ def test_invalid_answer_is_explained_instead_of_failing():
     assert response.status_code == 200
     assert "Check these answers" in response.text
     assert "costs_12_months_eur" in response.text
+
+
+def test_landing_leads_to_lenas_check_and_an_empty_one():
+    html = client.get("/").text
+
+    assert "One sentence can kill your grant." in html
+    assert '<span class="type"><span>We find it first.</span></span>' in html
+    assert 'href="/check?example=lena"' in html and 'href="/check"' in html
+    assert "Not every no is a no." in html
+    assert "/connection" not in html
+
+
+def test_check_page_still_loads_lena():
+    for path in ["/check", "/check?example=lena"]:
+        assert 'name="city" class="input" value="Munich"' in client.get(path).text
+
+
+def test_landing_shows_a_muted_box_until_an_image_arrives():
+    html = client.get("/").text
+
+    assert 'role="img" aria-label="A founder reading' in html
+    assert "hero.webp · 1200×900" in html
+
+
+def test_landing_example_runs_the_real_checker():
+    html = client.get("/").text
+    assert verdict_order(html[html.index('id="preview"') :]) == [
+        "apply",
+        "apply_less",
+        "fix_first",
+        "ask_first",
+        "skip",
+        "skip",
+    ]
+
+    signed = client.post("/preview", data={"order_signed": "on"}).text
+    kfw = signed[signed.index("KfW StartGeld") :]
+    assert "An order is signed" in kfw
+    assert verdict_order(signed).count("skip") == 3
+
+    gbr = client.post("/preview", data={"traded_as_gbr": "on"}).text
+    start = gbr[gbr.index("Start?Zuschuss!") :]
+    assert "is before 11 Jan 2025" in start

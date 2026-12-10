@@ -28,7 +28,7 @@
           <span id="rechecking" class="htmx-indicator">{{ icon("loader-circle", "size-3.5 animate-spin motion-reduce:animate-none") }}<span class="sr-only">Checking</span></span></p>
         {# A boosted link reloads Lena's answers without a page flash, so nobody types on stage. #}
         <div class="card-action">
-          <a href="/" hx-boost="true" class="btn" data-variant="outline" data-size="sm">{{ icon("rotate-ccw") }} Load Lena</a>
+          <a href="/check?example=lena" hx-boost="true" class="btn" data-variant="outline" data-size="sm">{{ icon("rotate-ccw") }} Load Lena</a>
         </div>
       </header>
       <section>

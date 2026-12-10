@@ -2,6 +2,7 @@ import os
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import date, timedelta
+from pathlib import Path
 
 import anthropic
 from dotenv import load_dotenv
@@ -37,7 +38,28 @@ class FormState:
 
 
 @app.get("/", response_class=HTMLResponse)
+def landing(request: Request):
+    # Looked up on each request, so images dropped into static/img show without a restart.
+    images = {p.name for p in Path("static/img").glob("*")}
+    context = {"images": images, "results": check(lena())}
+    return templates.TemplateResponse(request, "landing.html", context)
+
+
+@app.post("/preview", response_class=HTMLResponse)
+async def preview(request: Request):
+    """The landing page's live example: Lena's real verdicts with one or two answers changed."""
+    form = await request.form()
+    answers = lena()
+    if "traded_as_gbr" in form:
+        answers.first_registered = GBR_SINCE
+    if "order_signed" in form:
+        answers.orders[0].signed = True
+    return templates.TemplateResponse(request, "_preview.html", {"results": check(answers)})
+
+
+@app.get("/check", response_class=HTMLResponse)
 def index(request: Request):
+    # Lena is the only example so far, so /check and /check?example=lena both load her.
     answers = lena()
     state = FormState(answers, answers.first_registered, traded_as_gbr=False)
     return _screen(request, "index.html", state)

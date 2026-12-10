@@ -20,6 +20,18 @@ cp .env.example .env             # then put your key in .env
 uv run uvicorn app:app --reload  # open http://127.0.0.1:8000
 ```
 
+`/` is the Vorab landing page; the check itself is at `/check` (`/check?example=lena` loads Lena).
+
+### Landing page images
+
+Drop these into `static/img/`; until a file is there, the page shows a muted box of the same shape.
+
+| File | Size (px) | Shows |
+|---|---|---|
+| `hero.webp` | 1200 × 900 | A founder reading a programme's rules |
+| `story.webp` | 1200 × 800 | Lena at her desk late in the evening |
+| `team.webp` | 1600 × 900 | The team at the Claude Impact Lab |
+
 Before you push:
 
 ```bash
