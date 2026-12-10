@@ -286,3 +286,11 @@ def test_place_is_munich_or_the_state():
     del form["in_munich"]
     html = client.post("/check", data=form).text
     assert ">Berlin · GmbH<" in html
+
+
+def test_load_lena_replaces_the_page_instead_of_nesting_it_in_the_verdicts():
+    # The link is boosted and sits inside the form whose target is #verdicts.
+    html = client.get("/check?example=lena").text
+    link = re.search(r'<a href="/check\?example=lena" hx-boost="true"[^>]*>', html).group(0)
+
+    assert 'hx-target="body"' in link
