@@ -102,11 +102,13 @@
     await type(document.getElementById("agent-words"), "Gründung");
     await sleep(300);
     card.querySelector('button[hx-post="/agents/find"]').click();
-    setStatus("Searching 2,500 official programmes…");
-    const found = await until(() => document.querySelector("#agent-find p.font-medium"), 20000);
+    setStatus("Searching 2,500 official programmes, then Claude ranks them by fit…");
+    const found = await until(() => document.querySelector("#agent-find p.font-medium"), 60000);
     setStatus("");
     card.style.outline = "";
-    if (found) await show("#agent-find p.font-medium", 3500);
+    if (!found) return;
+    await show("#agent-find p.font-medium", 2500);
+    await show("#agent-find ol > li", 4000);
   }
 
   async function kfwFixes() {
@@ -130,14 +132,16 @@
 
   async function researchResult() {
     setStatus("Waiting for Claude…");
-    await until(() => document.querySelector("#agent-research article"), 30000);
+    const done = "#agent-research ol > li, #agent-research .alert";
+    await until(() => document.querySelector(done), 10000);
     setStatus("");
-    await show(document.querySelector("#agent-research article") || document.getElementById("agent-research"), 7000);
+    await show(document.querySelector(done) || document.getElementById("agent-research"), 7000);
   }
 
   async function scorecard() {
     await sleep(1500);
-    await show(visible("table") || visible("main section"), 7000);
+    await show("[data-scorecard-headline]", 4500);
+    await show("table", 3500);
   }
 
   // The step counter: a small card at the bottom, outside the zoomed body.

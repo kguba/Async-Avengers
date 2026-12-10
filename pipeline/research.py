@@ -32,8 +32,9 @@ SEARCHES = {
     "research": {"effort": "medium", "searches": 3, "fetches": 4},
     "experiences": {"effort": "low", "searches": 3, "fetches": 2},
 }
-# Set to {"speed": "fast"} by --fast or FAST_MODE=1: faster output at twice the price per token.
-SPEED: dict = {}
+# Fast mode: up to 2.5 times faster output at twice the price per token. Emptied by --standard
+# or FAST_MODE=0. Only for Opus: the Sonnet steps (knockout, draft, combine, fill) run without it.
+SPEED: dict = {"speed": "fast"}
 
 
 def _web_tools(searches: int, fetches: int) -> list[dict]:
@@ -308,10 +309,10 @@ def main() -> None:
     parser.add_argument("--candidates", type=int, default=30, help="programmes to fetch")
     parser.add_argument("--top", type=int, default=10, help="programmes to research")
     parser.add_argument("--out", default="results/research", help="folder for the results")
-    parser.add_argument("--fast", action="store_true", help="faster output, twice the price")
+    parser.add_argument("--standard", action="store_true", help="standard speed, half the price")
     args = parser.parse_args()
-    if args.fast:
-        SPEED["speed"] = "fast"
+    if args.standard:
+        SPEED.clear()
     # Check before the paid Förderdatenbank search, which would be wasted without Claude.
     if not os.environ.get("ANTHROPIC_API_KEY"):
         sys.exit("No Anthropic key found. Set ANTHROPIC_API_KEY in .env.")

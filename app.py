@@ -21,8 +21,8 @@ from pipeline.fake_checker import DEMO_TODAY, check
 from pipeline.models import Answers, Founder, Order
 
 load_dotenv()
-if os.environ.get("FAST_MODE") == "1":
-    research.SPEED["speed"] = "fast"
+if os.environ.get("FAST_MODE") == "0":
+    research.SPEED.clear()
 
 MODEL = "claude-opus-5-5"
 
@@ -60,7 +60,9 @@ def lang_url(request: Request, language: str) -> str:
 
 # The routers share base.html, so their template environments need the same helpers.
 for env in (templates.env, demo.templates.env, agents.templates.env):
-    env.globals.update(t=i18n.t, lang=i18n.lang.get, money=i18n.money, lang_url=lang_url)
+    env.globals.update(
+        t=i18n.t, lang=i18n.lang.get, money=i18n.money, day=i18n.day, lang_url=lang_url
+    )
 
 
 # The stage twist: an earlier registration as a GbR counts as the first registration.
