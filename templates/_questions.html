@@ -2,11 +2,11 @@
 {% from "_fields.html" import fields, titles with context %}
 <style>
   /* One question at a time without JavaScript: Back and Next are links to #step-n, and only the
-     targeted step shows, or the first one before any is targeted. */
+     targeted step shows; before any is targeted, the open one (the first, or the first with a problem). */
   #questions > :is(fieldset, footer) { display: none; }
   #questions > fieldset:target, #questions > fieldset:target + footer,
-  #questions:not(:has(> fieldset:target)) > fieldset:first-of-type,
-  #questions:not(:has(> fieldset:target)) > fieldset:first-of-type + footer { display: revert-layer; }
+  #questions:not(:has(> fieldset:target)) > fieldset[data-open],
+  #questions:not(:has(> fieldset:target)) > fieldset[data-open] + footer { display: revert-layer; }
   #questions > fieldset { scroll-margin-top: 6rem; }
 </style>
 
@@ -27,7 +27,7 @@
   <button type="submit" disabled hidden aria-hidden="true"></button>
   {% for title in titles %}
   {% set n = loop.index %}
-  <fieldset id="step-{{ n }}" class="space-y-3 px-6">
+  <fieldset id="step-{{ n }}" class="space-y-3 px-6" {{ "data-open" if n == (open_step or 1) }}>
     <legend>{{ t(title) }}</legend>
     <div role="group" class="field">
       <p class="flex text-sm text-muted-foreground"><span id="progress-label-{{ n }}">{{ t("Question {n} of {total}", n=n, total=titles | length) }}</span></p>

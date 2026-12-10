@@ -112,15 +112,67 @@ ERRORS_DE = {
 }
 
 
+# Which of the six questions each answer belongs to, so a problem names it and the form opens there.
+STEP_OF = {
+    "city": 1, "legal_form": 1, "first_registered": 2, "founders": 3,
+    "product": 4, "customers": 4, "in_use": 4, "own_technology": 4, "benefit": 4,
+    "costs_12_months_eur": 5, "salaries_eur": 5, "cash_after_orders_eur": 5,
+    "orders": 6, "funding_approved": 6,
+}  # fmt: skip
+
+FIELDS_EN = {
+    "city": "Place",
+    "legal_form": "Legal form",
+    "first_registered": "Company registered on",
+    "founders": "Founder",
+    "share_percent": "share",
+    "role": "role",
+    "full_time": "full-time",
+    "product": "What you sell",
+    "customers": "To whom",
+    "in_use": "Does it work, and who uses it?",
+    "own_technology": "Technology you developed yourselves",
+    "benefit": "Benefit for people or the environment",
+    "costs_12_months_eur": "All costs you will really pay",
+    "salaries_eur": "of which salaries",
+    "cash_after_orders_eur": "Cash left after planned orders",
+    "orders": "Order",
+    "description": "Order or contract",
+    "date": "Signing date",
+    "signed": "Signed",
+    "funding_approved": "Grants or loans already approved",
+}
+
+ERRORS_EN = {
+    "missing": "Please fill this in.",
+    "int_parsing": "Please enter a whole number, e.g. 20000.",
+    "int_from_float": "Please enter a whole number, e.g. 20000.",
+    "float_parsing": "Please enter a number.",
+    "less_than_equal": "This value is too high.",
+    "greater_than_equal": "This value is too low.",
+    "literal_error": "Please pick one of the options.",
+    "date_parsing": "Please enter a valid date.",
+    "date_from_datetime_parsing": "Please enter a valid date.",
+}
+
+
+def first_step(errors: list[dict]) -> int:
+    """The first of the six questions with a problem, so the questionnaire opens there."""
+    return min((STEP_OF.get(str(e["loc"][0]), 1) for e in errors), default=1)
+
+
 def problems(errors: list[dict], language: str = "") -> list[str]:
-    """One line per invalid answer."""
-    if (language or lang.get()) != "de":
-        return [f"{' '.join(str(p) for p in e['loc'])}: {e['msg']}" for e in errors]
+    """One plain line per invalid answer: its question number, the field and what to do."""
+    german = (language or lang.get()) == "de"
+    fields, messages = (FIELDS_DE, ERRORS_DE) if german else (FIELDS_EN, ERRORS_EN)
+    fallback = "Bitte prüfen Sie diese Angabe." if german else "Please check this answer."
     lines = []
     for e in errors:
-        where = [FIELDS_DE.get(p, str(p)) if isinstance(p, str) else str(p + 1) for p in e["loc"]]
-        message = ERRORS_DE.get(e["type"], "Bitte prüfen Sie diese Angabe.")
-        lines.append(f"{' '.join(where)}: {message}")
+        where = [fields.get(p, str(p)) if isinstance(p, str) else str(p + 1) for p in e["loc"]]
+        # An empty box arrives as "" and fails as "not a number"; it is simply not answered yet.
+        kind = "missing" if e.get("input") == "" else e["type"]
+        step = STEP_OF.get(str(e["loc"][0]), 1)
+        lines.append(f"{step}. {' '.join(where)}: {messages.get(kind, fallback)}")
     return lines
 
 
