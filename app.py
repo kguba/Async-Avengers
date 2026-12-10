@@ -150,6 +150,7 @@ def draft(form: Mapping[str, str]) -> FormState:
             signed="order_signed" in form,
         )
     answers = Answers.model_construct(
+        city=place(form),
         **{name: form.get(name, "") for name in TEXT_FIELDS},
         legal_form=form.get("legal_form", "GmbH"),
         founders=founders or [Founder(share_percent=100, role="", full_time=True)],
@@ -160,7 +161,6 @@ def draft(form: Mapping[str, str]) -> FormState:
 
 
 TEXT_FIELDS = [
-    "city",
     "product",
     "customers",
     "in_use",
@@ -180,6 +180,13 @@ def _questions(request: Request, state: FormState, problems: Sequence[str] = ())
 @app.get("/status", response_class=HTMLResponse)
 def status(request: Request):
     return templates.TemplateResponse(request, "status.html")
+
+
+def place(form: Mapping[str, str]) -> str:
+    """The rules ask whether the seat is in Munich or in which state; the form asks just that."""
+    if "in_munich" in form:
+        return "Munich"
+    return f"Elsewhere in {form['state']}" if form.get("state") else ""
 
 
 def parse_form(form: Mapping[str, str]) -> FormState:
@@ -211,7 +218,7 @@ def parse_form(form: Mapping[str, str]) -> FormState:
             )
         )
     answers = Answers(
-        city=form.get("city", ""),
+        city=place(form),
         legal_form=form.get("legal_form", ""),
         first_registered=first_registered,
         founders=founders,
@@ -252,7 +259,7 @@ def answer_lines(state: FormState) -> list[str]:
     if a.funding_approved:
         signed += f", {len(a.funding_approved)} funding approved"
     return [
-        f"{a.city} · {a.legal_form}",
+        f"{a.city.removeprefix('Elsewhere in ') or 'No state yet'} · {a.legal_form}",
         registered,
         founders,
         product,
