@@ -1,11 +1,9 @@
 {# One look per verdict, best first. Monochrome as on Basecoat's homepage: badge variant and icon tell them apart. #}
 {% set verdict_order = ["apply", "apply_less", "fix_first", "ask_first", "skip"] %}
 {% set styles = {
-  "apply": {"label": "Apply", "short": "Apply", "badge": "primary", "icon": "check"},
-  "apply_less": {"label": "Apply, but expect less", "short": "Expect less", "badge": "secondary", "icon": "contrast"},
-  "fix_first": {"label": "Fix first", "short": "Fix", "badge": "outline", "icon": "wrench"},
-  "ask_first": {"label": "Ask first", "short": "Ask", "badge": "outline", "icon": "circle-help"},
-  "skip": {"label": "Skip", "short": "Skip", "badge": "outline", "icon": "x"},
+  "apply": {"label": "Apply", "word": "apply", "badge": "primary", "icon": "check"},
+  "apply_less": {"label": "Apply, but expect less", "word": "expect less", "badge": "secondary", "icon": "contrast"},
+  "fix_first": {"label": "Fix first", "word": "fix first", "badge": "outline", "icon": "wrench"},
+  "ask_first": {"label": "Ask first", "word": "ask first", "badge": "outline", "icon": "circle-help"},
+  "skip": {"label": "Skip", "word": "skip", "badge": "outline", "icon": "x"},
 } %}
-{# The counts in words group both apply verdicts. #}
-{% set groups = [(["apply", "apply_less"], "apply"), (["fix_first"], "fix"), (["ask_first"], "ask"), (["skip"], "skip")] %}

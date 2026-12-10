@@ -8,14 +8,13 @@
   /* Basecoat's accordion clips its content for the open/close animation; an open answer must let
      the date picker's popup show over the rows below (the card and section do the same in _screen). */
   .accordion > details[open]::details-content { overflow: visible; }
-  .chart-bar { transition: height 400ms ease-out; }
   .card[data-verdict] { transition: translate 200ms ease-out; }
   .card[data-verdict]:hover { translate: 0 -2px; }
   [data-changed] { animation: changed 900ms ease-out; }
   @keyframes changed { from { outline: 2px solid color-mix(in oklab, var(--foreground) 45%, transparent); } to { outline: 2px solid transparent; } }
   ::view-transition-group(*) { animation-duration: 300ms; animation-timing-function: ease-out; }
   @media (prefers-reduced-motion: reduce) {
-    .chart-bar, .card[data-verdict], .progress > span { transition: none; }
+    .card[data-verdict], .progress > span { transition: none; }
     .card[data-verdict]:hover { translate: none; }
     [data-changed] { animation: none; }
     ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
