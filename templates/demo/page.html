@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Should we apply? · Prototype{% endblock %}
+
+{% block head %}
+  <style>
+    .rise { animation: rise .35s ease-out both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .changed { animation: rise .35s ease-out both, flash 1.6s ease-out .2s; }
+    @keyframes flash {
+      15% { box-shadow: 0 0 0 4px color-mix(in oklab, var(--foreground) 35%, transparent); }
+      100% { box-shadow: 0 0 0 0 transparent; }
+    }
+  </style>
+{% endblock %}
+
+{% block body %}
+  <header class="border-b border-border">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-5">
+      <div>
+        <h1 class="text-2xl font-semibold tracking-tight">Should we apply?</h1>
+        <p class="text-sm text-muted-foreground">Lena · Zweitschicht, Munich · 6 programmes she found</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="badge" data-variant="outline">Demo data · rules not yet checked</span>
+        <button type="button" class="btn" data-variant="outline" data-size="sm"
+                onclick="document.documentElement.classList.toggle('dark')">Dark mode</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto grid max-w-6xl gap-6 px-6 py-8 lg:grid-cols-[320px_1fr]">
+    <aside class="min-w-0 lg:sticky lg:top-8 lg:self-start">
+      <form id="facts" class="card" hx-post="/demo/check" hx-trigger="change" hx-target="#results"
+            hx-indicator="#rechecking">
+        <header>
+          <h2>Six questions</h2>
+          <p>Change a fact and every verdict updates.</p>
+        </header>
+        <section class="space-y-1">
+          {% macro toggle(name, label, checked) %}
+          <label class="flex cursor-pointer items-center justify-between gap-4 rounded-md py-2 text-sm">
+            {{ label }}
+            <input type="checkbox" role="switch" class="input" name="{{ name }}" value="true" {{ 'checked' if checked }}>
+          </label>
+          {% endmacro %}
+          {{ toggle("female_founder", "Female founder", facts.female_founder) }}
+          {{ toggle("deep_tech", "Deep-tech product", facts.deep_tech) }}
+          <label class="flex items-center justify-between gap-4 py-2 text-sm">
+            Year since founding
+            <select name="founder_year" class="select w-28">
+              <option value="1" {{ 'selected' if facts.founder_year == 1 }}>First</option>
+              <option value="2" {{ 'selected' if facts.founder_year == 2 }}>Second</option>
+            </select>
+          </label>
+          {{ toggle("order_signed", "€20,000 equipment order signed", facts.order_signed) }}
+          {{ toggle("paid_salaries", "Paid salaries planned from April", facts.paid_salaries) }}
+          <div class="mt-3 rounded-lg border border-dashed border-border bg-muted px-3 py-1">
+            <p class="pt-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">What if…</p>
+            {{ toggle("gbr_since_2024", "Traded as a GbR since October 2024", facts.gbr_since_2024) }}
+          </div>
+        </section>
+        <footer class="text-xs text-muted-foreground">
+          <span id="rechecking" class="htmx-indicator">Re-checking…</span>
+        </footer>
+      </form>
+    </aside>
+
+    <section class="min-w-0 space-y-6">
+      <div id="results">{% include "demo/_results.html" %}</div>
+
+      <div class="card">
+        <header>
+          <h2>Proof for the jury</h2>
+          <p>Same model, same documents: our agent against a plain chatbot.</p>
+          <div class="card-action">
+            <button class="btn" data-size="sm" hx-get="/demo/scorecard" hx-target="#scorecard">Show scorecard</button>
+          </div>
+        </header>
+        <section id="scorecard"></section>
+      </div>
+    </section>
+  </main>
+{% endblock %}
