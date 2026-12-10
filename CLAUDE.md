@@ -8,4 +8,5 @@ Follow [CONTRIBUTING.md](CONTRIBUTING.md) for every change in this repo. The rul
 - Write code, comments and commits in English. Add dependencies only when needed, and only under MIT, Apache-2.0 or BSD licences.
 - This repo is public. Never write secrets, non-public tender documents, personal data or private conversations into any file, commit, test fixture or log. Secrets go in `.env` only.
 - Before saying a change works, run it and say what you ran.
+- Never push to `main`. Work on a branch and open a pull request; a teammate approves it before merge.
 - Do not commit or push unless asked. Commit subjects: `<type>: <what changed>`, under 60 characters.
