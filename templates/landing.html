@@ -91,7 +91,7 @@
         </h1>
         <p class="mx-auto max-w-2xl text-lg text-muted-foreground text-pretty">{{ t("Vorab reads the fine print before you spend weeks on an application. Six questions, and it tells you: apply, fix something first, or walk away. With the rule behind every answer.") }}</p>
         <div class="flex flex-wrap justify-center gap-3">
-          <a href="/check?example=lena" class="btn" data-accent data-size="lg">{{ t("Try with Lena") }} {{ icon("arrow-right") }}</a>
+          <a href="/check?example=lena" class="btn" data-accent data-size="lg">{{ t("See an example") }} {{ icon("arrow-right") }}</a>
           <a href="/check/questions" {{ open_questions() }} class="btn" data-variant="outline" data-size="lg">{{ t("Check my company") }}</a>
         </div>
         <p class="text-sm text-muted-foreground">{{ t("For start-ups and small companies in Germany") }}</p>
@@ -260,7 +260,7 @@
   <section class="band">
     <div class="mx-auto flex max-w-6xl flex-col items-start gap-6 px-4 py-16 sm:px-6 md:flex-row md:items-center md:justify-between">
       <h2 class="max-w-2xl text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">{{ t("Every grant tool tells you what exists. Ours tells you what's worth it.") }}</h2>
-      <a href="/check?example=lena" class="btn shrink-0" data-accent data-size="lg">{{ t("Try with Lena") }} {{ icon("arrow-right") }}</a>
+      <a href="/check?example=lena" class="btn shrink-0" data-accent data-size="lg">{{ t("See an example") }} {{ icon("arrow-right") }}</a>
     </div>
   </section>
 </main>
@@ -273,7 +273,7 @@
       <a href="/check/questions" {{ open_questions() }} class="btn" data-accent data-size="sm">{{ t("Check my company") }}</a>
     </div>
     {% for heading, links in [
-      ("Product", [("How it works", "#how"), ("Try with Lena", "/check?example=lena"), ("Team", "#team")]),
+      ("Product", [("How it works", "#how"), ("See an example", "/check?example=lena"), ("Team", "#team")]),
       ("Sources", [
         ("Start?Zuschuss! FAQ", "https://www.gruenderland.bayern/fileadmin/user_upload/gruenderlandportal/Finanzierung_Foerderung/Start_Zuschuss/FAQs-StartZuschuss.pdf"),
         ("KfW StartGeld 067", "https://www.kfw.de/067"),
