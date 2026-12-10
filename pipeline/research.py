@@ -26,13 +26,21 @@ MODEL = "claude-opus-5-5"
 PROMPTS = Path(__file__).parent.parent / "prompts"
 # Refused requests are re-run on a fallback model chosen by the API.
 FALLBACK = {"betas": ["server-side-fallback-2026-07-01"], "fallbacks": "default"}
+# Direct calls only: results that pass through code filtering reach Claude as code output,
+# which can't be cited, and every quote would fail the check.
 WEB_TOOLS = [
-    {"type": "web_search_20260318", "name": "web_search", "max_uses": 5},
+    {
+        "type": "web_search_20260318",
+        "name": "web_search",
+        "max_uses": 5,
+        "allowed_callers": ["direct"],
+    },
     {
         "type": "web_fetch_20260318",
         "name": "web_fetch",
         "max_uses": 8,
         "citations": {"enabled": True},
+        "allowed_callers": ["direct"],
     },
 ]
 
@@ -135,6 +143,11 @@ def research_programme(
     rules_report, quotes, fetched = _cited_report(
         "research", f"{entry}\n\nCompany:\n{answers.model_dump_json(indent=2)}"
     )
+    if not quotes:
+        raise RuntimeError(
+            f"Reading the rules returned no citations ({len(fetched)} pages fetched), "
+            "so no quote can be checked. Nothing saved."
+        )
     experience_report, experience_quotes, _ = _cited_report("experiences", entry)
     response = _client().beta.messages.parse(
         model=MODEL,
@@ -206,7 +219,7 @@ def _cited_report(prompt: str, content: str) -> tuple[str, list[str], list[str]]
             response = stream.get_final_message()
         _check(response, allow_pause=True)
         blocks += response.content
-        # The web tools filter results in a code container; a resumed turn must reuse it.
+        # If the server ran a code container, a resumed turn must reuse it.
         if response.container:
             container = {"container": response.container.id}
         if response.stop_reason != "pause_turn":
