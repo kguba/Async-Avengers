@@ -225,7 +225,7 @@ DE = {
     "und Sie wissen: beantragen, erst etwas nachbessern oder es lassen. Mit der Regel hinter "
     "jeder Antwort.",
     "For start-ups and small companies in Germany": "Für Start-ups und kleine Unternehmen in Deutschland",
-    "A founder reading a funding programme's rules": "Eine Gründerin liest die Regeln eines Förderprogramms",
+    "Pages of fine print, one line lit up": "Seiten voller Kleingedrucktem, eine Zeile leuchtet",
     "Late on a Thursday, Lena finds six grants. All six sound made for her.": "Donnerstag, spätabends: Lena findet sechs Förderprogramme. Alle sechs klingen, als wären "
     "sie für sie gemacht.",
     "Her software helps people keep their job while they care for a parent.": "Ihre Software hilft Menschen, ihren Job zu behalten, während sie einen Elternteil pflegen.",
