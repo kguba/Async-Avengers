@@ -109,3 +109,32 @@ def test_ticking_both_kfw_fixes_turns_kfw_to_apply():
     kfw = html[html.index('id="card-kfw-startgeld"') :]
     assert kfw.index('data-verdict="apply"') < kfw.index("</article>")
     assert "2 of 6 done" in next_steps(html)
+
+
+def test_check_my_company_opens_the_questions_in_a_dialog():
+    html = client.get("/").text
+
+    assert 'id="questions-dialog"' in html and 'class="dialog"' in html
+    assert 'hx-get="/check/questions?fragment=1"' in html
+    # Without JavaScript the button is still a link to the full questionnaire.
+    assert html.count('href="/check/questions" onclick="event.preventDefault()') == 2
+
+
+def test_questions_fragment_has_no_page_shell():
+    html = client.get("/check/questions?fragment=1").text
+
+    assert "<html" not in html and 'aria-label="Main"' not in html
+    assert '<form id="questions"' in html and "Question 6 of 6" in html
+    # The first Back closes the dialog instead of leaving the page.
+    assert "this.closest('dialog').close()" in html and 'href="/check"' not in html
+
+
+def test_questions_and_results_pages_show_the_nav():
+    pages = [
+        client.get("/check/questions").text,
+        client.get("/check?example=lena").text,
+        client.post("/check/results", data=LENA_FORM).text,
+    ]
+    for html in pages:
+        assert '<nav class="mx-auto' in html and 'aria-label="Main"' in html
+        assert 'href="/#decide"' in html

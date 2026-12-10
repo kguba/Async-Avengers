@@ -103,7 +103,10 @@ def start(request: Request, example: str = ""):
 
 
 @app.get("/check/questions", response_class=HTMLResponse)
-def questions(request: Request):
+def questions(request: Request, fragment: bool = False):
+    if fragment:  # the questionnaire alone, for the dialog over the landing page
+        context = {"state": draft({}), "founders_url": "/check/founders", "in_dialog": True}
+        return templates.TemplateResponse(request, "_questions.html", context)
     return _questions(request, draft({}))
 
 
