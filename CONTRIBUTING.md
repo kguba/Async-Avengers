@@ -87,6 +87,17 @@ git rebase origin/main
 
 - **Shared files.** Routes in `app.py` belong to the UI owner; the other areas expose plain functions for it to call. Dependency changes go in their own pull request. If `uv.lock` conflicts, fix `pyproject.toml` and run `uv lock` to regenerate it; never edit `uv.lock` by hand.
 
+## Adding rules without code
+
+Collecting the rules is research, not coding. Anyone can do it, and the demo depends on it.
+
+1. Copy [`data/programmes/TEMPLATE.md`](data/programmes/TEMPLATE.md) into a doc, or straight into the team channel.
+2. Fill it in for one programme: the official source, then each rule **copied word for word** with its page or section, the question (1–6) it depends on, and what it means for Lena.
+3. Write Lena's expected verdict, with and without the GbR twist, **before anyone runs the AI**. These are the answer key.
+4. Post it in the team channel. A developer saves it as `data/programmes/<programme>.md` through a pull request, and a second person checks the quotes against the source.
+
+Only public sources. If a rule can't be quoted from an official page or document, it doesn't go in the demo.
+
 ## End of the day
 
 | Time | What happens |
@@ -102,13 +113,29 @@ git rebase origin/main
 - [ ] Tests and lint pass.
 - [ ] No secrets, private data or debug leftovers in the diff. Read your own diff.
 
+## API keys
+
+Everyone uses their **own account and their own keys**, stored **only on their own laptop**.
+
+| Key | Variable in `.env` | Where to get it |
+|---|---|---|
+| Anthropic (Claude) | `ANTHROPIC_API_KEY` | The key handed out for the event |
+| Apify | `APIFY_TOKEN` | Your own Apify account: Settings → API & Integrations |
+
+1. Copy `.env.example` to `.env` and fill in your own values. `.env` is in `.gitignore`, so git never picks it up.
+2. Use exactly these variable names. The code reads them from the environment, so the same code works on every laptop.
+3. Set a spending limit on your Apify account. Each person pays for their own runs.
+4. Never share a key. Don't send it to teammates or paste it into code, commits, pull requests, Slack or a chat with an AI.
+5. The demo doesn't call Apify live. It reads the saved results in `data/`, so the demo laptop only needs the Anthropic key.
+6. If a key ends up anywhere public, delete it in that service's console straight away and create a new one. After the hackathon, everyone deletes their own keys.
+
 ## This repo is public
 
 Everything here can be read, copied and reused by anyone, forever, including after a file is deleted (git keeps history).
 
 **Never commit:**
 
-- **Secrets:** API keys, tokens, passwords. Keep them in `.env` (already in `.gitignore`) and add the variable name, with no value, to `.env.example`.
+- **Secrets:** API keys, tokens, passwords. Keep them in `.env` (already in `.gitignore`) and add the variable name, with no value, to `.env.example`. See [API keys](#api-keys).
 - **Non-public tender documents:** bids, prices, bidder names, evaluation sheets or anything marked confidential. Use only publicly published tenders, or data we anonymised or made up ourselves. Keep anything non-public in `private/`, which git ignores.
 - **Personal data:** names, emails, phone numbers or signatures from documents, and contact details of team members or partners.
 - **Company or employer material:** code, documents or data you do not have the right to share under the MIT licence.
