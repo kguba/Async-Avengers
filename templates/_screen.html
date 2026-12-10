@@ -1,5 +1,5 @@
 {% from "_icons.html" import icon %}
-{% set a = state.answers %}
+{% from "_fields.html" import fields, titles with context %}
 
 {# One question's folded line; opening it shows its fields. The shared name keeps one open. #}
 {% macro question(n, title) %}
@@ -23,7 +23,7 @@
     <form id="answers" class="card gap-4" hx-post="/check" hx-trigger="change, submit" hx-target="#verdicts"
           hx-swap="innerHTML transition:true" hx-indicator="#rechecking">
       <header>
-        <h2>Lena's answers</h2>
+        <h2>{% if example %}Lena's{% else %}Your{% endif %} answers</h2>
         <p class="flex items-center gap-1.5">Open a line to change it.
           <span id="rechecking" class="htmx-indicator">{{ icon("loader-circle", "size-3.5 animate-spin motion-reduce:animate-none") }}<span class="sr-only">Checking</span></span></p>
         {# A boosted link reloads Lena's answers without a page flash, so nobody types on stage. #}
@@ -38,91 +38,10 @@
         </label>
 
         <section class="accordion mt-1">
-          {% call question(1, "Place and legal form") %}
-          <div class="grid grid-cols-2 gap-3">
-            <div role="group" class="field">
-              <label for="city">City</label>
-              <input id="city" name="city" class="input" value="{{ a.city }}">
-            </div>
-            <div role="group" class="field">
-              <label for="legal_form">Legal form</label>
-              <select id="legal_form" name="legal_form" class="select w-full">
-                {% for form in ["GmbH", "UG", "gGmbH", "GbR", "not founded"] %}
-                <option {{ "selected" if a.legal_form == form }}>{{ form }}</option>
-                {% endfor %}
-              </select>
-            </div>
-          </div>
-          {% endcall %}
-
-          {% call question(2, "First registration") %}
-          <div role="group" class="field">
-            <label for="first_registered">Company registered on</label>
-            <input id="first_registered" name="first_registered" type="date" class="input"
-                   value="{{ state.registered or '' }}">
-            <p>Leave empty if not founded yet.</p>
-          </div>
-          {% endcall %}
-
-          {% call question(3, "Owners and full-time") %}
-          <div id="founders" class="space-y-3">{% include "_founders.html" %}</div>
-          {% endcall %}
-
-          {% call question(4, "Product and technology") %}
-          {% for name, label, value in [
-            ("product", "What you sell", a.product),
-            ("customers", "To whom", a.customers),
-            ("in_use", "Does it work, and who uses it?", a.in_use),
-            ("own_technology", "Technology you developed yourselves", a.own_technology),
-            ("benefit", "Benefit for people or the environment", a.benefit),
-          ] %}
-          <div role="group" class="field">
-            <label for="{{ name }}">{{ label }}</label>
-            <input id="{{ name }}" name="{{ name }}" class="input" value="{{ value }}">
-          </div>
+          {% for title in titles %}
+          {% set n = loop.index %}
+          {% call question(n, title) %}{{ fields(n) }}{% endcall %}
           {% endfor %}
-          {% endcall %}
-
-          {% call question(5, "Costs and cash, next 12 months") %}
-          {% for name, label, value in [
-            ("costs_12_months_eur", "All costs you will really pay", a.costs_12_months_eur),
-            ("salaries_eur", "of which salaries", a.salaries_eur),
-            ("cash_after_orders_eur", "Cash left after planned orders", a.cash_after_orders_eur),
-          ] %}
-          <div role="group" class="field">
-            <label for="{{ name }}">{{ label }}</label>
-            <div class="input-group">
-              <input id="{{ name }}" name="{{ name }}" type="number" min="0" step="1"
-                     value="{{ value if value is not none }}">
-              <span data-align="end">€</span>
-            </div>
-          </div>
-          {% endfor %}
-          {% endcall %}
-
-          {% call question(6, "Signed and funded") %}
-          {% set order = a.orders[0] if a.orders %}
-          <div role="group" class="field">
-            <label for="order_description">Order or contract</label>
-            <input id="order_description" name="order_description" class="input" placeholder="None"
-                   value="{{ order.description if order }}">
-          </div>
-          <div class="flex items-end gap-3">
-            <div role="group" class="field flex-1">
-              <label for="order_date">Signing date</label>
-              <input id="order_date" name="order_date" type="date" class="input" value="{{ order.date if order }}">
-            </div>
-            <label class="flex h-8 items-center gap-2 text-sm">
-              <input type="checkbox" class="input" name="order_signed" {{ "checked" if order and order.signed }}>
-              Signed
-            </label>
-          </div>
-          <div role="group" class="field">
-            <label for="funding_approved">Grants or loans already approved</label>
-            <textarea id="funding_approved" name="funding_approved" class="textarea" rows="2"
-                      placeholder="None. One per line.">{{ a.funding_approved | join("\n") }}</textarea>
-          </div>
-          {% endcall %}
         </section>
       </section>
     </form>

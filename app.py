@@ -1,5 +1,5 @@
 import os
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
 from pathlib import Path
@@ -57,9 +57,8 @@ async def preview(request: Request):
     return templates.TemplateResponse(request, "_preview.html", {"results": check(answers)})
 
 
-@app.get("/check", response_class=HTMLResponse)
 def index(request: Request):
-    # Lena is the only example so far, so /check and /check?example=lena both load her.
+    """Lena's answers and results, shown by /check?example=lena."""
     answers = lena()
     state = FormState(answers, answers.first_registered, traded_as_gbr=False)
     return _screen(request, "index.html", state)
@@ -90,6 +89,92 @@ async def change_founders(request: Request):
     elif action.startswith("remove-"):
         founders.pop(int(action.removeprefix("remove-")))
     return _screen(request, "_founders_changed.html", state, form)
+
+
+# The flow: a start step, then Lena's results or the six questions one at a time.
+@app.get("/check", response_class=HTMLResponse)
+def start(request: Request, example: str = ""):
+    if example == "lena":
+        return index(request)
+    return templates.TemplateResponse(request, "start.html")
+
+
+@app.get("/check/questions", response_class=HTMLResponse)
+def questions(request: Request):
+    return _questions(request, draft({}))
+
+
+@app.post("/check/results", response_class=HTMLResponse)
+async def results(request: Request):
+    form = await request.form()
+    try:
+        state = parse_form(form)
+    except ValidationError as e:
+        problems = [f"{' '.join(str(p) for p in err['loc'])}: {err['msg']}" for err in e.errors()]
+        return _questions(request, draft(form), problems)
+    return _screen(request, "index.html", state, form, example=False)
+
+
+@app.post("/check/founders", response_class=HTMLResponse)
+async def questionnaire_founders(request: Request):
+    form = await request.form()
+    state = draft(form)
+    action = form.get("founders_action", "")
+    if action == "add":
+        state.answers.founders.append(Founder(share_percent=0, role="", full_time=True))
+    elif action.startswith("remove-"):
+        state.answers.founders.pop(int(action.removeprefix("remove-")))
+    return templates.TemplateResponse(
+        request, "_founders.html", {"state": state, "founders_url": "/check/founders"}
+    )
+
+
+def draft(form: Mapping[str, str]) -> FormState:
+    """The answers as typed, unchecked, so a half-filled questionnaire can be shown again."""
+    founders = []
+    while f"founders-{len(founders)}-share" in form:
+        prefix = f"founders-{len(founders)}-"
+        share = form[prefix + "share"]
+        founders.append(
+            Founder.model_construct(
+                share_percent=float(share) if share else 0,
+                role=form.get(prefix + "role", ""),
+                full_time=prefix + "full_time" in form,
+            )
+        )
+    order = None
+    if form.get("order_description"):
+        order = Order.model_construct(
+            description=form["order_description"],
+            date=form.get("order_date", ""),
+            signed="order_signed" in form,
+        )
+    answers = Answers.model_construct(
+        **{name: form.get(name, "") for name in TEXT_FIELDS},
+        legal_form=form.get("legal_form", "GmbH"),
+        founders=founders or [Founder(share_percent=100, role="", full_time=True)],
+        orders=[order] if order else [],
+        funding_approved=form.get("funding_approved", "").splitlines(),
+    )
+    return FormState(answers, form.get("first_registered", ""), "traded_as_gbr" in form)
+
+
+TEXT_FIELDS = [
+    "city",
+    "product",
+    "customers",
+    "in_use",
+    "own_technology",
+    "benefit",
+    "costs_12_months_eur",
+    "salaries_eur",
+    "cash_after_orders_eur",
+]
+
+
+def _questions(request: Request, state: FormState, problems: Sequence[str] = ()):
+    context = {"state": state, "problems": problems, "founders_url": "/check/founders"}
+    return templates.TemplateResponse(request, "questions.html", context)
 
 
 @app.get("/status", response_class=HTMLResponse)
@@ -176,14 +261,23 @@ def answer_lines(state: FormState) -> list[str]:
     ]
 
 
-def _screen(request: Request, template: str, state: FormState, form: Mapping[str, str] = {}):
+def _screen(
+    request: Request,
+    template: str,
+    state: FormState,
+    form: Mapping[str, str] = {},
+    example: bool = True,
+):
     # The page sends back the verdicts it shows, so a card whose verdict flips can be highlighted.
     previous = {k.removeprefix("prev_"): v for k, v in form.items() if k.startswith("prev_")}
+    done = form.getlist("done") if hasattr(form, "getlist") else []
     context = {
         "state": state,
-        "results": check(state.answers),
+        "results": check(state.answers, frozenset(done)),
         "lines": answer_lines(state),
         "previous": previous,
+        "done": done,
+        "example": example,
     }
     return templates.TemplateResponse(request, template, context)
 

@@ -234,14 +234,13 @@ def test_landing_leads_to_lenas_check_and_an_empty_one():
 
     assert "One sentence can kill your grant." in html
     assert '<span class="type"><span>We find it first.</span></span>' in html
-    assert 'href="/check?example=lena"' in html and 'href="/check"' in html
+    assert 'href="/check?example=lena"' in html and 'href="/check/questions"' in html
     assert "Not every no is a no." in html
     assert "/connection" not in html
 
 
 def test_check_page_still_loads_lena():
-    for path in ["/check", "/check?example=lena"]:
-        assert 'name="city" class="input" value="Munich"' in client.get(path).text
+    assert 'name="city" class="input" value="Munich"' in client.get("/check?example=lena").text
 
 
 def test_landing_shows_a_muted_box_until_an_image_arrives():

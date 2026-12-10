@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_fields.html" import fields, titles with context %}
+
+{% block head %}
+<style>
+  /* One question at a time without JavaScript: Back and Next are links to #step-n, and only the
+     targeted step shows, or the first one before any is targeted. */
+  #questions > :is(fieldset, footer) { display: none; }
+  #questions > fieldset:target, #questions > fieldset:target + footer,
+  #questions:not(:has(> fieldset:target)) > fieldset:first-of-type,
+  #questions:not(:has(> fieldset:target)) > fieldset:first-of-type + footer { display: revert-layer; }
+  #questions > fieldset { scroll-margin-top: 6rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+{% if problems %}
+<div class="alert mb-4" data-variant="destructive">
+  {{ icon("circle-alert") }}
+  <h2>Check these answers</h2>
+  <section>
+    <ul class="list-disc pl-4">
+      {% for problem in problems %}<li>{{ problem }}</li>{% endfor %}
+    </ul>
+  </section>
+</div>
+{% endif %}
+
+<form id="questions" class="questionnaire card" method="post" action="/check/results">
+  {# Enter in a field would submit from any step; a disabled first submit button stops that. #}
+  <button type="submit" disabled hidden aria-hidden="true"></button>
+  {% for title in titles %}
+  {% set n = loop.index %}
+  <fieldset id="step-{{ n }}" class="space-y-3 px-6">
+    <legend>{{ title }}</legend>
+    <div role="group" class="field">
+      <p class="flex text-sm text-muted-foreground"><span id="progress-label-{{ n }}">Question {{ n }} of {{ titles | length }}</span></p>
+      <div class="progress" role="progressbar" aria-labelledby="progress-label-{{ n }}" aria-valuenow="{{ n }}" aria-valuemin="0" aria-valuemax="{{ titles | length }}">
+        <span style="width: {{ (n / titles | length * 100) | round }}%"></span>
+      </div>
+    </div>
+    {{ fields(n) }}
+  </fieldset>
+  <footer class="gap-2 px-6">
+    <a class="btn" data-variant="outline" href="{{ '#step-%d' % (n - 1) if n > 1 else '/check' }}">{{ icon("arrow-left") }} Back</a>
+    {% if loop.last %}
+    <button type="submit" class="btn ms-auto">Show results {{ icon("arrow-right") }}</button>
+    {% else %}
+    <a class="btn ms-auto" href="#step-{{ n + 1 }}">Next {{ icon("arrow-right") }}</a>
+    {% endif %}
+  </footer>
+  {% endfor %}
+</form>
+{% endblock %}

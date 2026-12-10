@@ -14,7 +14,7 @@
          aria-label="Role of founder {{ loop.index }}" value="{{ founder.role }}">
   {% if a.founders | length > 1 %}
   <button type="button" class="btn" data-variant="ghost" data-size="icon-sm"
-          hx-post="/founders" hx-vals='{"founders_action": "remove-{{ loop.index0 }}"}'
+          hx-post="{{ founders_url or '/founders' }}" hx-vals='{"founders_action": "remove-{{ loop.index0 }}"}'
           hx-target="#founders" aria-label="Remove founder {{ loop.index }}">{{ icon("x") }}</button>
   {% else %}<span></span>{% endif %}
   <label class="col-start-2 flex items-center gap-1.5 text-sm">
@@ -24,4 +24,4 @@
 </div>
 {% endfor %}
 <button type="button" class="btn" data-variant="outline" data-size="sm"
-        hx-post="/founders" hx-vals='{"founders_action": "add"}' hx-target="#founders">{{ icon("plus") }} Add founder</button>
+        hx-post="{{ founders_url or '/founders' }}" hx-vals='{"founders_action": "add"}' hx-target="#founders">{{ icon("plus") }} Add founder</button>
