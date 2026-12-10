@@ -255,7 +255,7 @@ DE = {
     "Costs and cash, next 12 months": "Kosten und Liquidität in den nächsten 12 Monaten",
     "Signed and funded": "Verträge und bewilligte Förderungen",
     "Pick a date": "Datum wählen",
-    "Clear {label}": "{label} löschen",
+    "Clear {label}": "Datum löschen: {label}",
     "Choose a date": "Datum auswählen",
     "State": "Bundesland",
     "Pick a state": "Bitte wählen",
